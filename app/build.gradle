@@ -43,8 +43,8 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         applicationId 'com.poupa.vinylmusicplayer'
-        versionCode 202
-        versionName '1.11.0'
+        versionCode 203
+        versionName '1.11.1'
 
         multiDexEnabled true
     }

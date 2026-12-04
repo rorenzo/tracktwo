@@ -74,6 +74,13 @@ final class PlaybackHandler extends Handler {
                 sendEmptyMessage(MusicService.RELEASE_WAKELOCK);
                 break;
 
+            case MusicService.PLAYBACK_HALTED:
+                // The player stopped by itself (playback error): publish the new state,
+                // otherwise the media session keeps saying "playing" and its clients
+                // (Android Auto, notification, lock screen) show a time running forever
+                service.notifyChange(MusicService.PLAY_STATE_CHANGED);
+                break;
+
             case MusicService.RELEASE_WAKELOCK:
                 service.releaseWakeLock();
                 break;

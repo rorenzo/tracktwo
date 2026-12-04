@@ -9,6 +9,7 @@ import android.media.audiofx.DynamicsProcessing;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -43,6 +44,11 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     private float duckingFactor = 1;
     private float replaygain = Float.NaN;
 
+    // The MediaPlayer state cannot be queried anymore once it reported an error: track what onError() needs
+    private boolean mPlayRequested = false;
+    private long mCurrentTrackStartedAt = 0L; // SystemClock.elapsedRealtime() of the first start, 0 if not started yet
+    private final PlaybackErrorPolicy mErrorPolicy = new PlaybackErrorPolicy();
+
     /**
      * Constructor of <code>MultiPlayer</code>
      */
@@ -60,6 +66,8 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     @Override
     public boolean setDataSource(@NonNull final String path) {
         mIsInitialized = false;
+        mPlayRequested = false;
+        mCurrentTrackStartedAt = 0L;
         mIsInitialized = setDataSourceImpl(mCurrentMediaPlayer, path);
         if (mIsInitialized) {
             setNextDataSource(null);
@@ -179,6 +187,8 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void start() {
         try {
             mCurrentMediaPlayer.start();
+            mPlayRequested = true;
+            if (mCurrentTrackStartedAt == 0L) {mCurrentTrackStartedAt = SystemClock.elapsedRealtime();}
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
@@ -191,6 +201,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void stop() {
         mCurrentMediaPlayer.reset();
         mIsInitialized = false;
+        mPlayRequested = false;
     }
 
     /**
@@ -216,6 +227,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void pause() {
         try {
             mCurrentMediaPlayer.pause();
+            mPlayRequested = false;
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
@@ -385,43 +397,95 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
 
     @Override
     public boolean onError(final MediaPlayer mp, final int what, final int extra) {
-        if (mp == mCurrentMediaPlayer) {
-            if (context != null) {
-                SafeToast.show(context, context.getResources().getString(R.string.unplayable_file));
-            }
-            mIsInitialized = false;
-            mCurrentMediaPlayer.release();
-            if (mNextMediaPlayer != null) {
-                mCurrentMediaPlayer = mNextMediaPlayer;
-                mIsInitialized = true;
-                mNextMediaPlayer = null;
-                if (callbacks != null) {
-                    callbacks.onTrackWentToNext();
-                }
-            } else {
-                mCurrentMediaPlayer = new MediaPlayer();
-                mCurrentMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
-            }
+        Log.w(TAG, "MediaPlayer error: what=" + what + " extra=" + extra);
+
+        final long trackPlayedMs = (mCurrentTrackStartedAt == 0L) ? 0L : SystemClock.elapsedRealtime() - mCurrentTrackStartedAt;
+        final PlaybackErrorPolicy.Action action = mErrorPolicy.onError(
+                mp == mCurrentMediaPlayer,
+                (mp != null) && (mp == mNextMediaPlayer),
+                mPlayRequested,
+                mNextMediaPlayer != null,
+                trackPlayedMs);
+
+        if (action == PlaybackErrorPolicy.Action.IGNORE) {return true;}
+        if (action == PlaybackErrorPolicy.Action.DROP_NEXT) {
+            // The current track plays on. At its end, the service will open the next track the regular way
+            dropNextMediaPlayer();
+            return true;
+        }
+
+        // From here, the error is on the current track
+        if (mErrorPolicy.isLastErrorUnplayableTrack() && (context != null)) {
+            SafeToast.show(context, context.getResources().getString(R.string.unplayable_file));
+        } // else: the track has been played, and failed at its very end (e.g. malformed MP3 tail) - treat as its end
+
+        // Keep the audio session, so that the audio effects (equalizer, replay gain) stay attached
+        final int audioSessionId = getAudioSessionId();
+        mIsInitialized = false;
+        mCurrentMediaPlayer.release();
+
+        if (action == PlaybackErrorPolicy.Action.SWITCH_TO_NEXT) {
+            mCurrentMediaPlayer = mNextMediaPlayer;
+            mNextMediaPlayer = null;
+            mIsInitialized = true;
+            mCurrentTrackStartedAt = 0L;
+            // The next player was chained via setNextMediaPlayer(), which starts it on a normal completion only
+            start();
+            if (callbacks != null) {callbacks.onTrackWentToNext();}
         } else {
-            mIsInitialized = false;
-            mCurrentMediaPlayer.release();
-            mCurrentMediaPlayer = new MediaPlayer();
-            mCurrentMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
-            if (context != null) {
-                SafeToast.show(context, context.getResources().getString(R.string.unplayable_file));
+            if (mNextMediaPlayer != null) {
+                mNextMediaPlayer.release();
+                mNextMediaPlayer = null;
+            }
+            mCurrentMediaPlayer = createMediaPlayer(audioSessionId);
+            if (callbacks != null) {
+                if (action == PlaybackErrorPolicy.Action.END_TRACK) {
+                    // Let the service move to the next track, and publish the new state
+                    callbacks.onTrackEnded();
+                } else {
+                    callbacks.onPlaybackHalted();
+                }
             }
         }
-        return false;
+
+        // Handled: MediaPlayer must not call onCompletion() on top of that, the player has been released anyway
+        return true;
+    }
+
+    @NonNull
+    private MediaPlayer createMediaPlayer(final int audioSessionId) {
+        final MediaPlayer player = new MediaPlayer();
+        player.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
+        try {
+            player.setAudioSessionId(audioSessionId);
+        } catch (@NonNull IllegalArgumentException | IllegalStateException e) {
+            Log.w(TAG, "createMediaPlayer: cannot reuse the audio session " + audioSessionId, e);
+        }
+        return player;
+    }
+
+    private void dropNextMediaPlayer() {
+        try {
+            mCurrentMediaPlayer.setNextMediaPlayer(null);
+        } catch (@NonNull IllegalArgumentException | IllegalStateException e) {
+            Log.w(TAG, "dropNextMediaPlayer: setNextMediaPlayer(null)", e);
+        }
+        if (mNextMediaPlayer != null) {
+            mNextMediaPlayer.release();
+            mNextMediaPlayer = null;
+        }
     }
 
     @Override
     public void onCompletion(final MediaPlayer mp) {
+        mErrorPolicy.onTrackCompleted();
         if (mp == mCurrentMediaPlayer && mNextMediaPlayer != null) {
             mIsInitialized = false;
             mCurrentMediaPlayer.release();
             mCurrentMediaPlayer = mNextMediaPlayer;
             mIsInitialized = true;
             mNextMediaPlayer = null;
+            mCurrentTrackStartedAt = SystemClock.elapsedRealtime(); // started by the platform
             if (callbacks != null)
                 callbacks.onTrackWentToNext();
         } else {

@@ -73,8 +73,10 @@ import com.poupa.vinylmusicplayer.util.SafeToast;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * @author Karim Abou Zeid (kabouzeid), Andrew Neal
@@ -130,6 +132,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     static final int FOCUS_CHANGE = 6;
     static final int DUCK = 7;
     static final int UNDUCK = 8;
+    static final int PLAYBACK_HALTED = 9;
 
     public static final int RANDOM_START_POSITION_ON_SHUFFLE = StaticPlayingQueue.INVALID_POSITION;
     public static final int SHUFFLE_MODE_NONE = StaticPlayingQueue.SHUFFLE_MODE_NONE;
@@ -207,6 +210,16 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     private PackageValidator mPackageValidator;
     private BrowsableMusicProvider mBrowsableMusicProvider;
 
+    // Nodes of the media browser tree loaded by the clients (Android Auto...), to be refreshed when the library changes
+    private final Set<String> browsedParentIds = new HashSet<>(); // accessed on the main thread only
+    private boolean browserRefreshPending = false; // accessed on the main thread only
+    private final Runnable browserRefresh = () -> {
+        browserRefreshPending = false;
+        for (final String parentId : browsedParentIds) {
+            notifyChildrenChanged(parentId);
+        }
+    };
+
     private static String getTrackUri(@NonNull Song song) {
         return MusicUtil.getSongFileUri(song.id).toString();
     }
@@ -214,6 +227,12 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // The service can be started without any activity (by Android Auto, a media button, a widget):
+        // load the library now, so that the queue restoration below and the media browser see the songs.
+        // Otherwise the library looks empty, and the songs of the queue/history are considered as removed.
+        // The sync with the MediaStore is triggered by the mediaStoreObserver at the end of this method.
+        Discography.getInstance().loadFromDatabaseIfNeeded();
 
         final PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getClass().getName());
@@ -375,6 +394,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         super.onDestroy();
 
         Discography.getInstance().removeChangedListener(onDiscographyChanged);
+        uiThreadHandler.removeCallbacks(browserRefresh);
 
         unregisterReceiver(widgetIntentReceiver);
         unregisterReceiver(updateFavoriteReceiver);
@@ -493,6 +513,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
                 prepareNext();
                 sendChangeInternal(QUEUE_CHANGED);
+                // Android Auto may have loaded the queue node before the restoration (running on this worker thread)
+                uiThreadHandler.post(this::scheduleBrowserRefresh);
             } catch (ArrayIndexOutOfBoundsException | IllegalArgumentException queueCopiesOutOfSync) {
                 // fallback, when the copies of the restored queues are out of sync or the queues are corrupted
                 OopsHandler.collectStackTrace(queueCopiesOutOfSync);
@@ -1205,6 +1227,10 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                 }
                 songPlayCountHelper.notifySongChanged(currentSong);
                 break;
+            case MEDIA_STORE_CHANGED:
+                // Needed when no activity is there to forward this event to the Discography
+                Discography.getInstance().onMediaStoreChangedFromService();
+                break;
             case QUEUE_CHANGED:
                 updateMediaSessionMetaData(); // because playing queue size might have changed
                 saveState();
@@ -1290,6 +1316,15 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         }
     }
 
+    @Override
+    public void onPlaybackHalted() {
+        synchronized (this) {
+            if (playbackHandlerThread.isAlive()) {
+                playbackHandler.sendEmptyMessage(PLAYBACK_HALTED);
+            }
+        }
+    }
+
     public class MusicBinder extends Binder {
         @NonNull
         public MusicService getService() {
@@ -1352,7 +1387,18 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     @Override
     public void onLoadChildren(@NonNull final String parentId, @NonNull final Result<List<MediaBrowserCompat.MediaItem>> result) {
+        browsedParentIds.add(parentId);
         result.sendResult(mBrowsableMusicProvider.getChildren(parentId, getResources()));
+    }
+
+    private void scheduleBrowserRefresh() {
+        // Throttled rather than immediate: during a MediaStore sync the library changes many times in a row,
+        // and rebuilding the lists (with their cover images) is costly
+        if (browserRefreshPending) {return;}
+        browserRefreshPending = true;
+
+        final long BROWSER_REFRESH_THROTTLE_MS = 2000L;
+        uiThreadHandler.postDelayed(browserRefresh, BROWSER_REFRESH_THROTTLE_MS);
     }
 
     Playback getPlayback() {
@@ -1398,5 +1444,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             saveState();
             restoreState();
         }
+
+        // Let Android Auto reload the lists it shows, e.g. when they were empty because the library was not synced yet
+        scheduleBrowserRefresh();
     }
 }
