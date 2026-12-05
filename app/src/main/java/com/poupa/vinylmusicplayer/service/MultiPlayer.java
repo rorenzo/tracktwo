@@ -45,7 +45,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     private float replaygain = Float.NaN;
 
     // The MediaPlayer state cannot be queried anymore once it reported an error: track what onError() needs
-    private boolean mPlayRequested = false;
     private long mCurrentTrackStartedAt = 0L; // SystemClock.elapsedRealtime() of the first start, 0 if not started yet
     private final PlaybackErrorPolicy mErrorPolicy = new PlaybackErrorPolicy();
 
@@ -66,7 +65,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     @Override
     public boolean setDataSource(@NonNull final String path) {
         mIsInitialized = false;
-        mPlayRequested = false;
         mCurrentTrackStartedAt = 0L;
         mIsInitialized = setDataSourceImpl(mCurrentMediaPlayer, path);
         if (mIsInitialized) {
@@ -187,7 +185,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void start() {
         try {
             mCurrentMediaPlayer.start();
-            mPlayRequested = true;
             if (mCurrentTrackStartedAt == 0L) {mCurrentTrackStartedAt = SystemClock.elapsedRealtime();}
         } catch (IllegalStateException e) {
             e.printStackTrace();
@@ -201,7 +198,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void stop() {
         mCurrentMediaPlayer.reset();
         mIsInitialized = false;
-        mPlayRequested = false;
     }
 
     /**
@@ -227,7 +223,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void pause() {
         try {
             mCurrentMediaPlayer.pause();
-            mPlayRequested = false;
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
@@ -397,15 +392,13 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
 
     @Override
     public boolean onError(final MediaPlayer mp, final int what, final int extra) {
-        Log.w(TAG, "MediaPlayer error: what=" + what + " extra=" + extra);
-
         final long trackPlayedMs = (mCurrentTrackStartedAt == 0L) ? 0L : SystemClock.elapsedRealtime() - mCurrentTrackStartedAt;
-        final PlaybackErrorPolicy.Action action = mErrorPolicy.onError(
-                mp == mCurrentMediaPlayer,
-                (mp != null) && (mp == mNextMediaPlayer),
-                mPlayRequested,
-                mNextMediaPlayer != null,
-                trackPlayedMs);
+        final boolean onCurrent = (mp == mCurrentMediaPlayer);
+        final boolean onNext = (mp != null) && (mp == mNextMediaPlayer);
+        final PlaybackErrorPolicy.Action action = mErrorPolicy.onError(onCurrent, onNext, mNextMediaPlayer != null, trackPlayedMs);
+        Log.w(MusicService.PLAYBACK_LOG_TAG, "MediaPlayer error what=" + what + " extra=" + extra
+                + " player=" + (onCurrent ? "current" : (onNext ? "next" : "stale"))
+                + " trackPlayedMs=" + trackPlayedMs + " -> " + action);
 
         if (action == PlaybackErrorPolicy.Action.IGNORE) {return true;}
         if (action == PlaybackErrorPolicy.Action.DROP_NEXT) {
@@ -419,8 +412,6 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             SafeToast.show(context, context.getResources().getString(R.string.unplayable_file));
         } // else: the track has been played, and failed at its very end (e.g. malformed MP3 tail) - treat as its end
 
-        // Keep the audio session, so that the audio effects (equalizer, replay gain) stay attached
-        final int audioSessionId = getAudioSessionId();
         mIsInitialized = false;
         mCurrentMediaPlayer.release();
 
@@ -437,10 +428,11 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
                 mNextMediaPlayer.release();
                 mNextMediaPlayer = null;
             }
-            mCurrentMediaPlayer = createMediaPlayer(audioSessionId);
+            mCurrentMediaPlayer = createMediaPlayer();
             if (callbacks != null) {
                 if (action == PlaybackErrorPolicy.Action.END_TRACK) {
-                    // Let the service move to the next track, and publish the new state
+                    // Let the service move to the next track (resuming the playback if it was running),
+                    // and publish the new state
                     callbacks.onTrackEnded();
                 } else {
                     callbacks.onPlaybackHalted();
@@ -453,13 +445,15 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     }
 
     @NonNull
-    private MediaPlayer createMediaPlayer(final int audioSessionId) {
+    private MediaPlayer createMediaPlayer() {
         final MediaPlayer player = new MediaPlayer();
         player.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
-        try {
-            player.setAudioSessionId(audioSessionId);
-        } catch (@NonNull IllegalArgumentException | IllegalStateException e) {
-            Log.w(TAG, "createMediaPlayer: cannot reuse the audio session " + audioSessionId, e);
+
+        // The new player has a new audio session: the replay gain processing attached to the previous one
+        // has to be recreated, which is done when the replay gain of the next track is applied
+        if (mDynamicsProcessing != null) {
+            mDynamicsProcessing.release();
+            mDynamicsProcessing = null;
         }
         return player;
     }
@@ -478,6 +472,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
 
     @Override
     public void onCompletion(final MediaPlayer mp) {
+        Log.i(MusicService.PLAYBACK_LOG_TAG, "MediaPlayer completion, next player prepared=" + (mNextMediaPlayer != null));
         mErrorPolicy.onTrackCompleted();
         if (mp == mCurrentMediaPlayer && mNextMediaPlayer != null) {
             mIsInitialized = false;

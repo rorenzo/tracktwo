@@ -23,6 +23,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.os.Process;
+import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.provider.MediaStore;
 import android.support.v4.media.MediaBrowserCompat;
@@ -30,6 +31,7 @@ import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -84,6 +86,8 @@ import java.util.Set;
 public class MusicService extends MediaBrowserServiceCompat implements SharedPreferences.OnSharedPreferenceChangeListener, Playback.PlaybackCallbacks {
 
     public static final String TAG = MusicService.class.getSimpleName();
+    // Shared by the playback classes, to collect the track transitions with: adb logcat -s VinylPlayback
+    static final String PLAYBACK_LOG_TAG = "VinylPlayback";
 
     static final String VINYL_MUSIC_PLAYER_PACKAGE_NAME = "com.poupa.vinylmusicplayer";
     private static final String MUSIC_PACKAGE_NAME = "com.android.music";
@@ -133,6 +137,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     static final int DUCK = 7;
     static final int UNDUCK = 8;
     static final int PLAYBACK_HALTED = 9;
+    static final int CHECK_PLAYBACK_PROGRESS = 10;
 
     public static final int RANDOM_START_POSITION_ON_SHUFFLE = StaticPlayingQueue.INVALID_POSITION;
     public static final int SHUFFLE_MODE_NONE = StaticPlayingQueue.SHUFFLE_MODE_NONE;
@@ -160,6 +165,12 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     private boolean queuesRestored;
     private boolean pausedByTransientLossOfFocus;
+
+    // Whether the user wants the playback to run (guarded by this).
+    // The player state is not enough: it cannot be queried after an error, and may be stuck while "playing"
+    private boolean playbackIntended = false;
+    private final PlaybackStallDetector stallDetector = new PlaybackStallDetector(); // guarded by this
+    private static final long PLAYBACK_PROGRESS_CHECK_PERIOD_MS = 1000L;
 
     private PlayingNotification playingNotification;
     private IdleNotification idleNotification;
@@ -596,6 +607,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     private boolean openCurrent() {
         synchronized (this) {
+            // Opening a track stops the playback, until play() is called
+            setPlaybackIntended(false);
             try {
                 return (playback != null) && playback.setDataSource(getTrackUri(getCurrentSong()));
             } catch (Exception e) {
@@ -1026,6 +1039,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     public void pause() {
         synchronized (this) {
             pausedByTransientLossOfFocus = false;
+            setPlaybackIntended(false);
             if (playback.isPlaying()) {
                 playback.pause();
                 notifyChange(PLAY_STATE_CHANGED);
@@ -1036,6 +1050,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     public void play() {
         synchronized (this) {
             if (requestFocus()) {
+                setPlaybackIntended(true);
                 if (!playback.isPlaying()) {
                     if (!playback.isInitialized()) {
                         playSongAt(getPosition(), false);
@@ -1212,6 +1227,9 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                 updateNotification();
                 break;
             case META_CHANGED:
+                synchronized (this) {
+                    stallDetector.reset(SystemClock.elapsedRealtime());
+                }
                 updateNotification();
                 updateMediaSessionMetaData();
                 updateMediaSessionPlaybackState();
@@ -1316,8 +1334,62 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         }
     }
 
+    boolean isPlaybackIntended() {
+        synchronized (this) {
+            return playbackIntended;
+        }
+    }
+
+    void setPlaybackIntended(final boolean intended) {
+        synchronized (this) {
+            playbackIntended = intended;
+            if (!playbackHandlerThread.isAlive()) {return;}
+
+            playbackHandler.removeMessages(CHECK_PLAYBACK_PROGRESS);
+            if (intended) {
+                stallDetector.reset(SystemClock.elapsedRealtime());
+                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PLAYBACK_PROGRESS_CHECK_PERIOD_MS);
+            }
+        }
+    }
+
+    /**
+     * Periodic check while the playback is intended, run on the playback thread.
+     * Handles the tracks on which the player gets stuck at the end, reporting neither the completion nor an error.
+     */
+    void checkPlaybackProgress() {
+        final boolean stalledAtEnd;
+        synchronized (this) {
+            if (!playbackIntended || (playback == null)) {return;}
+
+            final int position = playback.position();
+            final int duration = playback.duration();
+            final boolean initialized = playback.isInitialized();
+            stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, initialized, SystemClock.elapsedRealtime());
+            if (stalledAtEnd) {
+                Log.w(PLAYBACK_LOG_TAG, "Playback stalled at " + position + "/" + duration + " ms (player initialized="
+                        + initialized + "), handled as the end of the track");
+            }
+
+            if (playbackHandlerThread.isAlive()) {
+                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PLAYBACK_PROGRESS_CHECK_PERIOD_MS);
+            }
+        }
+        if (stalledAtEnd) {
+            onTrackEnded();
+        }
+    }
+
+    /** Move to the next track, without starting the playback */
+    void openNextSongPaused() {
+        synchronized (this) {
+            setPosition(playingQueue.getNextPosition(false));
+        }
+    }
+
     @Override
     public void onPlaybackHalted() {
+        acquireWakeLock(30000);
         synchronized (this) {
             if (playbackHandlerThread.isAlive()) {
                 playbackHandler.sendEmptyMessage(PLAYBACK_HALTED);

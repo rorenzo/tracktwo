@@ -20,7 +20,10 @@ class PlaybackErrorPolicy {
         IGNORE,
         /** Start the pre-buffered next track (gapless), as on a normal end of track */
         SWITCH_TO_NEXT,
-        /** Let the service move to the next track, as on a normal end of track */
+        /**
+         * Let the service handle it like a normal end of track:
+         * move to the next track, and resume the playback if it was running
+         */
         END_TRACK,
         /** Do not move to another track, just publish the stopped state */
         HALT
@@ -41,14 +44,16 @@ class PlaybackErrorPolicy {
     }
 
     /**
+     * Whether the playback was running is not an input here: the player state cannot be queried anymore
+     * after an error, and the service knows it better. See {@link MusicService#isPlaybackIntended()}.
+     *
      * @param onCurrentPlayer whether the error comes from the player of the current track
      * @param onNextPlayer    whether the error comes from the pre-buffered player of the next track
-     * @param playing         whether the playback was running (as opposed to paused/stopped)
      * @param hasNextPlayer   whether a next track is pre-buffered (gapless playback)
      * @param trackPlayedMs   how long the current track has been playing
      */
     @NonNull
-    Action onError(final boolean onCurrentPlayer, final boolean onNextPlayer, final boolean playing,
+    Action onError(final boolean onCurrentPlayer, final boolean onNextPlayer,
                    final boolean hasNextPlayer, final long trackPlayedMs) {
         if (!onCurrentPlayer) {
             lastErrorIsUnplayableTrack = false;
@@ -61,10 +66,6 @@ class PlaybackErrorPolicy {
         if (consecutiveQuickErrors >= MAX_CONSECUTIVE_QUICK_ERRORS) {
             // Give up, and start afresh if the user resumes the playback
             consecutiveQuickErrors = 0;
-            return Action.HALT;
-        }
-        if (!playing) {
-            // Do not start the playback on the user's behalf
             return Action.HALT;
         }
         return hasNextPlayer ? Action.SWITCH_TO_NEXT : Action.END_TRACK;

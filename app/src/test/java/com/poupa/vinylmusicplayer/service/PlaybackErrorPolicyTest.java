@@ -19,7 +19,7 @@ public class PlaybackErrorPolicyTest {
     public void errorAtTheEndOfAPlayedTrackMovesToTheNextTrack() {
         // Malformed MP3 tail, gapless playback disabled: the service has to open the next track
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, PLAYED_WHOLE_TRACK_MS));
+        assertEquals(Action.END_TRACK, policy.onError(true, false, false, PLAYED_WHOLE_TRACK_MS));
         assertFalse(policy.isLastErrorUnplayableTrack());
     }
 
@@ -27,35 +27,28 @@ public class PlaybackErrorPolicyTest {
     public void errorAtTheEndOfAPlayedTrackStartsThePreBufferedNextTrack() {
         // Same with gapless playback enabled: the chained next player has to be started explicitly
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.SWITCH_TO_NEXT, policy.onError(true, false, true, true, PLAYED_WHOLE_TRACK_MS));
+        assertEquals(Action.SWITCH_TO_NEXT, policy.onError(true, false, true, PLAYED_WHOLE_TRACK_MS));
         assertFalse(policy.isLastErrorUnplayableTrack());
     }
 
     @Test
     public void unplayableTrackIsReportedAndSkipped() {
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, JUST_STARTED_MS));
+        assertEquals(Action.END_TRACK, policy.onError(true, false, false, JUST_STARTED_MS));
         assertTrue(policy.isLastErrorUnplayableTrack());
-    }
-
-    @Test
-    public void errorWhilePausedDoesNotStartThePlayback() {
-        final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.HALT, policy.onError(true, false, false, false, PLAYED_WHOLE_TRACK_MS));
-        assertEquals(Action.HALT, policy.onError(true, false, false, true, PLAYED_WHOLE_TRACK_MS));
     }
 
     @Test
     public void errorOnThePreBufferedNextTrackKeepsTheCurrentOne() {
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.DROP_NEXT, policy.onError(false, true, true, true, JUST_STARTED_MS));
+        assertEquals(Action.DROP_NEXT, policy.onError(false, true, true, JUST_STARTED_MS));
         assertFalse(policy.isLastErrorUnplayableTrack());
     }
 
     @Test
     public void errorOnAStalePlayerIsIgnored() {
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
-        assertEquals(Action.IGNORE, policy.onError(false, false, true, false, JUST_STARTED_MS));
+        assertEquals(Action.IGNORE, policy.onError(false, false, false, JUST_STARTED_MS));
     }
 
     @Test
@@ -63,12 +56,12 @@ public class PlaybackErrorPolicyTest {
         // E.g. a whole queue of broken files with "repeat all": do not loop forever
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
         for (int i = 1; i < PlaybackErrorPolicy.MAX_CONSECUTIVE_QUICK_ERRORS; ++i) {
-            assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, JUST_STARTED_MS));
+            assertEquals(Action.END_TRACK, policy.onError(true, false, false, JUST_STARTED_MS));
         }
-        assertEquals(Action.HALT, policy.onError(true, false, true, false, JUST_STARTED_MS));
+        assertEquals(Action.HALT, policy.onError(true, false, false, JUST_STARTED_MS));
 
         // When the user resumes, the auto-advance is attempted again
-        assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, JUST_STARTED_MS));
+        assertEquals(Action.END_TRACK, policy.onError(true, false, false, JUST_STARTED_MS));
     }
 
     @Test
@@ -76,13 +69,13 @@ public class PlaybackErrorPolicyTest {
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
         for (int round = 0; round < 3; ++round) {
             for (int i = 1; i < PlaybackErrorPolicy.MAX_CONSECUTIVE_QUICK_ERRORS; ++i) {
-                assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, JUST_STARTED_MS));
+                assertEquals(Action.END_TRACK, policy.onError(true, false, false, JUST_STARTED_MS));
             }
             if (round % 2 == 0) {
                 policy.onTrackCompleted();
             } else {
                 // A track that played and failed at its end (malformed MP3 tail) also counts as played
-                assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, PLAYED_WHOLE_TRACK_MS));
+                assertEquals(Action.END_TRACK, policy.onError(true, false, false, PLAYED_WHOLE_TRACK_MS));
             }
         }
     }
@@ -92,7 +85,7 @@ public class PlaybackErrorPolicyTest {
         // A whole album of MP3 with malformed tails must play through
         final PlaybackErrorPolicy policy = new PlaybackErrorPolicy();
         for (int i = 0; i < 20; ++i) {
-            assertEquals(Action.END_TRACK, policy.onError(true, false, true, false, PLAYED_WHOLE_TRACK_MS));
+            assertEquals(Action.END_TRACK, policy.onError(true, false, false, PLAYED_WHOLE_TRACK_MS));
         }
     }
 }
