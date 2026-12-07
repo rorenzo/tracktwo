@@ -170,7 +170,13 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     // The player state is not enough: it cannot be queried after an error, and may be stuck while "playing"
     private boolean playbackIntended = false;
     private final PlaybackStallDetector stallDetector = new PlaybackStallDetector(); // guarded by this
-    private static final long PLAYBACK_PROGRESS_CHECK_PERIOD_MS = 1000L;
+    /**
+     * Changes when an end of track reported before can no longer be about the current track:
+     * a track has been opened, or the player switched to the next track by itself.
+     * Such a stale end is ignored: the end of a track may be reported both by the player and by the stall detector,
+     * and the second one must not skip the next track. Written under this lock, read without.
+     */
+    private volatile int playbackEpoch = 0;
 
     private PlayingNotification playingNotification;
     private IdleNotification idleNotification;
@@ -614,6 +620,9 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             } catch (Exception e) {
                 OopsHandler.collectStackTrace(e);
                 return false;
+            } finally {
+                // After setDataSource(): the player has been reset, it can no longer report the end of the previous track
+                ++playbackEpoch;
             }
         }
     }
@@ -1160,6 +1169,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             if (playback != null) {
                 playback.seek(millis);
             }
+            stallDetector.reset(SystemClock.elapsedRealtime());
         }
         throttledSeekHandler.notifySeek();
     }
@@ -1318,6 +1328,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     @Override
     public void onTrackWentToNext() {
         synchronized (this) {
+            // An end reported for the previous track (by the stall detector) must not skip this one
+            ++playbackEpoch;
             if (playbackHandlerThread.isAlive()) {
                 playbackHandler.sendEmptyMessage(TRACK_WENT_TO_NEXT);
             }
@@ -1326,12 +1338,23 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     @Override
     public void onTrackEnded() {
+        // Read first, before waiting for this lock: the player may report the end while the next track
+        // is being opened (under this lock), and that end must not be taken for the end of the new track
+        reportTrackEnded(playbackEpoch);
+    }
+
+    private void reportTrackEnded(final int epoch) {
         acquireWakeLock(30000);
         synchronized (this) {
             if (playbackHandlerThread.isAlive()) {
-                playbackHandler.sendEmptyMessage(TRACK_ENDED);
+                playbackHandler.obtainMessage(TRACK_ENDED, epoch, 0).sendToTarget();
             }
         }
+    }
+
+    /** Whether an end reported with the given epoch is no longer about the current playback (see {@link #playbackEpoch}) */
+    boolean isStaleTrackEnd(final int epoch) {
+        return epoch != playbackEpoch;
     }
 
     boolean isPlaybackIntended() {
@@ -1348,7 +1371,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             playbackHandler.removeMessages(CHECK_PLAYBACK_PROGRESS);
             if (intended) {
                 stallDetector.reset(SystemClock.elapsedRealtime());
-                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PLAYBACK_PROGRESS_CHECK_PERIOD_MS);
+                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PlaybackStallDetector.CHECK_PERIOD_MS);
             }
         }
     }
@@ -1360,24 +1383,34 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
      */
     void checkPlaybackProgress() {
         final boolean stalledAtEnd;
+        final int epoch;
         synchronized (this) {
             if (!playbackIntended || (playback == null)) {return;}
 
+            epoch = playbackEpoch;
             final int position = playback.position();
             final int duration = playback.duration();
             final boolean initialized = playback.isInitialized();
-            stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, initialized, SystemClock.elapsedRealtime());
+            final boolean durationExact = PlaybackStallDetector.isDurationExact(getCurrentSong().data);
+            // Sampled only close to the end of the track, to spare a call to the audio service every second.
+            // Any audio of the stream counts (e.g. a navigation prompt): the detection then just takes longer
+            final boolean audioOutputActive = !PlaybackStallDetector.isCloseToTheEnd(position, duration)
+                    || getAudioManager().isMusicActive();
+            stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, durationExact, audioOutputActive,
+                    initialized, SystemClock.elapsedRealtime());
             if (stalledAtEnd) {
                 Log.w(PLAYBACK_LOG_TAG, "End of track not reported by the player, at " + position + "/" + duration
-                        + " ms (player initialized=" + initialized + "): handled as the end of the track");
+                        + " ms (player initialized=" + initialized + ", exact duration=" + durationExact
+                        + ", audio output active=" + audioOutputActive + "): handled as the end of the track");
             }
 
             if (playbackHandlerThread.isAlive()) {
-                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PLAYBACK_PROGRESS_CHECK_PERIOD_MS);
+                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PlaybackStallDetector.checkPeriodMs(position, duration));
             }
         }
         if (stalledAtEnd) {
-            onTrackEnded();
+            // With the epoch of the sample: if the track changed meanwhile, this end is ignored
+            reportTrackEnded(epoch);
         }
     }
 

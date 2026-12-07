@@ -69,6 +69,12 @@ final class PlaybackHandler extends Handler {
                 break;
 
             case MusicService.TRACK_ENDED: {
+                if (service.isStaleTrackEnd(msg.arg1)) {
+                    // Reported twice (by the player and by the stall detector), and the track has already been replaced
+                    Log.i(MusicService.PLAYBACK_LOG_TAG, "Track ended: ignored, the track has been replaced since");
+                    sendEmptyMessage(MusicService.RELEASE_WAKELOCK);
+                    break;
+                }
                 if (checkPendingQuit(service)) {break;}
 
                 final boolean endOfQueue = (service.getRepeatMode() == MusicService.REPEAT_MODE_NONE && service.isLastTrack());
