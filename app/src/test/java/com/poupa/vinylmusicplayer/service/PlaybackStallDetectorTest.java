@@ -1,5 +1,6 @@
 package com.poupa.vinylmusicplayer.service;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -93,6 +94,56 @@ public class PlaybackStallDetectorTest {
         // The caller is moving to the next track: no new report before another full timeout
         now += TICK_MS;
         assertFalse(detector.isStalledAtEnd(nearEnd, DURATION_MS, true, now));
+    }
+
+    /** Feed the detector with a position running from the given start, one second per tick; return the ticks reporting the end */
+    private static java.util.List<Integer> reportsWhileRunning(final PlaybackStallDetector detector, final int startPosition,
+                                                              final int duration, final int ticks) {
+        final java.util.List<Integer> reported = new java.util.ArrayList<>();
+        long now = 0L;
+        detector.reset(now);
+        for (int tick = 0; tick < ticks; ++tick) {
+            now += TICK_MS;
+            final int position = startPosition + (int) (tick * TICK_MS);
+            if (detector.isStalledAtEnd(position, duration, true, now)) {reported.add(position);}
+        }
+        return reported;
+    }
+
+    @Test
+    public void runningBeyondTheEndIsReportedOnce() {
+        // Software decoder playing the tail of a malformed MP3 as silence (seen with Android Auto)
+        final java.util.List<Integer> reported = reportsWhileRunning(new PlaybackStallDetector(), DURATION_MS - 5000, DURATION_MS, 25);
+        assertEquals(1, reported.size());
+        assertTrue(reported.get(0) > DURATION_MS + PlaybackStallDetector.BEYOND_END_GRACE_MS);
+        assertTrue(reported.get(0) <= DURATION_MS + PlaybackStallDetector.BEYOND_END_GRACE_MS + TICK_MS);
+    }
+
+    @Test
+    public void runningBeyondTheEndIsReportedAgainIfTheTrackDidNotChange() {
+        final java.util.List<Integer> reported = reportsWhileRunning(new PlaybackStallDetector(), DURATION_MS, DURATION_MS, 30);
+        assertEquals(2, reported.size());
+        assertTrue(reported.get(1) - reported.get(0) >= PlaybackStallDetector.REPORT_RETRY_MS);
+    }
+
+    @Test
+    public void runningSlightlyBeyondTheEstimatedDurationIsTolerated() {
+        // The duration of some files is only an estimate: the real audio may last a bit longer
+        final int ticks = PlaybackStallDetector.BEYOND_END_GRACE_MS / (int) TICK_MS + 1;
+        assertTrue(reportsWhileRunning(new PlaybackStallDetector(), DURATION_MS - 1000, DURATION_MS, ticks).isEmpty());
+    }
+
+    @Test
+    public void runningWithUnknownDurationIsNeverReported() {
+        assertTrue(reportsWhileRunning(new PlaybackStallDetector(), DURATION_MS, -1, 60).isEmpty());
+    }
+
+    @Test
+    public void newTrackAfterAReportIsWatchedAgain() {
+        final PlaybackStallDetector detector = new PlaybackStallDetector();
+        assertEquals(1, reportsWhileRunning(detector, DURATION_MS + 20000, DURATION_MS, 3).size());
+        // reportsWhileRunning() resets the detector, as the service does on a track change
+        assertEquals(1, reportsWhileRunning(detector, DURATION_MS + 20000, DURATION_MS, 3).size());
     }
 
     @Test

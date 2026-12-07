@@ -1355,7 +1355,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     /**
      * Periodic check while the playback is intended, run on the playback thread.
-     * Handles the tracks on which the player gets stuck at the end, reporting neither the completion nor an error.
+     * Handles the tracks whose end the player does not report (neither completion nor error):
+     * stuck at the end, or running beyond the end in silence. See {@link PlaybackStallDetector}.
      */
     void checkPlaybackProgress() {
         final boolean stalledAtEnd;
@@ -1367,8 +1368,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             final boolean initialized = playback.isInitialized();
             stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, initialized, SystemClock.elapsedRealtime());
             if (stalledAtEnd) {
-                Log.w(PLAYBACK_LOG_TAG, "Playback stalled at " + position + "/" + duration + " ms (player initialized="
-                        + initialized + "), handled as the end of the track");
+                Log.w(PLAYBACK_LOG_TAG, "End of track not reported by the player, at " + position + "/" + duration
+                        + " ms (player initialized=" + initialized + "): handled as the end of the track");
             }
 
             if (playbackHandlerThread.isAlive()) {
