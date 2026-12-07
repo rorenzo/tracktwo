@@ -9,7 +9,7 @@
 ### Fixes
 
 * Android Auto: the music library is now available when the app is started from the car without having been opened on the phone first. The same applies when the app is started by a media button or a widget. The lists shown in the car are refreshed once the library is synced.
-* The listening history and the saved queue are no longer wiped when the app is started without its UI (the library was then considered empty, and all its songs as removed).
+* The playlists, the listening history and the saved queue are no longer wiped when the app is started without its UI, e.g. by Android Auto (the library was then considered empty, and all its songs as removed). Same protection while the library is being reset.
 * Tracks failing at their very end, typically MP3 files with a malformed tail, no longer stall the playback in silence while the elapsed time keeps running: the player moves to the next track. In gapless mode, the pre-buffered next track is now started. If the player does not report the end of a track (stuck at its end, or playing silence beyond it, as seen with the software MP3 decoder used for Android Auto), the next track is started after a few seconds.
 * A next track that fails while being pre-buffered (gapless mode) no longer stops the current track.
 * After a few tracks in a row that cannot be played at all, the playback stops instead of looping through the queue.
