@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pianoB, proposta di logo (08/12/2026), icona 512×512 per Google Play.
+  Idea: una musicassetta con il lato B rotto, sostituito da un disco rigido.
+  Sinistra: guscio, etichetta con il lato «B», bobina con il nastro.
+  Destra, oltre la crepa: alluminio, piatto, braccio della testina, connettore SATA.
+  Dal fondo della crepa esce un ricciolo di nastro.
+  Solo forme geometriche, nessun testo: si converte in VectorDrawable per l'icona adattiva.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sfondo" cx="256" cy="230" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B6B75"/>
+      <stop offset="1" stop-color="#0A2C33"/>
+    </radialGradient>
+    <linearGradient id="alluminio" x1="0" y1="120" x2="0" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6EAEF"/>
+      <stop offset="1" stop-color="#A3ACB7"/>
+    </linearGradient>
+    <radialGradient id="piatto" cx="312" cy="214" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#D3D9E1"/>
+      <stop offset="0.8" stop-color="#97A1AE"/>
+      <stop offset="1" stop-color="#E4E8EE"/>
+    </radialGradient>
+    <!-- La crepa divide il guscio: stessi punti per i due lati -->
+    <clipPath id="latoA">
+      <polygon points="0,0 270,0 270,120 258,152 276,180 254,214 274,246 252,282 272,316 256,352 268,392 268,512 0,512"/>
+    </clipPath>
+    <clipPath id="latoB">
+      <polygon points="512,0 270,0 270,120 258,152 276,180 254,214 274,246 252,282 272,316 256,352 268,392 268,512 512,512"/>
+    </clipPath>
+    <clipPath id="guscio">
+      <rect x="48" y="120" width="416" height="272" rx="26"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#sfondo)"/>
+
+  <!-- ombra -->
+  <rect x="52" y="132" width="416" height="272" rx="26" fill="#000000" opacity="0.28"/>
+
+  <!-- Lato A: la musicassetta -->
+  <g clip-path="url(#latoA)">
+    <rect x="48" y="120" width="416" height="272" rx="26" fill="#2A2C31"/>
+    <rect x="50" y="122" width="412" height="268" rx="24" fill="none" stroke="#41454C" stroke-width="4"/>
+    <!-- etichetta -->
+    <rect x="78" y="146" width="356" height="168" rx="12" fill="#F2E8CF"/>
+    <rect x="78" y="158" width="356" height="13" fill="#E4572E"/>
+    <rect x="78" y="173" width="356" height="8" fill="#F3A712"/>
+    <!-- lato B -->
+    <rect x="88" y="212" width="46" height="58" rx="8" fill="#2A2C31"/>
+    <path fill="#F2E8CF" fill-rule="evenodd" transform="translate(93 219) scale(1.2)"
+          d="M0,0 H16 C24,0 28,4 28,9.5 C28,13.5 26,16 22.5,17 C27,18 30,21.5 30,26.5 C30,32.5 25.5,36 17,36 H0 Z
+             M7,6 V15 H15 C19,15 21,13.5 21,10.5 C21,7.5 19,6 15,6 Z
+             M7,21 V30 H16 C20.5,30 23,28.5 23,25.5 C23,22.5 20.5,21 16,21 Z"/>
+    <!-- finestra con la bobina -->
+    <rect x="144" y="204" width="232" height="76" rx="38" fill="#33363B"/>
+    <circle cx="190" cy="242" r="34" fill="#5B3A21"/>
+    <circle cx="190" cy="242" r="17" fill="#F4F1EA"/>
+    <g fill="#33363B">
+      <rect x="187" y="227" width="6" height="8"/>
+      <rect x="187" y="249" width="6" height="8"/>
+      <rect x="175" y="239" width="8" height="6"/>
+      <rect x="197" y="239" width="8" height="6"/>
+    </g>
+    <circle cx="190" cy="242" r="6" fill="#33363B"/>
+    <!-- apertura per la testina -->
+    <polygon points="150,392 174,336 338,336 362,392" fill="#1F2125"/>
+    <circle cx="204" cy="366" r="8" fill="#0E0F11"/>
+    <rect x="228" y="358" width="16" height="16" rx="2" fill="#0E0F11"/>
+    <!-- viti -->
+    <g fill="#7D838B" stroke="#4A4F55" stroke-width="2">
+      <circle cx="72" cy="144" r="8"/>
+      <circle cx="72" cy="368" r="8"/>
+    </g>
+  </g>
+
+  <!-- Lato B: il disco rigido -->
+  <g clip-path="url(#latoB)">
+    <rect x="48" y="120" width="416" height="272" rx="26" fill="url(#alluminio)"/>
+    <rect x="58" y="130" width="396" height="252" rx="18" fill="none" stroke="#8C95A0" stroke-width="3"/>
+    <!-- piatto -->
+    <circle cx="330" cy="236" r="84" fill="url(#piatto)" stroke="#7B8591" stroke-width="2"/>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5">
+      <circle cx="330" cy="236" r="70"/>
+      <circle cx="330" cy="236" r="55"/>
+      <circle cx="330" cy="236" r="40"/>
+    </g>
+    <circle cx="330" cy="236" r="18" fill="#B9C0C9" stroke="#6F7782" stroke-width="2"/>
+    <circle cx="330" cy="236" r="7" fill="#59616B"/>
+    <!-- braccio della testina -->
+    <polygon points="428.7,333.3 363.2,259.6 356.8,264.4 411.3,346.7" fill="#3E434A"/>
+    <circle cx="359" cy="262" r="6" fill="#2B2F34"/>
+    <circle cx="420" cy="340" r="24" fill="#5B626C" stroke="#3A3F46" stroke-width="2"/>
+    <circle cx="420" cy="340" r="9" fill="#C9CFD6"/>
+    <!-- connettore SATA -->
+    <rect x="284" y="366" width="106" height="20" rx="3" fill="#1C1E22"/>
+    <g fill="#D9A92B">
+      <rect x="290" y="371" width="5" height="10"/>
+      <rect x="299" y="371" width="5" height="10"/>
+      <rect x="308" y="371" width="5" height="10"/>
+      <rect x="317" y="371" width="5" height="10"/>
+      <rect x="326" y="371" width="5" height="10"/>
+      <rect x="335" y="371" width="5" height="10"/>
+      <rect x="344" y="371" width="5" height="10"/>
+      <rect x="353" y="371" width="5" height="10"/>
+      <rect x="362" y="371" width="5" height="10"/>
+      <rect x="371" y="371" width="5" height="10"/>
+      <rect x="380" y="371" width="5" height="10"/>
+    </g>
+    <!-- viti -->
+    <g fill="#C7CDD4" stroke="#6F7782" stroke-width="2">
+      <circle cx="440" cy="144" r="8"/>
+      <circle cx="440" cy="368" r="8"/>
+    </g>
+    <g fill="#59616B">
+      <circle cx="440" cy="144" r="3"/>
+      <circle cx="440" cy="368" r="3"/>
+    </g>
+  </g>
+
+  <!-- La crepa: fessura scura, bordo della plastica a sinistra, bordo del metallo a destra -->
+  <g clip-path="url(#guscio)" fill="none" stroke-linejoin="miter">
+    <polyline points="270,120 258,152 276,180 254,214 274,246 252,282 272,316 256,352 268,392"
+              stroke="#0A0B0C" stroke-width="9"/>
+    <polyline points="270,120 258,152 276,180 254,214 274,246 252,282 272,316 256,352 268,392"
+              stroke="#5A5E66" stroke-width="2" transform="translate(-5 0)"/>
+    <polyline points="270,120 258,152 276,180 254,214 274,246 252,282 272,316 256,352 268,392"
+              stroke="#F4F6F8" stroke-width="2" transform="translate(5 0)"/>
+  </g>
+
+  <!-- Il nastro che esce dalla crepa -->
+  <path d="M262,350 C266,372 262,392 260,410 C258,430 282,438 286,424 C290,410 268,404 262,420 C256,436 266,452 252,462"
+        fill="none" stroke="#9A6634" stroke-width="8" stroke-linecap="round"/>
+</svg>
