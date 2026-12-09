@@ -131,6 +131,8 @@ android {
         }
     }
     lint {
+        // Findings already there on 09/12/2026 (VER-001): only new ones are reported
+        baseline = file('lint-baseline.xml')
         abortOnError = false
         disable += ['MissingTranslation', 'InvalidPackage']
     }

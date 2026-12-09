@@ -1,5 +1,30 @@
 # Changelog
 
+## [pianoB 1.0.0] - not released yet
+
+pianoB is a modified version of Vinyl Music Player 1.11.0 (GNU GPL v3). Changes since Vinyl 1.11.1:
+
+### Features
+
+* New name, icon and identifier (com.smallsnap.pianob): pianoB can be installed next to Vinyl. A test variant, "pianoB prova", has its own identifier and an orange icon.
+* Artist biographies and album descriptions come from Wikipedia, found through MusicBrainz and ListenBrainz, in the language of the device or in English, with their source and licence. Album covers in the tag editor come from the Cover Art Archive. Last.fm is no longer used, and no API key is needed.
+* Android 16 support: edge to edge display, predictive back, media playback service declared as such.
+
+### Fixes
+
+* Android Auto: the end of a track is now detected also by the time elapsed, when the player reports neither the end nor a position beyond it. Seen with FLAC files played through the hardware decoder: silence until the user picked another track.
+* Playback started from Android Auto or a media button with the app closed gets the audio focus on Android 15 and later.
+* Broadcast receivers are registered as not exported, and internal messages stay inside the app: required on Android 14 and later, and no interference with Vinyl installed on the same phone.
+
+### Changes
+
+* Requires Android 8.0 or later.
+* "Rate on Google Play" is removed; the About screen links to the source of pianoB and credits Vinyl Music Player.
+
+---
+
+# Vinyl Music Player changelog
+
 ## [1.11.1] - 2026-12-05
 
 ### Features

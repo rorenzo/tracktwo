@@ -1,6 +1,6 @@
 # Piano di pianoB
 
-Versione 0.1 dell'08/12/2026 · stato: **proposta, da approvare dal PO** · revisione di Codex: da fare. Codex non è disponibile fino all'11/12/2026 11:36 per il limite di utilizzo.
+Versione 0.2 del 09/12/2026 (0.1 dell'08/12/2026) · stato: **in esecuzione**: fasi 1 e 2 realizzate nel codice il 09/12/2026, da provare dal PO sul telefono e in auto (VER-010, VER-011); fasi 0, 3 e 4 da fare · revisione di Codex: da fare, dall'11/12/2026.
 
 Questo piano non implementa nulla. È la fonte di requisiti, decisioni e attività di pianoB finché la fase 0 non li trasferisce nei registri del processo comune (`processo-sviluppo.md`, v1.2). Dopo l'esecuzione va in `docs/archivio/` (§3.1 del processo).
 
@@ -44,6 +44,20 @@ Contesto. Le correzioni per Android Auto sono state proposte al progetto origina
 | Librerie poco o non più mantenute | `material-dialogs 0.9.6`, `AndroidSlidingUpPanel`, `app-theme-helper`, `RecyclerView-FastScroll`, `SeekArc` (da JitPack), `android-observablescrollview`, `advrecyclerview 0.11`, `material-intro`, `materialprogressbar`. Il progetto originale ha i rami `remove-material-dialogs` e `sliding-panel` (pannello del lettore con BottomSheet, incompleto) |
 | Codice nativo | Nessuna libreria `.so` nell'APK: il requisito di Play sulle pagine da 16 KB non si applica |
 | Ambiente di sviluppo | Nessun emulatore (manca l'accelerazione hardware). Qui girano test di unità, lint e build; le prove sul telefono e in auto le fa il PO |
+
+### 2.1 Stato al 09/12/2026
+
+Decisioni del PO del 09/12/2026: logo approvato (DEC-001), `minSdk 26` (DEC-002), versione 1.0.0 (DEC-003), tutte le lingue (DEC-010), librerie e configurazione allo stato dell'arte (DEC-008), Last.fm sostituito con ListenBrainz (DEC-011), bug dei ricevitori da correggere (PB-013).
+
+| Tema | Stato |
+|---|---|
+| Commit | `6ef5561d` fine dei brani, `8e3b89a5` strumenti, `82d49ff1` identità, `7e5d33d9` ricevitori, `36d0186f` MusicBrainz/ListenBrainz, `bd354ae9` Android 16, poi documentazione |
+| Livelli Android | `minSdk 26`, `targetSdk 36`, `compileSdk 37` (richiesto da AndroidX core 1.19 e Glide 5) |
+| Strumenti di build | Gradle 9.9.3, AGP 9.5.3 con Kotlin integrato, Kotlin 2.5.0, catalogo delle versioni `gradle/libs.versions.toml`; niente `kapt` né data binding (Glide con il processore Java). Gradle gira con un JDK dal 17 |
+| Identificativo | `com.smallsnap.pianob`; varianti `play` (bundle per Play) e `prova` (`.prova`, «pianoB prova», icona arancione) |
+| Servizi esterni | MusicBrainz, ListenBrainz, Wikidata, Wikipedia, Cover Art Archive, Deezer; nessuna chiave. Last.fm e la sua chiave tolti |
+| Verifiche fatte | build `prova` debug e release (R8), 70 test di unità, lint senza errori nuovi (baseline `app/lint-baseline.xml`, 385 rilievi preesistenti) |
+| Da verificare dal PO | tutto schermo schermata per schermata (PB-014), Indietro (PB-015), avvio da Android Auto con l'app chiusa su Android 16 (PB-012), biografie e copertine (PB-030), convivenza con Vinyl (PB-001) |
 
 Requisiti di Google Play verificati l'08/12/2026:
 - dal 31/08/2026 un'app nuova deve puntare ad API 36;
@@ -98,7 +112,7 @@ Sigla `PB`; ultimo assegnato: PB-040. Tutti in stato *proposto*: li approva il P
 
 #### PB-001 · Identificativo com.smallsnap.pianob, accanto a Vinyl
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-010)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-001, VER-010
@@ -107,7 +121,7 @@ L'app si installa con `applicationId` `com.smallsnap.pianob`. Convive sullo stes
 
 #### PB-002 · Nome «pianoB» in ogni superficie
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-002, VER-010)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002, VER-010
@@ -124,7 +138,7 @@ Le lingue mantenute seguono DEC-010. Il riferimento all'origine compare soltanto
 
 #### PB-003 · Logo pianoB in tutte le forme richieste
 
-Stato: proposto
+Stato: realizzato il 09/12/2026 (DEC-001), da verificare (VER-010)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002, VER-010
@@ -139,7 +153,7 @@ Accettazione: l'icona è riconoscibile a 48 px, con le maschere rotonda e squirc
 
 #### PB-004 · Avvisi di origine e di licenza (GPLv3)
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-002)
 Fonte: licenza GPLv3 del progetto originale; richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002
@@ -153,7 +167,7 @@ README e schermata Informazioni dicono che:
 
 #### PB-005 · Rimandi verso pianoB, non verso Vinyl
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-002)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002
@@ -162,7 +176,7 @@ Segnalazione dei difetti, sorgente, valutazione su Play e novità puntano al rep
 
 #### PB-006 · Distribuzione privata su Google Play, test interno
 
-Stato: proposto
+Stato: variante `play` realizzata il 09/12/2026; console e chiave di caricamento del PO da fare (fase 0)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-013
@@ -173,7 +187,7 @@ pianoB si pubblica come app nuova nell'account sviluppatore esistente del PO, su
 
 #### PB-007 · pianoB in Android Auto, installata da Play
 
-Stato: proposto
+Stato: da fare (fase 4)
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-011, VER-013
@@ -182,7 +196,7 @@ Il fattore di forma Android Auto è attivo nella console. In auto pianoB compare
 
 #### PB-008 · Variante di prova da installare a mano
 
-Stato: proposto
+Stato: realizzato il 09/12/2026
 Fonte: piano del 08/12/2026, per provare in auto prima di caricare su Play
 Specifica: nessuna
 Verifica: VER-001, VER-011
@@ -193,7 +207,7 @@ Una variante di prova, con suffisso dell'identificativo, nome «pianoB prova» e
 
 #### PB-010 · Destinazione Android 16 (API 36)
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-013)
 Fonte: richiesta del PO del 08/12/2026; requisito di Google Play per le app nuove (31/08/2026)
 Specifica: nessuna
 Verifica: VER-001, VER-013
@@ -204,7 +218,7 @@ Verifica: VER-001, VER-013
 
 #### PB-011 · Versione minima di Android
 
-Stato: proposto
+Stato: realizzato il 09/12/2026 (DEC-002: 26)
 Fonte: piano del 08/12/2026
 Specifica: nessuna
 Verifica: VER-001
@@ -213,7 +227,7 @@ Verifica: VER-001
 
 #### PB-012 · Riproduzione in primo piano da ogni avvio, Android 14–16
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare in auto (VER-011)
 Fonte: cambi di comportamento di Android 14 e 15 per le app che vi puntano
 Specifica: SPEC-SERVIZIO-01
 Verifica: VER-010, VER-011
@@ -230,7 +244,7 @@ Questi avvii non provocano eccezioni di avvio in primo piano né perdita del foc
 
 #### PB-013 · Ricevitori con esportazione dichiarata
 
-Stato: proposto
+Stato: realizzato il 09/12/2026
 Fonte: cambi di comportamento di Android 14; errori del lint nel codice originale
 Specifica: nessuna
 Verifica: VER-001, VER-010
@@ -239,7 +253,7 @@ Ogni `registerReceiver` dichiara `RECEIVER_NOT_EXPORTED`, oppure `RECEIVER_EXPOR
 
 #### PB-014 · Interfaccia a tutto schermo senza contenuti coperti
 
-Stato: proposto
+Stato: realizzato il 09/12/2026 con una soluzione comune a tutte le schermate, da ispezionare (VER-010)
 Fonte: cambi di comportamento di Android 15 e 16 (tutto schermo obbligatorio, non più disattivabile da API 36)
 Specifica: SPEC-UI-01
 Verifica: VER-010
@@ -255,7 +269,7 @@ I colori dinamici oggi applicati alle barre di sistema si adattano alle API che 
 
 #### PB-015 · Tasto Indietro con le API di Android 16
 
-Stato: proposto
+Stato: realizzato il 09/12/2026, da verificare (VER-010)
 Fonte: cambi di comportamento di Android 16 (Indietro predittivo predefinito: `onBackPressed` non viene più chiamato)
 Specifica: nessuna
 Verifica: VER-010
@@ -264,7 +278,7 @@ Indietro usa `OnBackPressedDispatcher` e mantiene il comportamento attuale: chiu
 
 #### PB-016 · Permessi della libreria conformi a Play
 
-Stato: proposto
+Stato: da fare: `READ_MEDIA_IMAGES` ancora richiesto
 Fonte: norme di Google Play sui permessi foto e video; cambi di comportamento di Android 13–16
 Specifica: nessuna
 Verifica: VER-010, VER-013
@@ -277,7 +291,7 @@ Accettazione: Play Console non segnala violazioni sui permessi.
 
 #### PB-017 · Nessuna funzione persa
 
-Stato: proposto
+Stato: da verificare (VER-010)
 Fonte: PROC-07
 Specifica: nessuna
 Verifica: VER-001, VER-010, VER-011
@@ -290,7 +304,7 @@ Sono già nel codice di `main`, con test di unità e una prova in auto sull'APK 
 
 #### PB-020 · Libreria in Android Auto con l'app mai aperta
 
-Stato: proposto
+Stato: realizzato, da riverificare in pianoB (VER-011)
 Fonte: problemi #1111, #1083 e #1228 del progetto originale; prova in auto del PO del 07/12/2026
 Specifica: nessuna
 Verifica: VER-001, VER-011
@@ -314,7 +328,7 @@ Con durata stimata (MP3) valgono i margini maggiori: 10 s oltre la durata, e 5 s
 
 #### PB-022 · Playlist protette dalla libreria incompleta
 
-Stato: proposto
+Stato: realizzato, da riverificare in pianoB
 Fonte: problemi #1083 e #1228 del progetto originale
 Specifica: nessuna
 Verifica: VER-001
@@ -323,7 +337,7 @@ Le playlist non perdono brani mentre la libreria si carica, si azzera o si sincr
 
 #### PB-023 · Shuffle dell'artista in Android Auto
 
-Stato: proposto
+Stato: realizzato, da riverificare in pianoB (VER-011)
 Fonte: richiesta del PO del 05/12/2026
 Specifica: nessuna
 Verifica: VER-001, VER-011
@@ -332,30 +346,25 @@ La pagina di un artista in Android Auto inizia con la voce «Shuffle artist». L
 
 ### 5.4 Servizi esterni e dati
 
-#### PB-030 · Chiave Last.fm di pianoB, fuori dal repository
+#### PB-030 · Biografie, album e copertine da MusicBrainz e ListenBrainz, senza chiavi
 
-Stato: proposto
-Fonte: richiesta del PO del 08/12/2026 («apertura dell'account fm»); PROC-10
-Specifica: nessuna
-Verifica: VER-001, VER-003
+Stato: realizzato il 09/12/2026 (DEC-011), da verificare (VER-010)
+Fonte: richiesta del PO del 08/12/2026 («apertura dell'account fm»), sostituita dalla decisione del PO del 09/12/2026 (Last.fm è diventato a pagamento: «sostituiamo last.fm con ListenBrainz»); PROC-10
+Specifica: nessuna (codice in `musicinfo/`, scelte in `MusicInfoLookup`)
+Verifica: VER-001, VER-003, VER-010
 
-pianoB usa la chiave API del proprio account Last.fm.
-- **Codice:** la chiave di Vinyl esce dal codice.
-- **Dove sta la chiave:** in un file locale non versionato (`local.properties`) o in una proprietà di Gradle, e la build la inserisce in `BuildConfig`.
-- **Senza chiave:** la build riesce e l'app funziona senza biografie e immagini di Last.fm.
-- **Condizioni d'uso:** attribuzione e limiti delle chiamate seguono le condizioni di Last.fm.
+pianoB non usa Last.fm né alcuna chiave. ListenBrainz non ha biografie né testi sugli album, e la sua ricerca per nome richiede il token di un utente; le informazioni vengono quindi dall'ecosistema MetaBrainz e da Wikimedia:
+- **biografia dell'artista:** ricerca su MusicBrainz (nome → identificativo), metadati dell'artista da ListenBrainz (voce di Wikidata; in mancanza, le relazioni di MusicBrainz), riassunto della voce di Wikipedia nella lingua del telefono, altrimenti in inglese;
+- **descrizione dell'album:** gruppo di pubblicazioni su MusicBrainz e sua voce di Wikidata, poi Wikipedia allo stesso modo;
+- **copertina nell'editor dei tag:** fronte del gruppo di pubblicazioni nel Cover Art Archive, 1200 px.
 
-Accettazione:
-- nessuna chiave nel repository;
-- con la chiave, la scheda di un artista mostra la biografia.
-
-Note:
-- la chiave resta leggibile dentro l'APK, come in ogni app che usa un'API pubblica;
-- la chiave non va incollata nei messaggi agli agenti.
+Un risultato di MusicBrainz vale solo con lo stesso nome (punteggio da 80) o con punteggio da 95; le pagine di disambiguazione sono scartate. I testi di Wikipedia compaiono con fonte e licenza (CC BY-SA 4.0). Le richieste rispettano le regole dei servizi: identificazione dell'app con il suo repository, una richiesta al secondo a MusicBrainz, un nuovo tentativo se è occupato, risposte conservate 30 giorni. Accettazione:
+- nessuna chiave nel repository e nell'app;
+- la scheda di un artista noto mostra la biografia, quella di un album noto la descrizione; l'editor dei tag scarica la copertina.
 
 #### PB-040 · Migrazione dei dati da Vinyl DEBUG
 
-Stato: proposto
+Stato: da fare (fase 3)
 Fonte: piano del 08/12/2026
 Specifica: nessuna
 Verifica: VER-012
@@ -369,11 +378,11 @@ Note:
 
 ## 6. Decisioni aperte
 
-Ultimo assegnato: DEC-010.
+Ultimo assegnato: DEC-011.
 
 ### DEC-001 · Logo di pianoB
 
-Stato: aperta
+Stato: decisa dal PO il 09/12/2026: logo approvato («nuovo logo»), applicata in `82d49ff1`
 Chi decide: PO
 Descrizione: approvare il logo del §4 o chiederne un altro.
 Opzioni e impatti:
@@ -387,7 +396,7 @@ Elementi toccati: PB-003
 
 ### DEC-002 · Versione minima di Android
 
-Stato: aperta
+Stato: decisa dal PO il 09/12/2026: 26 (Android 8), applicata in `8e3b89a5`
 Chi decide: PO
 Descrizione: oggi `minSdk 19` (Android 4.4). Le librerie AndroidX recenti richiedono 21 o più, e ogni versione supportata in più è codice da mantenere e provare.
 Opzioni e impatti:
@@ -401,7 +410,7 @@ Elementi toccati: PB-011
 
 ### DEC-003 · Numero di versione iniziale
 
-Stato: aperta
+Stato: decisa dal PO il 09/12/2026: 1.0.0, `versionCode` 1, applicata in `82d49ff1`
 Chi decide: PO
 Descrizione: pianoB è un'app nuova su Play, quindi il `versionCode` può ripartire.
 Opzioni e impatti:
@@ -467,7 +476,7 @@ Elementi toccati: PB-001
 
 ### DEC-008 · Strumenti di build per API 36
 
-Stato: aperta
+Stato: decisa dal PO il 09/12/2026 («aggiorna librerie e configurazione allo stato dell'arte»): AGP 9.5.3 con Kotlin integrato, Gradle 9.9.3, Kotlin 2.5.0, applicata in `8e3b89a5`. Glide resta con il processore Java: il suo KSP non supporta l'API generata
 Chi decide: sviluppo
 Descrizione: AGP 8.4 non supporta `compileSdk 36`.
 Opzioni e impatti:
@@ -480,7 +489,7 @@ Elementi toccati: PB-010
 
 ### DEC-009 · Librerie non più mantenute
 
-Stato: aperta
+Stato: applicata per ora la seconda opzione: nessuna libreria sostituita, tutte compilano con API 37; per loro resta Jetifier (deprecato da AGP 9)
 Chi decide: sviluppo
 Descrizione: alcune librerie del §2 sono ferme da anni e arrivano da JitPack.
 Opzioni e impatti:
@@ -493,7 +502,7 @@ Elementi toccati: PB-010, PB-014, PB-015
 
 ### DEC-010 · Lingue dell'interfaccia
 
-Stato: aperta
+Stato: decisa dal PO il 09/12/2026: tutte le lingue, applicata in `82d49ff1`
 Chi decide: PO
 Descrizione: Vinyl ha molte traduzioni, e il nome del prodotto va cambiato in ciascuna.
 Opzioni e impatti:
@@ -503,6 +512,19 @@ Opzioni e impatti:
 Raccomandazione: tenerle tutte.
 Prossimo passo: risposta del PO prima della fase 1.
 Elementi toccati: PB-002
+
+### DEC-011 · Last.fm sostituito
+
+Stato: decisa dal PO il 09/12/2026, applicata in `36d0186f`
+Chi decide: PO
+Descrizione: Last.fm è diventato a pagamento; il PO ha chiesto se si potesse continuare con la chiave di Vinyl, poi ha deciso: «in pianoB sostituiamo last.fm con ListenBrainz».
+Opzioni e impatti:
+- **chiave di Vinyl:** scartata. È intestata al progetto Vinyl, le condizioni d'uso di Last.fm non ammettono la chiave di un altro, e una revoca colpirebbe entrambe le app;
+- **ListenBrainz con MusicBrainz e Wikipedia:** nessuna chiave, servizi aperti. ListenBrainz non ha testi propri, quindi le biografie vengono da Wikipedia (PB-030);
+- **togliere biografie e copertine:** perdita di funzioni (PB-017).
+
+Esito: la seconda. L'invio degli ascolti a ListenBrainz (scrobbling con il token dell'utente) è una funzione nuova, non chiesta: resta una proposta.
+Elementi toccati: PB-030
 
 ## 7. Procedure di verifica previste
 
@@ -524,6 +546,8 @@ Ultimo assegnato: VER-013. Diventano `docs/progetto/test.md` in fase 0.
 Ogni fase si chiude con un commit per funzionalità, la verifica e il consuntivo (§7 del processo). C'è una revisione di Codex prima del codice di ogni fase e una dopo. Il push lo fa il PO.
 
 ### Fase 0 · Preparazione (nessun codice)
+
+Stato: da fare, salvo le decisioni prese il 09/12/2026 (§2.1). Il punto 4 (account Last.fm) non serve più (DEC-011).
 
 1. **Repository.** Fatto l'08/12/2026 (§3). Il PO crea `pianoB` vuoto su GitHub ed esegue `git push -u origin main`.
 2. **Revisione di Codex del piano,** dall'11/12/2026. I rilievi accolti aggiornano il piano; quelli respinti si annotano con il motivo.
@@ -559,6 +583,8 @@ Ogni fase si chiude con un commit per funzionalità, la verifica e il consuntivo
 
 ### Fase 1 · Identità (ancora con API 33)
 
+Stato: realizzata il 09/12/2026 (`82d49ff1`, `36d0186f`), salvo la chiave di caricamento del PO; il PO prova la variante `prova`.
+
 L'identità cambia prima della piattaforma, così le regressioni dei due passaggi restano separate.
 
 1. **Varianti di build:**
@@ -573,6 +599,8 @@ L'identità cambia prima della piattaforma, così le regressioni dei due passagg
 6. **Verifica:** VER-001…003. Il PO prova la variante `prova` sul telefono e in auto: in parte VER-010 e VER-011.
 
 ### Fase 2 · Android 16 (API 36)
+
+Stato: realizzata il 09/12/2026 in un solo passo (`8e3b89a5`, `7e5d33d9`, `bd354ae9`), su richiesta del PO di proseguire fino in fondo; resta PB-016. Il PO prova la variante `prova` (VER-010, VER-011).
 
 Il livello di destinazione sale un passo alla volta (34, 35, 36), un commit per passo. All'inizio di ogni passo si rilegge l'elenco ufficiale dei cambi di comportamento di quella versione.
 
@@ -628,6 +656,7 @@ Le stime della fase 2 sono le più incerte. Dipendono da quante librerie si romp
 | Librerie che si rompono o spariscono da JitPack | Build non riproducibile | Inventario e copie nel repository delle librerie a rischio (DEC-009) |
 | Focus audio e avvio in primo piano da Android Auto con API 35 | Nessun suono avviando dall'auto | Prova in auto a ogni passo (VER-011), SPEC-SERVIZIO-01 |
 | Rilevamento della fine dei brani diverso nella versione di Play | Ritorno del silenzio fra i brani | VER-011 ripetuta in fase 4; log `VinylPlayback` mantenuto |
+| Corse fra la fine di un brano e i comandi dell'utente, rilevate dalla revisione di Codex del 07/12/2026 (R1, la R2 non è arrivata) e non ancora corrette: una pausa o un salto nello stesso istante della fine può far avanzare a brano fermo o saltare un brano | Brano saltato o avanzamento in pausa, raro | Da correggere con un'identità degli eventi di fine brano; revisione di Codex dall'11/12/2026 |
 | Norme di Play su permessi e servizi in primo piano | Caricamento bloccato o avvisi | PB-016, dichiarazioni in fase 4 |
 | Perdita della chiave di caricamento o della chiave di debug | Nessun aggiornamento della variante interessata | Copie di riserva; per Play, sostituzione tramite il supporto |
 | Verifica degli sviluppatori per le app installate fuori da Play (mondo intero dal 2027) | La variante `prova` richiederà `adb` o la procedura avanzata | Nessuna per Play; la variante `prova` si installa con `adb` |
@@ -637,7 +666,7 @@ Le stime della fase 2 sono le più incerte. Dipendono da quante librerie si romp
 ## 11. Cosa serve dal PO, in ordine
 
 1. Creare `pianoB` vuoto su GitHub ed eseguire `git push -u origin main` (§3, DEC-004).
-2. Rispondere a DEC-001, 003 e 010 prima della fase 1; a DEC-002 prima della fase 2; a DEC-005 e 006 prima delle fasi 3 e 4.
-3. Aprire l'account API di Last.fm e scrivere la chiave in `local.properties` (fase 0, punto 4).
+2. Rispondere a DEC-005 e 006 prima delle fasi 3 e 4 (DEC-001, 002, 003 e 010 decise il 09/12/2026).
+3. ~~Aprire l'account API di Last.fm~~: non serve più (DEC-011).
 4. Creare l'app nella Play Console e generare la chiave di caricamento (fase 0, punti 5–6).
-5. Fare le prove sul telefono e in auto previste a ogni fase.
+5. Fare le prove sul telefono e in auto previste a ogni fase: ora la variante `prova` di fasi 1 e 2 (docs/deploy.md).
