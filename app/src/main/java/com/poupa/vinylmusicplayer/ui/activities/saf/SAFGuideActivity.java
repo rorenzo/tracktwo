@@ -60,4 +60,11 @@ public class SAFGuideActivity extends IntroActivity {
                 .layout(R.layout.fragment_simple_slide_large_image)
                 .build());
     }
+
+    @Override
+    protected void onPostCreate(@androidx.annotation.Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        // Edge to edge from Android 15: the buttons at the bottom stay above the navigation bar
+        com.poupa.vinylmusicplayer.util.SystemBarInsets.keepContentClearOfNavigationBar(this);
+    }
 }

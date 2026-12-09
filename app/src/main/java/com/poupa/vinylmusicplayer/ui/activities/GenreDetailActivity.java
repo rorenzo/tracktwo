@@ -138,9 +138,9 @@ public class GenreDetailActivity extends AbsSlidingMusicPanelActivity
     }
 
     @Override
-    public void onBackPressed() {
+    public boolean handleBackPress() {
         layoutBinding.recyclerView.stopScroll();
-        super.onBackPressed();
+        return super.handleBackPress();
     }
 
     @Override

@@ -17,8 +17,9 @@
     <uses-permission android:name="android.permission.BROADCAST_STICKY" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+: type of the foreground service of the playback (PB-012) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <queries>
         <package android:name="com.android.musicfx" />
@@ -150,6 +151,7 @@
             android:name="com.poupa.vinylmusicplayer.service.MusicService"
             android:enabled="true"
             android:label="@string/app_name"
+            android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService"/>
@@ -171,14 +173,8 @@
             android:name="com.lge.support.SPLIT_WINDOW"
             android:value="true" />
 
-        <!-- Widgets -->
-        <receiver android:name="com.poupa.vinylmusicplayer.appwidgets.BootReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-            </intent-filter>
-        </receiver>
+        <!-- Widgets. No boot receiver: since Android 8 it could not start the service, and from Android 15
+             a boot receiver may not start a media playback service at all (PB-012) -->
         <receiver
             android:name="com.poupa.vinylmusicplayer.appwidgets.AppWidgetBig"
             android:exported="false"

@@ -671,6 +671,28 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         }
     }
 
+    /**
+     * From Android 15, the audio focus is granted only to an app in the foreground or running a foreground service.
+     * Started by Android Auto or a media button with the app closed, the service is not in the foreground yet when
+     * the playback is requested: the playing notification is built asynchronously (cover art). The service gets
+     * there first with a minimal playing notification, completed right after (PB-012).
+     * The media session and the media buttons allow the start of a foreground service from the background.
+     */
+    private void ensureForegroundForAudioFocus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {return;}
+        if (getForegroundServiceType() != 0) {return;} // already in the foreground
+        try {
+            if (getPlayingQueue().isEmpty()) {
+                idleNotification.update();
+            } else {
+                playingNotification.showPlaceholder();
+            }
+        } catch (final RuntimeException e) {
+            // E.g. ForegroundServiceStartNotAllowedException: the focus request then decides
+            Log.w(TAG, "Could not enter the foreground before requesting the audio focus", e);
+        }
+    }
+
     private boolean requestFocus() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return (getAudioManager().requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
@@ -1062,6 +1084,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     public void play() {
         synchronized (this) {
+            ensureForegroundForAudioFocus();
             if (requestFocus()) {
                 setPlaybackIntended(true);
                 if (!playback.isPlaying()) {

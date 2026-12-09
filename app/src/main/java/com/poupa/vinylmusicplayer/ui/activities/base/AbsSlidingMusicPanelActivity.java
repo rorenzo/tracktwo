@@ -245,11 +245,6 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     }
 
     @Override
-    public void onBackPressed() {
-        if (!handleBackPress())
-            super.onBackPressed();
-    }
-
     public boolean handleBackPress() {
         if (slidingUpPanelLayout.getPanelHeight() != 0 && playerFragment.onBackPressed())
             return true;
@@ -290,7 +285,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             if (navigationBarColorAnimator != null) navigationBarColorAnimator.cancel();
             navigationBarColorAnimator = ValueAnimator
-                    .ofArgb(getWindow().getNavigationBarColor(), color)
+                    .ofArgb(getNavigationbarColor(), color)
                     .setDuration(ViewUtil.VINYL_MUSIC_PLAYER_ANIM_TIME);
             navigationBarColorAnimator.setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f));
             navigationBarColorAnimator.addUpdateListener(animation -> super.setNavigationbarColor((Integer) animation.getAnimatedValue()));

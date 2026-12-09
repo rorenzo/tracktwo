@@ -183,7 +183,7 @@ public class FlatPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     protected void setUpPlayerToolbar() {
         toolbar.inflateMenu(R.menu.menu_player);
         toolbar.setNavigationIcon(R.drawable.ic_close_white_24dp);
-        toolbar.setNavigationOnClickListener(v -> requireActivity().onBackPressed());
+        toolbar.setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         toolbar.setOnMenuItemClickListener(this);
 
         super.setUpPlayerToolbar();

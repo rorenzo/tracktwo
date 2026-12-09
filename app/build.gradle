@@ -56,8 +56,10 @@ android {
     compileSdk = 37
     defaultConfig {
         minSdk = 26
-        // Raised one step at a time (34, 35, 36), each with the behaviour changes of its version
-        targetSdk = 33
+        // Android 16 (PB-010), required by Google Play for new apps. Behaviour changes handled:
+        // 14 foreground service type, receivers not exported; 15 edge to edge, audio focus from the foreground,
+        // no media playback from boot; 16 back through OnBackPressedDispatcher
+        targetSdk = 36
 
         vectorDrawables.useSupportLibrary = true
 

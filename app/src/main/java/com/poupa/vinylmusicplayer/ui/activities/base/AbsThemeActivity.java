@@ -3,9 +3,19 @@ package com.poupa.vinylmusicplayer.ui.activities.base;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorInt;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.kabouzeid.appthemehelper.ATH;
 import com.kabouzeid.appthemehelper.ThemeStore;
@@ -22,13 +32,82 @@ import com.poupa.vinylmusicplayer.util.Util;
  */
 
 public abstract class AbsThemeActivity extends ATHToolbarActivity {
+    /**
+     * Painted behind the navigation bar: from Android 15 the window no longer paints the system bars
+     * (edge to edge), see {@link #applySystemBarInsets()}
+     */
+    @Nullable
+    private View navigationBarBackground;
+    @ColorInt
+    private int navigationBarColor = Color.BLACK;
+
+    /**
+     * Back (PB-015): from Android 16 the system no longer calls onBackPressed(). The activities override
+     * {@link #handleBackPress()} to close what is open (player panel, drawer, selection); otherwise the
+     * default behaviour applies.
+     */
+    private final OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {
+        @Override
+        public void handleOnBackPressed() {
+            if (handleBackPress()) {return;}
+            setEnabled(false);
+            getOnBackPressedDispatcher().onBackPressed();
+            setEnabled(true);
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Thread.setDefaultUncaughtExceptionHandler(new OopsHandler(this));
 
         setTheme(PreferenceUtil.getInstance().getGeneralTheme());
+        // Edge to edge on every version (PB-014): mandatory from Android 15, the same layout everywhere else
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         MaterialDialogsUtil.updateMaterialDialogsThemeSingleton(this);
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+    }
+
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        applySystemBarInsets();
+    }
+
+    /**
+     * @return true if the back action has been handled (something was closed), false for the default behaviour
+     */
+    public boolean handleBackPress() {
+        return false;
+    }
+
+    /**
+     * The layouts handle the top inset themselves (StatusBarView, fitsSystemWindows), as they always did to
+     * draw under the status bar. The content keeps clear of the navigation bar and of the cutouts on the sides,
+     * as it did before edge to edge; a view of the navigation bar colour is painted behind the navigation bar.
+     */
+    private void applySystemBarInsets() {
+        final View content = findViewById(android.R.id.content);
+        final ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+        if ((content == null) || (navigationBarBackground != null)) {return;}
+
+        navigationBarBackground = new View(this);
+        navigationBarBackground.setBackgroundColor(navigationBarColor);
+        decor.addView(navigationBarBackground, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM));
+
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+            final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(bars.left, 0, bars.right, bars.bottom);
+            final ViewGroup.LayoutParams lp = navigationBarBackground.getLayoutParams();
+            if (lp.height != bars.bottom) {
+                lp.height = bars.bottom;
+                navigationBarBackground.setLayoutParams(lp);
+            }
+            // The children only get what is left: the top, for their status bar views
+            return insets.inset(bars.left, 0, bars.right, bars.bottom);
+        });
+        ViewCompat.requestApplyInsets(content);
     }
 
     @Override
@@ -44,15 +123,13 @@ public abstract class AbsThemeActivity extends ATHToolbarActivity {
     }
 
     public void setStatusbarColor(int color) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(color);
-            setLightStatusbarAuto(color);
-        } else {
-            final View statusBar = getWindow().getDecorView().getRootView().findViewById(R.id.status_bar);
-            if (statusBar != null) {
-                statusBar.setBackgroundColor(color);
-            }
+        // Ignored from Android 15 (edge to edge): the status bar view of the layout is painted as well
+        getWindow().setStatusBarColor(color);
+        final View statusBar = getWindow().getDecorView().getRootView().findViewById(R.id.status_bar);
+        if (statusBar != null) {
+            statusBar.setBackgroundColor(color);
         }
+        setLightStatusbarAuto(color);
     }
 
     public void setStatusbarColorAuto() {
@@ -69,11 +146,20 @@ public abstract class AbsThemeActivity extends ATHToolbarActivity {
     }
 
     public void setNavigationbarColor(int color) {
-        if (ThemeStore.coloredNavigationBar(this)) {
-            ATH.setNavigationbarColor(this, color);
-        } else {
-            ATH.setNavigationbarColor(this, Color.BLACK);
+        navigationBarColor = ThemeStore.coloredNavigationBar(this) ? color : Color.BLACK;
+        // The window colour is ignored from Android 15: the view behind the navigation bar shows it
+        ATH.setNavigationbarColor(this, navigationBarColor);
+        if (navigationBarBackground != null) {
+            navigationBarBackground.setBackgroundColor(navigationBarColor);
         }
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightNavigationBars(ColorUtil.isColorLight(navigationBarColor));
+    }
+
+    /** @return the colour currently shown behind the navigation bar */
+    @ColorInt
+    public int getNavigationbarColor() {
+        return navigationBarColor;
     }
 
     public void setNavigationbarColorAuto() {
@@ -81,7 +167,8 @@ public abstract class AbsThemeActivity extends ATHToolbarActivity {
     }
 
     public void setLightStatusbar(boolean enabled) {
-        ATH.setLightStatusbar(this, enabled);
+        // Not the legacy flags of ATH: ignored once the appearance is set through the controller (edge to edge)
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(enabled);
     }
 
     public void setLightStatusbarAuto(int bgColor) {
