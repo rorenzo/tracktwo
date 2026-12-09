@@ -32,7 +32,7 @@ public class PlaybackStallDetectorTest {
 
     /**
      * Run the checks as the service does until maxMs: reset, periods given by checkPeriodMs,
-     * audio output sampled only close to the end. Return the times of the reports.
+     * audio output sampled only close to the end (both according to the effective position). Return the times of the reports.
      */
     private static List<Long> reportTimes(final PlaybackStallDetector detector, final LongToIntFunction position,
                                           final LongPredicate audioActive, final int duration, final boolean durationExact,
@@ -43,9 +43,10 @@ public class PlaybackStallDetectorTest {
         now += PlaybackStallDetector.CHECK_PERIOD_MS;
         while (now <= maxMs) {
             final int pos = position.applyAsInt(now);
-            final boolean audioOutputActive = !PlaybackStallDetector.isCloseToTheEnd(pos, duration) || audioActive.test(now);
+            final boolean closeToTheEnd = PlaybackStallDetector.isCloseToTheEnd(detector.effectivePosition(pos, now), duration);
+            final boolean audioOutputActive = !closeToTheEnd || audioActive.test(now);
             if (detector.isStalledAtEnd(pos, duration, durationExact, audioOutputActive, initialized, now)) {reported.add(now);}
-            now += PlaybackStallDetector.checkPeriodMs(pos, duration);
+            now += PlaybackStallDetector.checkPeriodMs(detector.effectivePosition(pos, now), duration);
         }
         return reported;
     }
@@ -114,14 +115,138 @@ public class PlaybackStallDetectorTest {
     }
 
     @Test
-    public void stuckAtTheEndWithTheAudioActiveNeedsTheStallTimeout() {
+    public void stuckAtTheEndOfAnEstimatedDurationWithTheAudioActiveNeedsTheStallTimeout() {
         // A playback hiccup in the last second: the remaining audio must not be cut
         final int start = DURATION_MS - 5000;
         final int stillAt = DURATION_MS - 500;
         final long stillSince = stillAt - start;
-        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 30000L), stillSince,
+        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), AUDIO_ALWAYS_ACTIVE, DURATION_MS, ESTIMATED, 30000L), stillSince,
                 PlaybackStallDetector.STALL_TIMEOUT_MS,
                 PlaybackStallDetector.STALL_TIMEOUT_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void stuckAtTheEndOfAnExactDurationIsReportedOneSecondAfterTheTimeOfTheEnd() {
+        // Nothing can be left to play once the time of the end has passed, even if the audio output looks active
+        final int start = DURATION_MS - 5000;
+        final int stillAt = DURATION_MS - 500;
+        final long endAt = DURATION_MS - start;
+        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 30000L), endAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void stuckSecondsBeforeTheEndOfAnExactDurationIsReportedOneSecondAfterTheTimeOfTheEnd() {
+        // Field test of 09/12/2026 (Android Auto, offloaded FLAC): the audio ended at the exact duration, the player
+        // reported no completion, and the position did not run beyond the end. The output may still look active
+        final int start = DURATION_MS - 10000;
+        final int stillAt = DURATION_MS - 4000;
+        final long endAt = DURATION_MS - start;
+        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 60000L), endAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void jitteringPositionIsNotAProgress() {
+        // A position moving back and forth by a few ms around the same point is still
+        final int start = DURATION_MS - 10000;
+        final int stuckAround = DURATION_MS - 2000;
+        final long stuckSince = stuckAround - start;
+        final LongToIntFunction jittering = now -> (now < stuckSince) ? (int) (start + now) : stuckAround + (int) (((now - stuckSince) / 250) % 3) * 7;
+        final long endAt = DURATION_MS - start;
+        assertReportedAfter(firstReportAt(jittering, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 60000L), endAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+        assertReportedAfter(firstReportAt(jittering, AUDIO_ALWAYS_ACTIVE, DURATION_MS, ESTIMATED, 60000L), stuckSince,
+                PlaybackStallDetector.STALL_TIMEOUT_MS,
+                PlaybackStallDetector.STALL_TIMEOUT_MS + PlaybackStallDetector.CHECK_PERIOD_MS);
+    }
+
+    @Test
+    public void slowPositionIsNotAProgress() {
+        // Moving at a tenth of the normal pace: the time of the end comes anyway
+        final int start = DURATION_MS - 10000;
+        final long slowSince = 5000L;
+        final LongToIntFunction slow = now -> (now < slowSince) ? (int) (start + now) : (int) (start + slowSince + (now - slowSince) / 10);
+        final long endAt = DURATION_MS - start;
+        assertReportedAfter(firstReportAt(slow, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 60000L), endAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void positionJumpingBackByItselfDoesNotPostponeTheEnd() {
+        // E.g. a position going back to the start of the track after the end of the audio, then running again
+        final int start = DURATION_MS - 5000;
+        final long endAt = DURATION_MS - start;
+        final LongToIntFunction restarting = now -> (now < endAt) ? (int) (start + now) : (int) (now - endAt);
+        assertReportedAfter(firstReportAt(restarting, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 60000L), endAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void shortStallInTheMiddleIsForgivenOnceThePlaybackProgressesAgain() {
+        // 3 s without progress in the middle, then a normal playback up to the end: the end of the audio comes
+        // 3 s after the time of the end, and must not be cut
+        final int start = DURATION_MS / 2;
+        final long stallFrom = 10000L;
+        final long stallMs = 3000L;
+        final LongToIntFunction stalling = now -> (int) (start + ((now < stallFrom) ? now : Math.max(stallFrom, now - stallMs)));
+        final long audioEndAt = DURATION_MS - start + stallMs;
+        assertEquals(-1L, firstReportAt(stalling, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, audioEndAt));
+        // Then the position runs beyond the end: reported as usual
+        assertReportedAfter(firstReportAt(stalling, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, audioEndAt + 30000L), audioEndAt,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+    }
+
+    @Test
+    public void seekBackIsNotTakenForTheEnd() {
+        // The service resets the detector on a seek: the position then starts again from the new place
+        final PlaybackStallDetector detector = new PlaybackStallDetector();
+        final int start = DURATION_MS - 3000;
+        detector.reset(0L);
+        long now = 1000L;
+        for (; now < 2500L; now += 250L) {
+            assertFalse(detector.isStalledAtEnd(start + (int) now, DURATION_MS, EXACT, true, true, now));
+        }
+        final long seekAt = now;
+        detector.reset(seekAt);
+        for (now += 250L; now < seekAt + 60000L; now += 250L) {
+            assertFalse(detector.isStalledAtEnd((int) (now - seekAt), DURATION_MS, EXACT, true, true, now));
+        }
+    }
+
+    @Test
+    public void expectedPositionFollowsTheProgressingPosition() {
+        final PlaybackStallDetector detector = new PlaybackStallDetector();
+        detector.reset(0L);
+        assertEquals(Integer.MIN_VALUE, detector.expectedPosition(0L));
+        assertEquals(12345, detector.effectivePosition(12345, 0L));
+        detector.isStalledAtEnd(10000, DURATION_MS, EXACT, true, true, 1000L);
+        detector.isStalledAtEnd(11000, DURATION_MS, EXACT, true, true, 2000L);
+        assertEquals(11000, detector.expectedPosition(2000L));
+        // Stuck from now on: the expected position keeps running, and is the effective one
+        detector.isStalledAtEnd(11000, DURATION_MS, EXACT, true, true, 3000L);
+        assertEquals(12000, detector.expectedPosition(3000L));
+        assertEquals(12000, detector.effectivePosition(11000, 3000L));
+        // Not available: as is
+        assertEquals(-1, detector.effectivePosition(-1, 3000L));
+    }
+
+    @Test
+    public void reasonOfTheReportIsKept() {
+        final PlaybackStallDetector detector = new PlaybackStallDetector();
+        final int start = DURATION_MS - 5000;
+        assertEquals(1, reportTimes(detector, playingUntil(start, DURATION_MS - 4000), AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, true, 7000L).size());
+        assertEquals(PlaybackStallDetector.Reason.TIME_BEYOND_END, detector.getLastReason());
+        assertEquals(1, reportTimes(detector, playingFrom(start), AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, true, 7000L).size());
+        assertEquals(PlaybackStallDetector.Reason.POSITION_BEYOND_END, detector.getLastReason());
+        detector.reset(0L);
+        assertEquals(null, detector.getLastReason());
     }
 
     @Test
@@ -130,13 +255,13 @@ public class PlaybackStallDetectorTest {
     }
 
     @Test
-    public void stuckBeforeTheLastSecondNeedsTheStallTimeout() {
+    public void stuckBeforeTheLastSecondOfAnEstimatedDurationNeedsTheStallTimeout() {
         // Some durations are estimates: the audio may end a bit before, but only a long stall there is taken for the end
         final int start = DURATION_MS - 10000;
         final int stillAt = DURATION_MS - 3000;
         final long stillSince = stillAt - start;
         final LongPredicate audioUntilTheStall = now -> now < stillSince;
-        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), audioUntilTheStall, DURATION_MS, EXACT, 60000L), stillSince,
+        assertReportedAfter(firstReportAt(playingUntil(start, stillAt), audioUntilTheStall, DURATION_MS, ESTIMATED, 60000L), stillSince,
                 PlaybackStallDetector.STALL_TIMEOUT_MS,
                 PlaybackStallDetector.STALL_TIMEOUT_MS + PlaybackStallDetector.CHECK_PERIOD_MS);
     }
@@ -178,6 +303,19 @@ public class PlaybackStallDetectorTest {
     @Test
     public void stallInTheMiddleOfATrackIsNotReported() {
         assertEquals(-1L, firstReportAt(now -> DURATION_MS / 2, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, 60000L));
+        assertEquals(-1L, firstReportAt(now -> DURATION_MS / 2, AUDIO_ALWAYS_ACTIVE, DURATION_MS, ESTIMATED, 60000L));
+    }
+
+    @Test
+    public void stallLongerThanTheRestOfTheTrackIsTheEnd() {
+        // Not a hiccup any more: the time the track had left to play has elapsed. First position seen 1 s after the reset
+        final long remainingFromFirstCheck = DURATION_MS / 2 + PlaybackStallDetector.CHECK_PERIOD_MS;
+        assertReportedAfter(firstReportAt(now -> DURATION_MS / 2, AUDIO_ALWAYS_ACTIVE, DURATION_MS, EXACT, DURATION_MS), remainingFromFirstCheck,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_EXACT_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
+        assertReportedAfter(firstReportAt(now -> DURATION_MS / 2, AUDIO_ALWAYS_ACTIVE, DURATION_MS, ESTIMATED, DURATION_MS), remainingFromFirstCheck,
+                PlaybackStallDetector.BEYOND_END_GRACE_MS + 1,
+                PlaybackStallDetector.BEYOND_END_GRACE_MS + PlaybackStallDetector.CHECK_PERIOD_AT_END_MS);
     }
 
     @Test

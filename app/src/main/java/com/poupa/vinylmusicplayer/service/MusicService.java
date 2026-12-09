@@ -170,6 +170,9 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     // The player state is not enough: it cannot be queried after an error, and may be stuck while "playing"
     private boolean playbackIntended = false;
     private final PlaybackStallDetector stallDetector = new PlaybackStallDetector(); // guarded by this
+    /** Period of the diagnostic lines logged close to the end of a track (see checkPlaybackProgress) */
+    private static final long END_TRACE_PERIOD_MS = 1000L;
+    private long lastEndTraceAt = 0L; // guarded by this
     /**
      * Changes when an end of track reported before can no longer be about the current track:
      * a track has been opened, or the player switched to the next track by itself.
@@ -1388,24 +1391,34 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             if (!playbackIntended || (playback == null)) {return;}
 
             epoch = playbackEpoch;
+            final long now = SystemClock.elapsedRealtime();
             final int position = playback.position();
             final int duration = playback.duration();
             final boolean initialized = playback.isInitialized();
             final boolean durationExact = PlaybackStallDetector.isDurationExact(getCurrentSong().data);
+            // Close to the end according to the position, or to the time elapsed if the position stopped progressing:
+            // a position stuck before the end must not hide it (see PlaybackStallDetector)
+            final boolean closeToTheEnd = PlaybackStallDetector.isCloseToTheEnd(stallDetector.effectivePosition(position, now), duration);
             // Sampled only close to the end of the track, to spare a call to the audio service every second.
-            // Any audio of the stream counts (e.g. a navigation prompt): the detection then just takes longer
-            final boolean audioOutputActive = !PlaybackStallDetector.isCloseToTheEnd(position, duration)
-                    || getAudioManager().isMusicActive();
-            stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, durationExact, audioOutputActive,
-                    initialized, SystemClock.elapsedRealtime());
+            // Any audio of the stream counts (e.g. a navigation prompt): the detection then just takes longer.
+            // An offloaded track whose end is never reported may also be counted as active: the time elapsed covers it
+            final boolean audioOutputActive = !closeToTheEnd || getAudioManager().isMusicActive();
+            stalledAtEnd = stallDetector.isStalledAtEnd(position, duration, durationExact, audioOutputActive, initialized, now);
             if (stalledAtEnd) {
                 Log.w(PLAYBACK_LOG_TAG, "End of track not reported by the player, at " + position + "/" + duration
-                        + " ms (player initialized=" + initialized + ", exact duration=" + durationExact
+                        + " ms (" + stallDetector.getLastReason() + ", " + stallDetector.describe(now)
+                        + ", player initialized=" + initialized + ", exact duration=" + durationExact
                         + ", audio output active=" + audioOutputActive + "): handled as the end of the track");
+            } else if (closeToTheEnd && (now - lastEndTraceAt >= END_TRACE_PERIOD_MS)) {
+                // A few lines per track, to understand from the logs a track whose end would still be missed
+                lastEndTraceAt = now;
+                Log.d(PLAYBACK_LOG_TAG, "Close to the end: " + position + "/" + duration + " ms, "
+                        + stallDetector.describe(now) + ", audio output active=" + audioOutputActive);
             }
 
             if (playbackHandlerThread.isAlive()) {
-                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS, PlaybackStallDetector.checkPeriodMs(position, duration));
+                playbackHandler.sendEmptyMessageDelayed(CHECK_PLAYBACK_PROGRESS,
+                        PlaybackStallDetector.checkPeriodMs(stallDetector.effectivePosition(position, now), duration));
             }
         }
         if (stalledAtEnd) {

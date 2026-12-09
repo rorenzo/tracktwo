@@ -299,16 +299,18 @@ Se Android Auto avvia l'app senza la sua interfaccia, il servizio carica la libr
 
 #### PB-021 · Fine del brano rilevata entro circa 1 s
 
-Stato: proposto
-Fonte: prova in auto del PO del 07–08/12/2026
+Stato: realizzato, da riverificare in auto (VER-011)
+Fonte: prove in auto del PO del 07–08/12/2026 e del 09/12/2026
 Specifica: SPEC-SERVIZIO-01
 Verifica: VER-001, VER-011
 
 Se il lettore della piattaforma non segnala la fine del brano, il brano successivo parte circa 1 s dopo la fine:
-- se la durata del formato è esatta;
+- se la durata del formato è esatta (FLAC, Ogg, Opus, MP4/M4A, WAV);
 - se l'uscita audio si è fermata.
 
-Negli altri casi valgono i margini maggiori, cioè 10 s oltre la durata e 5 s di posizione ferma negli ultimi 15 s. Una fine segnalata due volte non salta un brano.
+La fine si misura anche con l'orologio, non solo con la posizione dichiarata dal lettore: la posizione raggiunta a ritmo normale più il tempo trascorso da allora. Così la fine è rilevata anche quando la posizione si ferma, oscilla di pochi millisecondi, rallenta o torna indietro da sola. È il caso della prova del 09/12/2026: un FLAC in offload in Android Auto, durata esatta, nessuna fine segnalata e 53 s di silenzio. Una pausa breve a metà brano non taglia l'audio: appena la posizione riprende a ritmo normale, la stima torna a seguirla.
+
+Con durata stimata (MP3) valgono i margini maggiori: 10 s oltre la durata, e 5 s senza avanzamento negli ultimi 15 s. Con durata esatta la posizione ferma da sola non basta: si aspetta l'ora della fine. Una fine segnalata due volte non salta un brano. Vicino alla fine il log `VinylPlayback` riporta posizione, stima e uscita audio, per diagnosticare i casi rimasti.
 
 #### PB-022 · Playlist protette dalla libreria incompleta
 
