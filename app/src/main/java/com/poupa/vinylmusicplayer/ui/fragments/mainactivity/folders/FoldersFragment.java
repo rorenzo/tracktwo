@@ -31,6 +31,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.common.ATHToolbarActivity;
 import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.SongFileAdapter;
 import com.poupa.vinylmusicplayer.databinding.FragmentFolderBinding;
@@ -394,7 +395,7 @@ public class FoldersFragment
                     
                     // Rescan if whitelist enabled
                     if (PreferenceUtil.getInstance().getWhitelistEnabled()) {
-                        requireContext().sendBroadcast(new Intent(MusicService.MEDIA_STORE_CHANGED));
+                        InternalBroadcast.send(requireContext(), MusicService.MEDIA_STORE_CHANGED);
                     }  
                   
                     return true;

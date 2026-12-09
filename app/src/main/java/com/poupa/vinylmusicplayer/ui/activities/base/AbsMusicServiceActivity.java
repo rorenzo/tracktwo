@@ -15,6 +15,7 @@ import android.os.IBinder;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
@@ -96,7 +97,7 @@ public abstract class AbsMusicServiceActivity extends AbsBaseActivity implements
             filter.addAction(MusicService.MEDIA_STORE_CHANGED);
             filter.addAction(MusicService.FAVORITE_STATE_CHANGED);
 
-            registerReceiver(musicStateReceiver, filter);
+            InternalBroadcast.register(this, musicStateReceiver, filter);
 
             receiverRegistered = true;
         }
@@ -219,7 +220,7 @@ public abstract class AbsMusicServiceActivity extends AbsBaseActivity implements
         super.onHasPermissionsChanged(hasPermissions);
         Intent intent = new Intent(MusicService.MEDIA_STORE_CHANGED);
         intent.putExtra("from_permissions_changed", true); // just in case we need to know this at some point
-        sendBroadcast(intent);
+        InternalBroadcast.send(this, intent);
     }
 
     @Nullable

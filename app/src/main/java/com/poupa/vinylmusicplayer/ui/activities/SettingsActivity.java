@@ -32,6 +32,7 @@ import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEColorPreference;
 import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceFragmentCompat;
 import com.kabouzeid.appthemehelper.util.ColorUtil;
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.appshortcuts.DynamicShortcutManager;
 import com.poupa.vinylmusicplayer.databinding.ActivityPreferencesBinding;
@@ -588,7 +589,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                     }
                 }
             } else if (TextUtils.equals(key, PreferenceUtil.WHITELIST_ENABLED)) {
-                getContext().sendBroadcast(new Intent(MusicService.MEDIA_STORE_CHANGED));
+                InternalBroadcast.send(getContext(), MusicService.MEDIA_STORE_CHANGED);
             } else if (TextUtils.equals(key, PreferenceUtil.RECENTLY_PLAYED_CUTOFF_V2)
                     || TextUtils.equals(key, PreferenceUtil.NOT_RECENTLY_PLAYED_CUTOFF_V2)
                     || TextUtils.equals(key, PreferenceUtil.LAST_ADDED_CUTOFF_V2)

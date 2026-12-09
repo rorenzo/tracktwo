@@ -311,7 +311,7 @@ public class MusicUtil {
             PlaylistsUtil.addToPlaylist(context, song, getOrCreateFavoritesPlaylist(context).id, false);
         }
 
-        context.sendBroadcast(new Intent(MusicService.FAVORITE_STATE_CHANGED));
+        InternalBroadcast.send(context, MusicService.FAVORITE_STATE_CHANGED);
     }
 
     public static boolean isArtistNameUnknown(@Nullable String artistName) {

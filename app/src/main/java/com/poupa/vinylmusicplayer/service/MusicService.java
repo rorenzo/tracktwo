@@ -39,6 +39,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.util.Predicate;
 import androidx.media.MediaBrowserServiceCompat;
 
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.appwidgets.AppWidgetBig;
 import com.poupa.vinylmusicplayer.appwidgets.AppWidgetCard;
@@ -286,8 +287,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
         uiThreadHandler = new Handler();
 
-        registerReceiver(widgetIntentReceiver, new IntentFilter(APP_WIDGET_UPDATE));
-        registerReceiver(updateFavoriteReceiver, new IntentFilter(FAVORITE_STATE_CHANGED));
+        InternalBroadcast.register(this, widgetIntentReceiver, new IntentFilter(APP_WIDGET_UPDATE));
+        InternalBroadcast.register(this, updateFavoriteReceiver, new IntentFilter(FAVORITE_STATE_CHANGED));
 
         initNotification();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1069,7 +1070,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                     } else {
                         playback.start();
                         if (!becomingNoisyReceiverRegistered) {
-                            registerReceiver(becomingNoisyReceiver, becomingNoisyReceiverIntentFilter);
+                            InternalBroadcast.register(this, becomingNoisyReceiver, becomingNoisyReceiverIntentFilter);
                             becomingNoisyReceiverRegistered = true;
                         }
                         if (notHandledMetaChangedForCurrentTrack) {
@@ -1210,7 +1211,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     }
 
     private void sendChangeInternal(final String what) {
-        sendBroadcast(new Intent(what));
+        InternalBroadcast.send(this, what);
         appWidgetBig.notifyChange(this, what);
         appWidgetClassic.notifyChange(this, what);
         appWidgetSmall.notifyChange(this, what);

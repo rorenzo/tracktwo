@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.model.AbsCustomPlaylist;
 import com.poupa.vinylmusicplayer.model.Playlist;
 import com.poupa.vinylmusicplayer.service.MusicService;
@@ -30,14 +31,14 @@ public abstract class AbsSmartPlaylist extends AbsCustomPlaylist {
 
     public void clear(@NonNull Context context) {
         // Notify app of clear event, so that the smart playlists are refreshed
-        if (isClearable()) context.sendBroadcast(new Intent(MusicService.META_CHANGED));
+        if (isClearable()) InternalBroadcast.send(context, MusicService.META_CHANGED);
     }
 
     public boolean canImport() {return false;}
 
     public void importPlaylist(@NonNull Context context, @NonNull Playlist playlist) {
         // Notify app of the event, so that the smart playlists are refreshed
-        if (canImport()) context.sendBroadcast(new Intent(MusicService.META_CHANGED));
+        if (canImport()) InternalBroadcast.send(context, MusicService.META_CHANGED);
     }
 
     @Nullable

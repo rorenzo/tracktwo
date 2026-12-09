@@ -10,6 +10,7 @@ import android.os.Environment;
 
 import androidx.annotation.NonNull;
 
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.service.MusicService;
 import com.poupa.vinylmusicplayer.util.FileUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
@@ -127,7 +128,7 @@ public class BlacklistStore extends SQLiteOpenHelper {
     }
 
     private void notifyMediaStoreChanged() {
-        context.sendBroadcast(new Intent(MusicService.MEDIA_STORE_CHANGED));
+        InternalBroadcast.send(context, MusicService.MEDIA_STORE_CHANGED);
     }
 
     @NonNull
