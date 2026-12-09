@@ -20,7 +20,7 @@ jobs:
       uses: gradle/actions/setup-gradle@v5
 
     - name: Unit tests
-      run: ./gradlew testProvaDebugUnitTest testProvaReleaseUnitTest
+      run: ./gradlew testProvaDebugUnitTest
 
     - name: Build the test variant and the unsigned Play bundle
       run: ./gradlew assembleProvaDebug assembleProvaRelease bundlePlayRelease

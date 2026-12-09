@@ -13,7 +13,7 @@ Non ci sono altre destinazioni: niente produzione su Play (fuori perimetro), nie
 
 ## Deploy con CI/CD
 
-Il flusso `.github/workflows/ci.yml` parte a ogni push e pull request e a richiesta. Esegue i test di unità delle due build di `prova`, costruisce `prova` (debug e release) e il bundle `play` **senza firma**, esegue il lint e conserva APK, bundle e rapporti come artefatti. **Non pubblica**: secondo DEC-006 la chiave di caricamento e le credenziali di Play non stanno su GitHub. Il deploy su Play è quindi sempre la procedura qui sotto; il flusso serve da verifica.
+Il flusso `.github/workflows/ci.yml` parte a ogni push e pull request e a richiesta. Esegue i test di unità (build debug di `prova`: AGP 9 li crea solo per il tipo di build dei test), costruisce `prova` (debug e release) e il bundle `play` **senza firma**, esegue il lint e conserva APK, bundle e rapporti come artefatti. **Non pubblica**: secondo DEC-006 la chiave di caricamento e le credenziali di Play non stanno su GitHub. Il deploy su Play è quindi sempre la procedura qui sotto; il flusso serve da verifica.
 
 ## Deploy senza CI/CD (procedura ordinaria)
 
@@ -22,7 +22,7 @@ Prerequisiti: repository al commit da consegnare, senza modifiche non registrate
 Verifiche, le stesse del flusso, prima di ogni deploy:
 
 ```
-./gradlew testProvaDebugUnitTest testProvaReleaseUnitTest lintProvaDebug
+./gradlew testProvaDebugUnitTest lintProvaDebug
 ```
 
 ### Variante `prova` sul telefono

@@ -30,7 +30,7 @@ Strumenti: Gradle 9.9.3 (wrapper), Android Gradle Plugin 9.5.3, Kotlin 2.5.0, SD
 | `prova` ottimizzata (R8) | `./gradlew assembleProvaRelease` | `app/build/outputs/apk/prova/release/` | chiave di debug |
 | `play` (PB-006): `com.smallsnap.pianob`, per Google Play | `./gradlew bundlePlayRelease` | `app/build/outputs/bundle/playRelease/` | chiave di caricamento da `upload-keystore.properties` (mai nel repository); senza, il bundle non è firmato |
 
-Test e controlli: `./gradlew testProvaDebugUnitTest testProvaReleaseUnitTest lintProvaDebug`. Il lint confronta con [app/lint-baseline.xml](app/lint-baseline.xml): segnala solo i rilievi nuovi.
+Test e controlli: `./gradlew testProvaDebugUnitTest lintProvaDebug`. Il lint confronta con [app/lint-baseline.xml](app/lint-baseline.xml): segnala solo i rilievi nuovi.
 
 Il file della chiave di caricamento ha quattro righe (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); il percorso predefinito è `upload-keystore.properties` alla radice, oppure `-Ppianob.uploadKeystore=<file>`.
 
