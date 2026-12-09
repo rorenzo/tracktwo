@@ -218,7 +218,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
     private void setUpImageView() {
         loadCurrentImage();
         final CharSequence[] items = new CharSequence[]{
-                getString(R.string.download_from_last_fm),
+                getString(R.string.download_from_musicbrainz),
                 getString(R.string.pick_from_local_storage),
                 getString(R.string.web_search),
                 getString(R.string.remove_cover)
@@ -229,7 +229,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
                 .itemsCallback((dialog, view, which, text) -> {
                     switch (which) {
                         case 0:
-                            getImageFromLastFM();
+                            getImageFromMusicBrainz();
                             break;
                         case 1:
                             imagePicker.launch(getResources().getString(R.string.pick_from_local_storage));
@@ -246,7 +246,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
 
     protected abstract void loadCurrentImage();
 
-    protected abstract void getImageFromLastFM();
+    protected abstract void getImageFromMusicBrainz();
 
     protected abstract void searchImageOnWeb();
 

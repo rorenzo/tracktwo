@@ -170,7 +170,7 @@
     <string name="history">Istoric</string>
     <string name="my_top_tracks">Melodiile mele favorite</string>
     <string name="remove_cover">Ștergeți coperta</string>
-    <string name="download_from_last_fm">Descărcați de la Last.fm</string>
+    <string name="download_from_musicbrainz">Descărcați de la MusicBrainz</string>
     <string name="pick_from_local_storage">Alegeți din stocarea locală</string>
     <string name="web_search">Căutare pe Web</string>
     <string name="action_sleep_timer">Cronometru pentru somn</string>

@@ -33,8 +33,7 @@ import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
-import com.poupa.vinylmusicplayer.lastfm.rest.LastFMRestClient;
-import com.poupa.vinylmusicplayer.lastfm.rest.model.LastFmArtist;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
 import com.poupa.vinylmusicplayer.loader.ArtistLoader;
 import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
@@ -51,9 +50,6 @@ import com.poupa.vinylmusicplayer.util.SafeToast;
 import java.util.ArrayList;
 import java.util.Locale;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class ArtistDetailActivity
         extends AbsSlidingMusicPanelActivity
@@ -79,7 +75,6 @@ public class ArtistDetailActivity
     HorizontalAlbumAdapter albumAdapter;
     private ArtistSongAdapter songAdapter;
 
-    private LastFMRestClient lastFMRestClient;
 
     private boolean forceDownload;
     private final SimpleObservableScrollViewCallbacks observableScrollViewCallbacks = new SimpleObservableScrollViewCallbacks() {
@@ -103,7 +98,6 @@ public class ArtistDetailActivity
         super.onCreate(savedInstanceState);
         setDrawUnderStatusbar();
 
-        lastFMRestClient = new LastFMRestClient(this);
         usePalette = PreferenceUtil.getInstance().albumArtistColoredFooters();
 
         initViews();
@@ -182,48 +176,23 @@ public class ArtistDetailActivity
         LoaderManager.getInstance(this).restartLoader(LOADER_ID, getIntent().getExtras(), this);
     }
 
+    /** Biography from Wikipedia, found through MusicBrainz and ListenBrainz (PB-030) */
     private void loadBiography() {
-        loadBiography(Locale.getDefault().getLanguage());
-    }
-
-    void loadBiography(@Nullable final String lang) {
         biography = null;
-
-        lastFMRestClient.getApiService()
-                .getArtistInfo(getArtist().getName(), lang, null)
-                .enqueue(new Callback<>() {
-                    @Override
-                    public void onResponse(@NonNull final Call<LastFmArtist> call, @NonNull final Response<LastFmArtist> response) {
-                        final LastFmArtist lastFmArtist = response.body();
-                        if (lastFmArtist != null && lastFmArtist.getArtist() != null && lastFmArtist.getArtist().getBio() != null) {
-                            final String bioContent = lastFmArtist.getArtist().getBio().getContent();
-                            if (bioContent != null && !bioContent.trim().isEmpty()) {
-                                biography = bioContent;
-                            }
-                        }
-
-                        // If the "lang" parameter is set and no biography is given, retry with default language
-                        if (biography == null && lang != null) {
-                            loadBiography(null);
-                            return;
-                        }
-
-                        if (!PreferenceUtil.isAllowedToDownloadMetadata(ArtistDetailActivity.this)) {
-                            if (biography != null) {
-                                biographyDialog.setMarkdownContent(ArtistDetailActivity.this, biography);
-                            } else {
-                                biographyDialog.dismiss();
-                                SafeToast.show(ArtistDetailActivity.this, getResources().getString(R.string.biography_unavailable));
-                            }
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull final Call<LastFmArtist> call, @NonNull final Throwable t) {
-                        t.printStackTrace();
-                        biography = null;
-                    }
-                });
+        final Artist requested = artist;
+        MusicInfoRepository.getInstance(this).loadArtistBiography(artist.getName(), Locale.getDefault().getLanguage(), result -> {
+            if (isFinishing() || isDestroyed() || (requested != artist)) {return;}
+            biography = result;
+            if (!PreferenceUtil.isAllowedToDownloadMetadata(this) && (biographyDialog != null)) {
+                // Downloaded on demand: the dialog is open and waiting
+                if (biography != null) {
+                    biographyDialog.setMarkdownContent(this, biography);
+                } else {
+                    biographyDialog.dismiss();
+                    SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
+                }
+            }
+        });
     }
 
     private void loadArtistImage() {

@@ -196,7 +196,7 @@
     <string name="not_recently_played">최근에 듣지 않은 곡</string>
     <string name="skipped_songs">건너뛴 곡</string>
     <string name="remove_cover">앨범 커버 제거</string>
-    <string name="download_from_last_fm">Last.fm에서 다운로드</string>
+    <string name="download_from_musicbrainz">MusicBrainz에서 다운로드</string>
     <string name="pick_from_local_storage">기기 저장소에서 선택</string>
     <string name="web_search">웹 검색</string>
     <string name="action_sleep_timer">수면 타이머</string>

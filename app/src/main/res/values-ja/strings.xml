@@ -164,7 +164,7 @@
     <string name="history">履歴</string>
     <string name="my_top_tracks">トップレート</string>
     <string name="remove_cover">アルバムアートを除去</string>
-    <string name="download_from_last_fm">Last.fmからダウンロード</string>
+    <string name="download_from_musicbrainz">MusicBrainzからダウンロード</string>
     <string name="pick_from_local_storage">ローカルストレージから選択</string>
     <string name="web_search">ウェブで検索</string>
     <string name="action_sleep_timer">スリープタイマー</string>

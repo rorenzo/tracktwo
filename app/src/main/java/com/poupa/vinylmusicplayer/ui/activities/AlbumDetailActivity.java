@@ -34,8 +34,7 @@ import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.helper.menu.MenuHelper;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
-import com.poupa.vinylmusicplayer.lastfm.rest.LastFMRestClient;
-import com.poupa.vinylmusicplayer.lastfm.rest.model.LastFmAlbum;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
 import com.poupa.vinylmusicplayer.loader.AlbumLoader;
 import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
@@ -53,9 +52,6 @@ import com.poupa.vinylmusicplayer.util.SafeToast;
 import java.util.List;
 import java.util.Locale;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class AlbumDetailActivity
         extends AbsSlidingMusicPanelActivity
@@ -76,14 +72,12 @@ public class AlbumDetailActivity
     @Nullable
     String wiki;
     MarkdownViewDialog wikiDialog;
-    private LastFMRestClient lastFMRestClient;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setDrawUnderStatusbar();
 
-        lastFMRestClient = new LastFMRestClient(this);
 
         setUpObservableListViewParams();
         setUpToolBar();
@@ -224,47 +218,25 @@ public class AlbumDetailActivity
         return super.onCreateOptionsMenu(menu);
     }
 
+    /** Description from Wikipedia, found through MusicBrainz (PB-030) */
     private void loadWiki() {
-        loadWiki(Locale.getDefault().getLanguage());
-    }
-
-    void loadWiki(@Nullable final String lang) {
         wiki = null;
 
-        final List<String> artistNames = getAlbum().getArtistNames();
+        final Album requested = getAlbum();
+        final List<String> artistNames = requested.getArtistNames();
         final String artistName = artistNames.isEmpty() ? "" : artistNames.get(0);
-        lastFMRestClient.getApiService()
-                .getAlbumInfo(getAlbum().getTitle(), artistName, lang)
-                .enqueue(new Callback<>() {
-                    @Override
-                    public void onResponse(@NonNull Call<LastFmAlbum> call, @NonNull Response<LastFmAlbum> response) {
-                        final LastFmAlbum lastFmAlbum = response.body();
-                        if (lastFmAlbum != null && lastFmAlbum.getAlbum() != null && lastFmAlbum.getAlbum().getWiki() != null) {
-                            final String wikiContent = lastFmAlbum.getAlbum().getWiki().getContent();
-                            if (wikiContent != null && !wikiContent.trim().isEmpty()) {
-                                wiki = wikiContent;
-                            }
+        MusicInfoRepository.getInstance(this).loadAlbumDescription(requested.getTitle(), artistName,
+                Locale.getDefault().getLanguage(), result -> {
+                    if (isFinishing() || isDestroyed() || (requested != getAlbum())) {return;}
+                    wiki = result;
+                    if (!PreferenceUtil.isAllowedToDownloadMetadata(this) && (wikiDialog != null)) {
+                        // Downloaded on demand: the dialog is open and waiting
+                        if (wiki != null) {
+                            wikiDialog.setMarkdownContent(this, wiki);
+                        } else {
+                            wikiDialog.dismiss();
+                            SafeToast.show(this, getResources().getString(R.string.wiki_unavailable));
                         }
-
-                        // If the "lang" parameter is set and no wiki is given, retry with default language
-                        if (wiki == null && lang != null) {
-                            loadWiki(null);
-                            return;
-                        }
-
-                        if (!PreferenceUtil.isAllowedToDownloadMetadata(AlbumDetailActivity.this)) {
-                            if (wiki != null) {
-                                wikiDialog.setMarkdownContent(AlbumDetailActivity.this, wiki);
-                            } else {
-                                wikiDialog.dismiss();
-                                SafeToast.show(AlbumDetailActivity.this, getResources().getString(R.string.wiki_unavailable));
-                            }
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<LastFmAlbum> call, @NonNull Throwable t) {
-                        t.printStackTrace();
                     }
                 });
     }

@@ -197,7 +197,7 @@
     <string name="not_recently_played">Non riprodotto di recente</string>
     <string name="skipped_songs">Brani saltati</string>
     <string name="remove_cover">Rimuovi copertina</string>
-    <string name="download_from_last_fm">Scarica da Last.fm</string>
+    <string name="download_from_musicbrainz">Scarica da MusicBrainz</string>
     <string name="pick_from_local_storage">Scegli dai tuoi file.</string>
     <string name="web_search">Cerca sul web</string>
     <string name="action_sleep_timer">Timer di spegnimento</string>

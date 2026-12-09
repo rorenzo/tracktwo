@@ -176,7 +176,7 @@
     <string name="history">Geçmiş</string>
     <string name="my_top_tracks">En iyi parçalarım</string>
     <string name="remove_cover">Albüm kapağını kaldır</string>
-    <string name="download_from_last_fm">Last.fm den İndir</string>
+    <string name="download_from_musicbrainz">MusicBrainz den İndir</string>
     <string name="pick_from_local_storage">Dahili hafızadan al</string>
     <string name="web_search">İnternette ara</string>
     <string name="action_sleep_timer">Uyku zamanlayıcı</string>

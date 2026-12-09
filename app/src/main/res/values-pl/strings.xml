@@ -164,7 +164,7 @@
     <string name="history">Historia odtwarzania</string>
     <string name="my_top_tracks">Moja Top Lista</string>
     <string name="remove_cover">Usuń okładkę</string>
-    <string name="download_from_last_fm">Pobierz z last.fm</string>
+    <string name="download_from_musicbrainz">Pobierz z MusicBrainz</string>
     <string name="pick_from_local_storage">Wybierz z pamięci lokalnej</string>
     <string name="web_search">Wyszukaj w sieci</string>
     <string name="action_sleep_timer">Wyłącznik czasowy</string>

@@ -88,7 +88,7 @@ public class SongTagEditorActivity extends AbsTagEditorActivity implements TextW
     }
 
     @Override
-    protected void getImageFromLastFM() {
+    protected void getImageFromMusicBrainz() {
 
     }
 

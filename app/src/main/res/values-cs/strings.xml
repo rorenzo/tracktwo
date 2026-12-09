@@ -176,7 +176,7 @@
     <string name="history">Historie</string>
     <string name="my_top_tracks">"Moje nejposlouchanější skladby "</string>
     <string name="remove_cover">Odstranit obal</string>
-    <string name="download_from_last_fm">Stáhnout z Last.fm</string>
+    <string name="download_from_musicbrainz">Stáhnout z MusicBrainz</string>
     <string name="pick_from_local_storage">Vybrat ze souborů</string>
     <string name="web_search">Najít na webu</string>
     <string name="action_sleep_timer">Určit ukončení přehrávání</string>

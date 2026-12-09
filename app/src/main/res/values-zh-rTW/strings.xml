@@ -171,7 +171,7 @@
     <string name="history">記錄</string>
     <string name="my_top_tracks">我的最佳單曲</string>
     <string name="remove_cover">移除封面</string>
-    <string name="download_from_last_fm">從 Last.fm 下載</string>
+    <string name="download_from_musicbrainz">從 MusicBrainz 下載</string>
     <string name="pick_from_local_storage">從手機裡選擇（SD卡或記憶體）</string>
     <string name="web_search">網路搜尋</string>
     <string name="action_sleep_timer">睡眠定時器</string>

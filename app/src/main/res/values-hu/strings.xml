@@ -163,7 +163,7 @@
     <string name="history">Előzmények</string>
     <string name="my_top_tracks">Toplista</string>
     <string name="remove_cover">Borító eltávolítása</string>
-    <string name="download_from_last_fm">Letöltés a Last.fm-ről</string>
+    <string name="download_from_musicbrainz">Letöltés a MusicBrainz-ről</string>
     <string name="pick_from_local_storage">Kiválasztás az eszközről</string>
     <string name="web_search">Internetes keresés</string>
     <string name="action_sleep_timer">Elalvás időzítő</string>

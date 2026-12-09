@@ -274,7 +274,7 @@
     <string name="audio_focus_denied">Accès à l\'Audio focus refusé</string>
     <!-- Various -->
     <string name="web_search">Recherche Internet</string>
-    <string name="download_from_last_fm">Télécharger depuis Last.fm</string>
+    <string name="download_from_musicbrainz">Télécharger depuis MusicBrainz</string>
     <string name="label_with_rg_info">Avec les tags ReplayGain :</string>
     <string name="label_without_rg_info">Sans les tags ReplayGain :</string>
     <string name="error_no_app_for_intent">Aucune application disponible pour ouvrir cette page.</string>

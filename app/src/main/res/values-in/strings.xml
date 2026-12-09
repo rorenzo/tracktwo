@@ -146,7 +146,7 @@
     <string name="history">Riwayat</string>
     <string name="my_top_tracks">Sering Diputar</string>
     <string name="remove_cover">Hapus sampul</string>
-    <string name="download_from_last_fm">Unduh dari Last.fm</string>
+    <string name="download_from_musicbrainz">Unduh dari MusicBrainz</string>
     <string name="pick_from_local_storage">Ambil dari penyimpanan lokal</string>
     <string name="web_search">Pencarian web</string>
     <string name="action_sleep_timer">Pewaktu tidur</string>

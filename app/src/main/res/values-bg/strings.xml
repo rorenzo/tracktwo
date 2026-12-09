@@ -147,7 +147,7 @@
     <string name="history">История</string>
     <string name="my_top_tracks">Моите топ песни</string>
     <string name="remove_cover">Премахни обложка</string>
-    <string name="download_from_last_fm">Изтегли от Last.fm</string>
+    <string name="download_from_musicbrainz">Изтегли от MusicBrainz</string>
     <string name="pick_from_local_storage">Избери от телефон</string>
     <string name="web_search">Уеб търсене</string>
     <string name="action_sleep_timer">Таймер за заспиване</string>

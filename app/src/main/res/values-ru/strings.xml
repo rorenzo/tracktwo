@@ -187,7 +187,7 @@
     <string name="not_recently_played">Давно не прослушиваемое</string>
     <string name="skipped_songs">Пропущенные песни</string>
     <string name="remove_cover">Удалить обложку</string>
-    <string name="download_from_last_fm">Загрузить из Last.fm</string>
+    <string name="download_from_musicbrainz">Загрузить из MusicBrainz</string>
     <string name="pick_from_local_storage">Выбрать из локального хранилища</string>
     <string name="web_search">Поиск в интернете</string>
     <string name="action_sleep_timer">Таймер сна</string>

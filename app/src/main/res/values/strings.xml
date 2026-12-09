@@ -218,7 +218,7 @@
     <string name="not_recently_played">Not recently played</string>
     <string name="skipped_songs">Skipped songs</string>
     <string name="remove_cover">Remove cover</string>
-    <string name="download_from_last_fm">Download from Last.fm</string>
+    <string name="download_from_musicbrainz">Download from MusicBrainz</string>
     <string name="pick_from_local_storage">Pick from local storage</string>
     <string name="web_search">Web search</string>
     <string name="action_sleep_timer">Sleep timer</string>

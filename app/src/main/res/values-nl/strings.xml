@@ -164,7 +164,7 @@
     <string name="history">Geschiedenis</string>
     <string name="my_top_tracks">Mijn top nummers</string>
     <string name="remove_cover">Verwijder albumhoes</string>
-    <string name="download_from_last_fm">Download van last.fm</string>
+    <string name="download_from_musicbrainz">Download van MusicBrainz</string>
     <string name="pick_from_local_storage">Kies uit lokale opslag</string>
     <string name="web_search">Zoek op het web</string>
     <string name="action_sleep_timer">Slaaptimer</string>

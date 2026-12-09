@@ -22,18 +22,16 @@ import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.transition.Transition;
 import com.kabouzeid.appthemehelper.util.ATHUtil;
 import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivityAlbumTagEditorBinding;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylSimpleTarget;
 import com.poupa.vinylmusicplayer.glide.palette.BitmapPaletteWrapper;
-import com.poupa.vinylmusicplayer.lastfm.rest.LastFMRestClient;
-import com.poupa.vinylmusicplayer.lastfm.rest.model.LastFmAlbum;
 import com.poupa.vinylmusicplayer.loader.AlbumLoader;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
 import com.poupa.vinylmusicplayer.util.ImageUtil;
-import com.poupa.vinylmusicplayer.util.LastFMUtil;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.SafeToast;
@@ -45,9 +43,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class AlbumTagEditorActivity extends AbsTagEditorActivity implements TextWatcher {
 
@@ -58,13 +53,11 @@ public class AlbumTagEditorActivity extends AbsTagEditorActivity implements Text
 
     Bitmap albumArtBitmap;
     boolean deleteAlbumArt;
-    private LastFMRestClient lastFMRestClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        lastFMRestClient = new LastFMRestClient(this);
     }
 
     @Override
@@ -106,59 +99,50 @@ public class AlbumTagEditorActivity extends AbsTagEditorActivity implements Text
         }
     }
 
+    /** Front cover from the Cover Art Archive, album found through MusicBrainz (PB-030) */
     @Override
-    protected void getImageFromLastFM() {
+    protected void getImageFromMusicBrainz() {
         String albumTitleStr = albumTitle.getText().toString();
         String albumArtistNameStr = albumArtist.getText().toString();
         if (albumArtistNameStr.trim().equals("") || albumTitleStr.trim().equals("")) {
             SafeToast.show(this, getResources().getString(R.string.album_or_artist_empty));
             return;
         }
-        lastFMRestClient.getApiService().getAlbumInfo(albumTitleStr, albumArtistNameStr, null).enqueue(new Callback<>() {
-            @Override
-            public void onResponse(@NonNull Call<LastFmAlbum> call, @NonNull Response<LastFmAlbum> response) {
-                LastFmAlbum lastFmAlbum = response.body();
-                if (lastFmAlbum != null && lastFmAlbum.getAlbum() != null) {
-                    String url = LastFMUtil.getLargestAlbumImageUrl(lastFmAlbum.getAlbum().getImage());
-                    if (!TextUtils.isEmpty(url) && url.trim().length() > 0) {
-                        GlideApp.with(AlbumTagEditorActivity.this)
-                                .as(BitmapPaletteWrapper.class)
-                                .load(url)
-                                .apply(new RequestOptions()
-                                        .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                                        .error(R.drawable.default_album_art))
-                                .transition(new GenericTransitionOptions<BitmapPaletteWrapper>().transition(android.R.anim.fade_in))
-                                .into(new VinylSimpleTarget<BitmapPaletteWrapper>() {
-                                    @Override
-                                    public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                                        super.onLoadFailed(errorDrawable);
-                                    }
-
-                                    @Override
-                                    public void onResourceReady(@NonNull BitmapPaletteWrapper resource, Transition<? super BitmapPaletteWrapper> glideAnimation) {
-                                        albumArtBitmap = ImageUtil.resizeBitmap(resource.getBitmap(), 2048);
-                                        setImageBitmap(albumArtBitmap, VinylMusicPlayerColorUtil.getColor(resource.getPalette(), ATHUtil.resolveColor(AlbumTagEditorActivity.this, R.attr.defaultFooterColor)));
-                                        deleteAlbumArt = false;
-                                        dataChanged();
-                                        setResult(RESULT_OK);
-                                    }
-                                });
-                        return;
-                    }
-                }
+        MusicInfoRepository.getInstance(this).findAlbumCoverUrl(albumTitleStr, albumArtistNameStr, url -> {
+            if (isFinishing() || isDestroyed()) {return;}
+            if (TextUtils.isEmpty(url)) {
                 toastLoadingFailed();
+                return;
             }
+            GlideApp.with(AlbumTagEditorActivity.this)
+                    .as(BitmapPaletteWrapper.class)
+                    .load(url)
+                    .apply(new RequestOptions()
+                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                            .error(R.drawable.default_album_art))
+                    .transition(new GenericTransitionOptions<BitmapPaletteWrapper>().transition(android.R.anim.fade_in))
+                    .into(new VinylSimpleTarget<BitmapPaletteWrapper>() {
+                        @Override
+                        public void onLoadFailed(@Nullable Drawable errorDrawable) {
+                            super.onLoadFailed(errorDrawable);
+                            // The album is known to MusicBrainz, but has no cover in the Cover Art Archive
+                            toastLoadingFailed();
+                        }
 
-            @Override
-            public void onFailure(@NonNull Call<LastFmAlbum> call, @NonNull Throwable t) {
-                toastLoadingFailed();
-            }
-
-            private void toastLoadingFailed() {
-                SafeToast.show(AlbumTagEditorActivity.this,
-                        R.string.could_not_download_album_cover);
-            }
+                        @Override
+                        public void onResourceReady(@NonNull BitmapPaletteWrapper resource, Transition<? super BitmapPaletteWrapper> glideAnimation) {
+                            albumArtBitmap = ImageUtil.resizeBitmap(resource.getBitmap(), 2048);
+                            setImageBitmap(albumArtBitmap, VinylMusicPlayerColorUtil.getColor(resource.getPalette(), ATHUtil.resolveColor(AlbumTagEditorActivity.this, R.attr.defaultFooterColor)));
+                            deleteAlbumArt = false;
+                            dataChanged();
+                            setResult(RESULT_OK);
+                        }
+                    });
         });
+    }
+
+    private void toastLoadingFailed() {
+        SafeToast.show(AlbumTagEditorActivity.this, R.string.could_not_download_album_cover);
     }
 
     @Override

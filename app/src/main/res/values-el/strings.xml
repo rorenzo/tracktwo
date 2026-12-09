@@ -148,7 +148,7 @@
     <string name="history">Ιστορικό</string>
     <string name="my_top_tracks">Τα κορυφαία κομμάτια μου</string>
     <string name="remove_cover">Αφαιρέστε το εξώφυλλο</string>
-    <string name="download_from_last_fm">Κατεβάστε από τον Last.fm</string>
+    <string name="download_from_musicbrainz">Κατεβάστε από τον MusicBrainz</string>
     <string name="pick_from_local_storage">Επιλέξτε από την μνήμη της συσκευής</string>
     <string name="web_search">Αναζήτηση στο διαδίκτυο</string>
     <string name="action_sleep_timer">Χρονοδιακόπτης ύπνου</string>

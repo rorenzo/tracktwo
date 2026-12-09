@@ -139,7 +139,7 @@
     <string name="history">السجل</string>
     <string name="my_top_tracks">أفضل الأغاني</string>
     <string name="remove_cover">إزالة الغلاف</string>
-    <string name="download_from_last_fm">التنزيل من Last.fm</string>
+    <string name="download_from_musicbrainz">التنزيل من MusicBrainz</string>
     <string name="pick_from_local_storage">اختيار من التخزين الداخلي</string>
     <string name="web_search">البحث في الويب</string>
     <string name="action_sleep_timer">مؤقت النوم</string>

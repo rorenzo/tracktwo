@@ -170,7 +170,7 @@
     <string name="history">Povijest</string>
     <string name="my_top_tracks">Najslušanije</string>
     <string name="remove_cover">Ukloni omot</string>
-    <string name="download_from_last_fm">Skini s lokacije Last.fm</string>
+    <string name="download_from_musicbrainz">Skini s lokacije MusicBrainz</string>
     <string name="pick_from_local_storage">Odaberi s pohrane uređaja</string>
     <string name="web_search">Web pretraga</string>
     <string name="action_sleep_timer">Tajmer za spavanje</string>

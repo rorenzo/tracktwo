@@ -216,7 +216,7 @@
     <string name="not_recently_played">Nicht kürzlich abgespielt</string>
     <string name="skipped_songs">Angespielte Titel</string>
     <string name="remove_cover">Cover entfernen</string>
-    <string name="download_from_last_fm">Von Last.fm herunterladen</string>
+    <string name="download_from_musicbrainz">Von MusicBrainz herunterladen</string>
     <string name="pick_from_local_storage">Aus lokalem Speicher wählen</string>
     <string name="web_search">Internetsuche</string>
     <string name="action_sleep_timer">Einschlaf-Timer</string>

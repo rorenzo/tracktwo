@@ -163,7 +163,7 @@
     <string name="history">Lịch sử</string>
     <string name="my_top_tracks">Bài hát hàng đầu</string>
     <string name="remove_cover">Di chuyển bìa</string>
-    <string name="download_from_last_fm">Tải về từ Last.fm</string>
+    <string name="download_from_musicbrainz">Tải về từ MusicBrainz</string>
     <string name="pick_from_local_storage">Chọn từ bộ nhớ máy</string>
     <string name="web_search">Tìm kiếm trên Web</string>
     <string name="action_sleep_timer">Hẹn giờ ngủ</string>

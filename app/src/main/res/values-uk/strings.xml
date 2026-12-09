@@ -141,7 +141,7 @@
     <string name="history">Історія</string>
     <string name="my_top_tracks">Мої популярні треки</string>
     <string name="remove_cover">Видалити обкладинку</string>
-    <string name="download_from_last_fm">Завантажити з Last.fm</string>
+    <string name="download_from_musicbrainz">Завантажити з MusicBrainz</string>
     <string name="pick_from_local_storage">Вибрати з локального сховища</string>
     <string name="web_search">Шукати в інтернеті</string>
     <string name="action_sleep_timer">Таймер сну</string>

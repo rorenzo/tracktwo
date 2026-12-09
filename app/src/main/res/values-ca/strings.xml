@@ -189,7 +189,7 @@
     <string name="not_recently_played">No reproduïdes recentment</string>
     <string name="skipped_songs">Cançons omeses</string>
     <string name="remove_cover">Suprimeix la portada</string>
-    <string name="download_from_last_fm">Baixa de Last.fm</string>
+    <string name="download_from_musicbrainz">Baixa de MusicBrainz</string>
     <string name="pick_from_local_storage">Tria de l\'emmagatzematge local</string>
     <string name="web_search">Cerca a la web</string>
     <string name="action_sleep_timer">Temporitzador</string>

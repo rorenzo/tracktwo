@@ -1,0 +1,270 @@
+package com.poupa.vinylmusicplayer.musicinfo;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
+
+import com.poupa.vinylmusicplayer.BuildConfig;
+import com.poupa.vinylmusicplayer.musicinfo.model.ListenBrainzModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.Cache;
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
+import okhttp3.Response;
+import retrofit2.Call;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
+/**
+ * Artist biographies, album descriptions and album covers, in place of Last.fm (PB-030).
+ *
+ * Sources, all open and without key: MusicBrainz (identifiers), ListenBrainz (artist metadata),
+ * Wikidata and Wikipedia (texts, CC BY-SA, credited under the text), Cover Art Archive (covers).
+ * See {@link MusicInfoLookup} for the decisions.
+ *
+ * The requests run one after the other on a background thread; results are delivered on the main thread,
+ * null when nothing reliable was found or the network failed.
+ */
+public final class MusicInfoRepository {
+    private static final String TAG = "MusicInfo";
+
+    /** Identification required by MusicBrainz and Wikimedia from every client: name, version and contact */
+    static final String USER_AGENT = "pianoB/" + BuildConfig.VERSION_NAME + " ( https://github.com/rorenzo/pianoB )";
+
+    /** MusicBrainz allows one request per second on average from a client */
+    private static final long MUSICBRAINZ_INTERVAL_MS = 1100L;
+    /** When MusicBrainz answers that it is busy (503), one more try after this delay */
+    private static final long MUSICBRAINZ_RETRY_MS = 2000L;
+
+    /** These informations change rarely: kept 30 days, also to stay within the limits of the services */
+    private static final long CACHE_MAX_AGE_S = TimeUnit.DAYS.toSeconds(30);
+    private static final long CACHE_SIZE = 10L * 1024 * 1024;
+
+    private static final String SOURCE_LABEL = "Wikipedia";
+
+    /** Delivers a result on the main thread */
+    public interface Callback<T> {
+        void onResult(@Nullable T result);
+    }
+
+    @Nullable
+    private static volatile MusicInfoRepository instance;
+
+    @NonNull
+    public static MusicInfoRepository getInstance(@NonNull final Context context) {
+        if (instance == null) {
+            synchronized (MusicInfoRepository.class) {
+                if (instance == null) {instance = new MusicInfoRepository(context.getApplicationContext());}
+            }
+        }
+        return instance;
+    }
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final MusicInfoServices.MusicBrainz musicBrainz;
+    private final MusicInfoServices.ListenBrainz listenBrainz;
+    private final MusicInfoServices.Wiki wiki;
+
+    private final Object musicBrainzLock = new Object();
+    private long lastMusicBrainzRequestAt = 0L; // guarded by musicBrainzLock
+
+    private MusicInfoRepository(@NonNull final Context context) {
+        final OkHttpClient client = createClient(context);
+        musicBrainz = retrofit(client, MusicInfoServices.MUSICBRAINZ_URL).create(MusicInfoServices.MusicBrainz.class);
+        listenBrainz = retrofit(client, MusicInfoServices.LISTENBRAINZ_URL).create(MusicInfoServices.ListenBrainz.class);
+        // Base URL not used: the Wikimedia calls give their whole URL
+        wiki = retrofit(client, "https://www.wikidata.org/").create(MusicInfoServices.Wiki.class);
+    }
+
+    @NonNull
+    private static Retrofit retrofit(@NonNull final OkHttpClient client, @NonNull final String baseUrl) {
+        return new Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .callFactory(client)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+    }
+
+    @NonNull
+    private OkHttpClient createClient(@NonNull final Context context) {
+        final OkHttpClient.Builder builder = new OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(20, TimeUnit.SECONDS)
+                .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
+                        .header("User-Agent", USER_AGENT)
+                        .header("Accept", "application/json")
+                        .build()))
+                .addNetworkInterceptor(this::politeNetworkCall);
+        final File cacheDir = new File(context.getCacheDir(), "okhttp-musicinfo");
+        if (cacheDir.mkdirs() || cacheDir.isDirectory()) {
+            builder.cache(new Cache(cacheDir, CACHE_SIZE));
+        }
+        return builder.build();
+    }
+
+    /** Network calls only (not the ones served by the cache): rate of MusicBrainz, retry when busy, caching */
+    @NonNull
+    private Response politeNetworkCall(@NonNull final Interceptor.Chain chain) throws IOException {
+        final boolean toMusicBrainz = "musicbrainz.org".equals(chain.request().url().host());
+        if (toMusicBrainz) {waitForMusicBrainz();}
+        Response response = chain.proceed(chain.request());
+        if (toMusicBrainz && (response.code() == 503)) {
+            response.close();
+            SystemClock.sleep(MUSICBRAINZ_RETRY_MS);
+            waitForMusicBrainz();
+            response = chain.proceed(chain.request());
+        }
+        if (!response.isSuccessful()) {return response;}
+        // The services do not always allow caching: these answers are kept anyway (see CACHE_MAX_AGE_S)
+        return response.newBuilder()
+                .header("Cache-Control", "public, max-age=" + CACHE_MAX_AGE_S)
+                .removeHeader("Pragma")
+                .build();
+    }
+
+    private void waitForMusicBrainz() {
+        synchronized (musicBrainzLock) {
+            final long wait = lastMusicBrainzRequestAt + MUSICBRAINZ_INTERVAL_MS - SystemClock.elapsedRealtime();
+            if (wait > 0) {SystemClock.sleep(wait);}
+            lastMusicBrainzRequestAt = SystemClock.elapsedRealtime();
+        }
+    }
+
+    /**
+     * Biography of an artist: the summary of its Wikipedia article in the given language (or English), as
+     * Markdown with its source. Null if not found.
+     */
+    public void loadArtistBiography(@NonNull final String artistName, @Nullable final String language,
+                                    @NonNull final Callback<String> callback) {
+        final String lang = MusicInfoLookup.wikipediaLanguage(language);
+        executor.execute(() -> deliver(callback, artistBiography(artistName, lang)));
+    }
+
+    /** Description of an album: as {@link #loadArtistBiography}, from the article of the album */
+    public void loadAlbumDescription(@NonNull final String albumTitle, @NonNull final String artistName,
+                                     @Nullable final String language, @NonNull final Callback<String> callback) {
+        final String lang = MusicInfoLookup.wikipediaLanguage(language);
+        executor.execute(() -> deliver(callback, albumDescription(albumTitle, artistName, lang)));
+    }
+
+    /** URL of the front cover of an album in the Cover Art Archive, null if the album is not found */
+    public void findAlbumCoverUrl(@NonNull final String albumTitle, @NonNull final String artistName,
+                                  @NonNull final Callback<String> callback) {
+        executor.execute(() -> {
+            String url = null;
+            try {
+                final MusicBrainzModels.ReleaseGroup releaseGroup = findReleaseGroup(albumTitle, artistName);
+                if (releaseGroup != null) {url = MusicInfoLookup.coverArtUrl(releaseGroup.id);}
+            } catch (final IOException | RuntimeException e) {
+                Log.w(TAG, "Album cover not found: " + e);
+            }
+            deliver(callback, url);
+        });
+    }
+
+    private <T> void deliver(@NonNull final Callback<T> callback, @Nullable final T result) {
+        mainHandler.post(() -> callback.onResult(result));
+    }
+
+    @WorkerThread
+    @Nullable
+    private String artistBiography(@NonNull final String artistName, @NonNull final String lang) {
+        if (artistName.trim().isEmpty()) {return null;}
+        try {
+            final MusicBrainzModels.ArtistSearch search = body(musicBrainz.searchArtists(
+                    MusicInfoLookup.artistQuery(artistName), MusicInfoLookup.SEARCH_LIMIT));
+            final MusicBrainzModels.Artist artist = MusicInfoLookup.bestArtist((search == null) ? null : search.artists, artistName);
+            if (artist == null) {return null;}
+
+            String wikidataId = wikidataIdFromListenBrainz(artist.id);
+            if (wikidataId == null) {
+                // ListenBrainz may lag behind MusicBrainz, or be unavailable: ask MusicBrainz itself
+                final MusicBrainzModels.Artist full = body(musicBrainz.getArtist(artist.id));
+                wikidataId = (full == null) ? null : MusicInfoLookup.wikidataIdFromRelations(full.relations);
+            }
+            return wikipediaText(wikidataId, lang);
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Biography not available: " + e);
+            return null;
+        }
+    }
+
+    @WorkerThread
+    @Nullable
+    private String wikidataIdFromListenBrainz(@NonNull final String artistMbid) {
+        try {
+            final List<ListenBrainzModels.Artist> artists = body(listenBrainz.getArtists(artistMbid));
+            if ((artists == null) || artists.isEmpty() || (artists.get(0).rels == null)) {return null;}
+            return MusicInfoLookup.wikidataId(artists.get(0).rels.get("wikidata"));
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "ListenBrainz not available: " + e);
+            return null;
+        }
+    }
+
+    @WorkerThread
+    @Nullable
+    private String albumDescription(@NonNull final String albumTitle, @NonNull final String artistName,
+                                    @NonNull final String lang) {
+        try {
+            final MusicBrainzModels.ReleaseGroup releaseGroup = findReleaseGroup(albumTitle, artistName);
+            if (releaseGroup == null) {return null;}
+            final MusicBrainzModels.ReleaseGroup full = body(musicBrainz.getReleaseGroup(releaseGroup.id));
+            return wikipediaText((full == null) ? null : MusicInfoLookup.wikidataIdFromRelations(full.relations), lang);
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Album description not available: " + e);
+            return null;
+        }
+    }
+
+    @WorkerThread
+    @Nullable
+    private MusicBrainzModels.ReleaseGroup findReleaseGroup(@NonNull final String albumTitle, @NonNull final String artistName)
+            throws IOException {
+        if (albumTitle.trim().isEmpty()) {return null;}
+        final MusicBrainzModels.ReleaseGroupSearch search = body(musicBrainz.searchReleaseGroups(
+                MusicInfoLookup.releaseGroupQuery(albumTitle, artistName), MusicInfoLookup.SEARCH_LIMIT));
+        return MusicInfoLookup.bestReleaseGroup((search == null) ? null : search.releaseGroups, albumTitle);
+    }
+
+    /** @return the summary of the Wikipedia article of a Wikidata item, in the given language or else in English */
+    @WorkerThread
+    @Nullable
+    private String wikipediaText(@Nullable final String wikidataId, @NonNull final String lang) throws IOException {
+        if (wikidataId == null) {return null;}
+        final WikiModels.Entities entities = body(wiki.getEntities(MusicInfoLookup.wikidataSitelinksUrl(wikidataId, lang)));
+        final Set<String> tried = new HashSet<>();
+        for (final String language : new String[]{lang, MusicInfoLookup.FALLBACK_LANGUAGE}) {
+            final String[] page = MusicInfoLookup.pickPage(entities, wikidataId, language);
+            if ((page == null) || !tried.add(page[0] + ":" + page[1])) {continue;}
+            final WikiModels.Summary summary = body(wiki.getSummary(MusicInfoLookup.wikipediaSummaryUrl(page[0], page[1])));
+            if (MusicInfoLookup.isUsable(summary)) {return MusicInfoLookup.toMarkdown(summary, SOURCE_LABEL);}
+        }
+        return null;
+    }
+
+    @WorkerThread
+    @Nullable
+    private static <T> T body(@NonNull final Call<T> call) throws IOException {
+        final retrofit2.Response<T> response = call.execute();
+        return response.isSuccessful() ? response.body() : null;
+    }
+}

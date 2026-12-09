@@ -163,7 +163,7 @@
     <string name="history">播放历史</string>
     <string name="my_top_tracks">最喜爱的歌曲</string>
     <string name="remove_cover">移除专辑封面</string>
-    <string name="download_from_last_fm">从 Last.fm 上下载</string>
+    <string name="download_from_musicbrainz">从 MusicBrainz 上下载</string>
     <string name="pick_from_local_storage">从本地储存中选取</string>
     <string name="web_search">在网络上搜索</string>
     <string name="action_sleep_timer">睡眠定时器</string>

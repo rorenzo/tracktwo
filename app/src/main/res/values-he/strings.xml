@@ -169,7 +169,7 @@
     <string name="history">היסטוריה</string>
     <string name="my_top_tracks">השירים המובילים שלי</string>
     <string name="remove_cover">הסרת עטיפה</string>
-    <string name="download_from_last_fm">הורדה מ-Last.fm</string>
+    <string name="download_from_musicbrainz">הורדה מ-MusicBrainz</string>
     <string name="pick_from_local_storage">בחר מאחסון מקומי</string>
     <string name="web_search">חיפוש באינטרנט</string>
     <string name="action_sleep_timer">טיימר לשינה</string>

@@ -164,7 +164,7 @@
     <string name="history">Historia</string>
     <string name="my_top_tracks">Eniten kuunnellut</string>
     <string name="remove_cover">Poista kansi</string>
-    <string name="download_from_last_fm">Lataa Last.fm-sivustolta</string>
+    <string name="download_from_musicbrainz">Lataa MusicBrainz-sivustolta</string>
     <string name="pick_from_local_storage">Valitse paikallisesta muistista</string>
     <string name="web_search">Web-haku</string>
     <string name="action_sleep_timer">Ajastin</string>
