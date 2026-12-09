@@ -5,7 +5,7 @@ import android.content.res.Resources;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
-import androidx.multidex.MultiDexApplication;
+import android.app.Application;
 
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.poupa.vinylmusicplayer.appshortcuts.DynamicShortcutManager;
@@ -18,7 +18,7 @@ import com.poupa.vinylmusicplayer.model.Song;
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class App extends MultiDexApplication {
+public class App extends Application {
     public static final String TAG = App.class.getSimpleName();
     public static final boolean DYNAMICS_PROCESSING_AVAILABLE = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
 
