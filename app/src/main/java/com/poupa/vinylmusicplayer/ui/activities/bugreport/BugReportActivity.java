@@ -29,7 +29,7 @@ public class BugReportActivity extends AbsThemeActivity {
 
     private FloatingActionButton sendFab;
 
-    private static final String ISSUE_TRACKER_LINK = "https://github.com/VinylMusicPlayer/VinylMusicPlayer/issues/new?assignees=&labels=bug&template=bug_report.md&title=";
+    private static final String ISSUE_TRACKER_LINK = "https://github.com/rorenzo/pianoB/issues/new?labels=bug&title=";
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {

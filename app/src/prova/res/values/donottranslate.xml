@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test variant (PB-008): its own name, to be told apart from the Play one, in Android Auto too -->
+<resources>
+    <string name="app_name" translatable="false">pianoB prova</string>
+    <string name="app_short_name" translatable="false">pianoB prova</string>
+</resources>

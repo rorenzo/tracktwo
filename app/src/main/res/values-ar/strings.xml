@@ -162,8 +162,6 @@
     <string name="visit_website">زر موقعنا</string>
     <string name="report_bugs">أبلغ عن وجود مشكلة</string>
     <string name="report_bugs_summary">أبلغ عن وجود مشاكل أو طلب ميزات جديدة</string>
-    <string name="rate_on_google_play">قيّم</string>
-    <string name="rate_on_google_play_summary">اترك تقييماً إيجابياً في متجر جوجل بلاي إذا أعجبك التطبيق.</string>
     <string name="aidan_follestad_summary">من أجل محرك السمات وميزات جميلة أخرى</string>
     <string name="michael_cook_summary">من أجل شعار التطبيق المطابق لفلسفة ماتيريال ديزاين</string>
     <string name="maarten_corpel_summary">من أجل وضع توضيحات البرنامج المتواجدة على المتجر وأيضاً صورة الألبوم الإفتراضية</string>
@@ -172,7 +170,7 @@
     <string name="up_next">التالي</string>
     <string name="pref_title_now_playing_screen_appearance">المظهر</string>
     <string name="intro_label">المقدمة</string>
-    <string name="welcome_to_vinyl_music_player">"مرحباً في Vinyl Music Player، مشغل موسيقى خفيف وأنيق على منصة أندرويد."</string>
+    <string name="welcome_to_vinyl_music_player">"مرحباً في pianoB، مشغل موسيقى خفيف وأنيق على منصة أندرويد."</string>
     <string name="open_playing_queue_instruction">اسحب البطاقة في شاشة \"تستمع الآن\" لإظهار جميع المقطوعات على قائمة الانتظار</string>
     <string name="rearrange_playing_queue_instruction">إعادة ترتيب القائمة بواسطة سحب المقطوعة من رقمها</string>
     <string name="library">المكتبة</string>

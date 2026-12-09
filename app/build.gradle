@@ -32,8 +32,27 @@ licenses {
     }
 }
 
+// Version of pianoB (DEC-003): starts again from 1.0.0, versionCode 1
+final String pianobVersionName = '1.0.0'
+final int pianobVersionCode = 1
+
+base {
+    archivesName = 'pianoB-' + pianobVersionName
+}
+
+// Upload key for Google Play, never in the repository (PB-006, PROC-10).
+// Properties file with storeFile, storePassword, keyAlias, keyPassword; its path can be given with
+// -Ppianob.uploadKeystore=..., by default upload-keystore.properties at the root (ignored by Git).
+// Without it, the play bundle is built unsigned.
+final File uploadKeystoreFile = rootProject.file(providers.gradleProperty('pianob.uploadKeystore')
+        .orElse('upload-keystore.properties').get())
+final Properties uploadKeystore = new Properties()
+if (uploadKeystoreFile.isFile()) {
+    uploadKeystoreFile.withInputStream { uploadKeystore.load(it) }
+}
+
 android {
-    namespace = 'com.poupa.vinylmusicplayer'
+    namespace = 'com.poupa.vinylmusicplayer' // Java namespace unchanged (DEC-007)
     compileSdk = 37
     defaultConfig {
         minSdk = 26
@@ -42,9 +61,19 @@ android {
 
         vectorDrawables.useSupportLibrary = true
 
-        applicationId = 'com.poupa.vinylmusicplayer'
-        versionCode = 203
-        versionName = '1.11.1'
+        applicationId = 'com.smallsnap.pianob'
+        versionCode = pianobVersionCode
+        versionName = pianobVersionName
+    }
+    signingConfigs {
+        upload {
+            if (!uploadKeystore.isEmpty()) {
+                storeFile = rootProject.file(uploadKeystore['storeFile'])
+                storePassword = uploadKeystore['storePassword']
+                keyAlias = uploadKeystore['keyAlias']
+                keyPassword = uploadKeystore['keyPassword']
+            }
+        }
     }
     buildTypes {
         release {
@@ -52,44 +81,30 @@ android {
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        debug {
-            applicationIdSuffix = '.debug'
-            versionNameSuffix = ' DEBUG'
-        }
     }
-    signingConfigs {
-        ci {
-            final String keystorePropertiesFile = rootProject.file('keystore.properties')
-            final Properties keystoreProperties = new Properties()
-            keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-
-            storeFile = file(keystoreProperties['storeFile'])
-            storePassword = keystoreProperties['storePassword']
-            keyAlias = keystoreProperties['keyAlias']
-            keyPassword = keystoreProperties['keyPassword']
-        }
-    }
-    flavorDimensions = ['default']
+    flavorDimensions = ['distribution']
     productFlavors {
-        playStore {
-            dimension = 'default'
-            signingConfig = signingConfigs.ci
+        // Google Play, internal test track (PB-006): bundle signed with the upload key
+        play {
+            dimension = 'distribution'
+            if (!uploadKeystore.isEmpty()) {
+                signingConfig = signingConfigs.upload
+            }
         }
-        fdroid {
-            dimension = 'default'
-        }
-        ci {
-            dimension = 'default'
+        // Test variant installed by hand next to the Play one (PB-008): own identifier, name and icon,
+        // signed with the debug key of the build machine
+        prova {
+            dimension = 'distribution'
 
-            final String gitBranch = providers.exec {commandLine('git', 'rev-parse', '--abbrev-ref', 'HEAD')}.standardOutput.asText.get().trim()
-            final String gitSha1 = providers.exec {commandLine('git', 'rev-parse', '--short', 'HEAD')}.standardOutput.asText.get().trim()
+            final String gitSha1 = providers.exec {
+                commandLine('git', 'rev-parse', '--short', 'HEAD')
+                ignoreExitValue = true
+            }.standardOutput.asText.get().trim()
             final String buildTime = new Date().format('yyMMdd-HHmm')
-            final String buildId = gitBranch + '_' + gitSha1 + '_' + buildTime
 
-            applicationIdSuffix = '.ci'
-            versionNameSuffix = '-' + buildId + ' CI'
-            signingConfig = signingConfigs.ci
-            base.archivesName = 'vinyl_' + buildId
+            applicationIdSuffix = '.prova'
+            versionNameSuffix = '-prova+' + (gitSha1.isEmpty() ? 'nogit' : gitSha1) + '.' + buildTime
+            signingConfig = signingConfigs.debug
         }
     }
     packaging {
@@ -116,6 +131,12 @@ android {
     lint {
         abortOnError = false
         disable += ['MissingTranslation', 'InvalidPackage']
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().withFlavor('distribution', 'play').withBuildType('debug')) { variant ->
+        variant.enable = false
     }
 }
 

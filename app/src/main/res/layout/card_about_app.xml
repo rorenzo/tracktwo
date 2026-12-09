@@ -24,7 +24,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="center_vertical"
-                android:src="@drawable/icon_web"
+                android:src="@mipmap/ic_launcher"
                 tools:ignore="ContentDescription" />
 
             <TextView
@@ -37,6 +37,18 @@
                 android:textAppearance="@style/TextAppearance.AppCompat.Headline" />
 
         </LinearLayout>
+
+        <!-- Origin and licence (PB-004): pianoB is a modified version of Vinyl Music Player, GPLv3 -->
+        <TextView
+            android:id="@+id/about_origin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autoLink="web"
+            android:paddingLeft="@dimen/default_item_margin"
+            android:paddingRight="@dimen/default_item_margin"
+            android:paddingBottom="8dp"
+            android:text="@string/about_pianob_origin"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1" />
 
         <LinearLayout
             android:layout_width="match_parent"

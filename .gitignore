@@ -46,4 +46,11 @@ tags
 
 app/release/
 
-keystore.properties
+
+# Signing keys and their passwords never go in the repository (PROC-10)
+upload-keystore.properties
+*.jks
+*.keystore
+
+# Local builds handed out for tests
+dist/

@@ -69,7 +69,7 @@ function known_licensed_source_code()
 
 # ---- The licenses of used libraries
 licensed_dependencies="${workdir}/dependencies-licenses.csv"
-./gradlew --no-configuration-cache --rerun-tasks licenseCiDebugReport
+./gradlew --no-configuration-cache --rerun-tasks licenseProvaDebugReport
 
 function known_licensed_library()
 {

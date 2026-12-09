@@ -40,11 +40,8 @@ import java.util.function.Function;
  */
 public class AboutActivity extends AbsBaseActivity implements View.OnClickListener {
 
-    private static final String GITHUB = "https://github.com/VinylMusicPlayer/VinylMusicPlayer";
-
-    private static final String WEBSITE = "https://adrien.poupa.fr/";
-
-    private static final String RATE_ON_GOOGLE_PLAY = "https://play.google.com/store/apps/details?id=com.poupa.vinylmusicplayer";
+    // Source of pianoB (GPLv3). The original project is credited in the About text and the contributors card
+    private static final String GITHUB = "https://github.com/rorenzo/pianoB";
 
     private ActivityAboutBinding layoutBinding;
 
@@ -195,7 +192,6 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
         layoutBinding.content.cardAboutApp.licenses.setOnClickListener(this);
         layoutBinding.content.cardAboutApp.forkOnGithub.setOnClickListener(this);
         layoutBinding.content.cardSupportDevelopment.reportBugs.setOnClickListener(this);
-        layoutBinding.content.cardSupportDevelopment.rateOnGooglePlay.setOnClickListener(this);
     }
 
     @Override
@@ -229,8 +225,6 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
             openUrl(GITHUB);
         } else if (v == layoutBinding.content.cardSupportDevelopment.reportBugs) {
             startActivity(new Intent(this, BugReportActivity.class));
-        } else if (v == layoutBinding.content.cardSupportDevelopment.rateOnGooglePlay) {
-            openUrl(RATE_ON_GOOGLE_PLAY);
         }
     }
 
