@@ -12,6 +12,7 @@ import androidx.annotation.WorkerThread;
 
 import com.poupa.vinylmusicplayer.BuildConfig;
 import com.poupa.vinylmusicplayer.musicinfo.model.ListenBrainzModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.LrclibModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
 
@@ -94,6 +95,7 @@ public final class MusicInfoRepository {
     private final MusicInfoServices.Wiki wiki;
     private final MusicInfoServices.Wikidata wikidata;
     private final MusicInfoServices.Commons commons;
+    private final MusicInfoServices.Lrclib lrclib;
 
     private final Object musicBrainzLock = new Object();
     private long lastMusicBrainzRequestAt = 0L; // guarded by musicBrainzLock
@@ -114,6 +116,7 @@ public final class MusicInfoRepository {
         wiki = retrofit(client, MusicInfoServices.WIKIDATA_URL).create(MusicInfoServices.Wiki.class);
         wikidata = retrofit(client, MusicInfoServices.WIKIDATA_URL).create(MusicInfoServices.Wikidata.class);
         commons = retrofit(client, MusicInfoServices.COMMONS_URL).create(MusicInfoServices.Commons.class);
+        lrclib = retrofit(client, MusicInfoServices.LRCLIB_URL).create(MusicInfoServices.Lrclib.class);
     }
 
     /** Client for downloading images: identifies the app like the other requests (Wikimedia refuses anonymous ones) */
@@ -159,7 +162,8 @@ public final class MusicInfoRepository {
             waitForMusicBrainz();
             response = chain.proceed(chain.request());
         }
-        if (!response.isSuccessful()) {return response;}
+        // "Not found" is an answer too (LRCLIB without lyrics, an album without cover): kept, so it is not asked again
+        if (!response.isSuccessful() && (response.code() != 404)) {return response;}
         // The services do not always allow caching: these answers are kept anyway (see CACHE_MAX_AGE_S)
         return response.newBuilder()
                 .header("Cache-Control", "public, max-age=" + CACHE_MAX_AGE_S)
@@ -276,6 +280,36 @@ public final class MusicInfoRepository {
             }
         } catch (final IOException | RuntimeException e) {
             Log.w(TAG, "Album cover not available: " + e);
+            return null;
+        }
+    }
+
+    /**
+     * Lyrics of a song from LRCLIB (PB-042), on the main thread: LRC when synchronized, else plain text; null when
+     * none, when the song is instrumental or the service is off. Asked only for songs without lyrics in the file.
+     */
+    public void loadLyrics(@NonNull final String title, @NonNull final String artistName, @NonNull final String albumTitle,
+                           final long durationMs, @NonNull final Callback<String> callback) {
+        if (title.trim().isEmpty() || artistName.trim().isEmpty()
+                || !OnlineServices.isAllowedOnDemand(OnlineServices.Service.LYRICS)) {
+            deliver(callback, null);
+            return;
+        }
+        final int seconds = (int) Math.round(durationMs / 1000.0);
+        executor.execute(() -> deliver(callback, lyrics(title, artistName, albumTitle, seconds)));
+    }
+
+    @WorkerThread
+    @Nullable
+    private String lyrics(@NonNull final String title, @NonNull final String artistName, @NonNull final String albumTitle,
+                          final int seconds) {
+        try {
+            // Exact match first (title, artist, album, duration ±2 s on the server side), then a search by title and artist
+            final LrclibModels.Lyrics exact = body(lrclib.getLyrics(title, artistName, albumTitle, seconds));
+            if (exact != null) {return MusicInfoLookup.lyricsText(exact);}
+            return MusicInfoLookup.lyricsText(MusicInfoLookup.chooseLyrics(body(lrclib.searchLyrics(title, artistName)), seconds));
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Lyrics not available: " + e);
             return null;
         }
     }

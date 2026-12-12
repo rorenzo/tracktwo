@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.google.gson.JsonElement;
 import com.poupa.vinylmusicplayer.musicinfo.model.CommonsModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.LrclibModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
 
@@ -301,5 +302,43 @@ final class MusicInfoLookup {
         if (image.license != null) {parts.add(escapeMarkdown(image.license));}
         parts.add((image.pageUrl != null) ? "[Wikimedia Commons](" + image.pageUrl + ")" : "Wikimedia Commons");
         return "*" + escapeMarkdown(label) + " " + String.join(", ", parts) + "*";
+    }
+
+    /** LRCLIB result accepted by a search when its duration is within this many seconds of the song */
+    static final double LYRICS_DURATION_TOLERANCE_S = 3.0;
+
+    /**
+     * @return among the results of a search, the one closest in duration to the song (within 3 s), a synchronized
+     * text winning a tie; null if none is close enough or has a text. A result marked instrumental counts as a match
+     */
+    @Nullable
+    static LrclibModels.Lyrics chooseLyrics(@Nullable final List<LrclibModels.Lyrics> results, final int durationSeconds) {
+        if (results == null) {return null;}
+        LrclibModels.Lyrics best = null;
+        double bestGap = Double.MAX_VALUE;
+        for (final LrclibModels.Lyrics result : results) {
+            if (!result.instrumental && (lyricsText(result) == null)) {continue;}
+            final double gap = Math.abs(result.duration - durationSeconds);
+            if (gap > LYRICS_DURATION_TOLERANCE_S) {continue;}
+            final boolean better = (gap < bestGap)
+                    || ((gap == bestGap) && (best != null) && !hasText(best.syncedLyrics) && hasText(result.syncedLyrics));
+            if (better) {
+                best = result;
+                bestGap = gap;
+            }
+        }
+        return best;
+    }
+
+    /** @return the text to show: synchronized (LRC) first, then plain; null for an instrumental or empty result */
+    @Nullable
+    static String lyricsText(@Nullable final LrclibModels.Lyrics lyrics) {
+        if ((lyrics == null) || lyrics.instrumental) {return null;}
+        if (hasText(lyrics.syncedLyrics)) {return lyrics.syncedLyrics;}
+        return hasText(lyrics.plainLyrics) ? lyrics.plainLyrics : null;
+    }
+
+    private static boolean hasText(@Nullable final String text) {
+        return (text != null) && !text.trim().isEmpty();
     }
 }

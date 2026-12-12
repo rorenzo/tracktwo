@@ -41,6 +41,8 @@ import com.poupa.vinylmusicplayer.dialogs.SongShareDialog;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.model.lyrics.Lyrics;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsThemeActivity;
 import com.poupa.vinylmusicplayer.ui.activities.tageditor.AbsTagEditorActivity;
@@ -358,30 +360,54 @@ public abstract class AbsPlayerFragment
 
             @Override
             protected void onPostExecute(Lyrics l) {
-                lyrics = l;
-                playerAlbumCoverFragment.setLyrics(lyrics);
-                if (lyrics == null) {
-                    if (toolbar != null) {
-                        toolbar.getMenu().removeItem(R.id.action_show_lyrics);
-                    }
-                } else {
-                    Activity activity = getActivity();
-                    if (toolbar != null && activity != null)
-                        if (toolbar.getMenu().findItem(R.id.action_show_lyrics) == null) {
-                            int color = ToolbarContentTintHelper.toolbarContentColor(activity, Color.TRANSPARENT);
-                            Drawable drawable = ImageUtil.getTintedVectorDrawable(activity, R.drawable.ic_comment_text_outline_white_24dp, color);
-                            toolbar.getMenu()
-                                    .add(Menu.NONE, R.id.action_show_lyrics, Menu.NONE, R.string.action_show_lyrics)
-                                    .setIcon(drawable)
-                                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-                        }
-                }
+                showLyrics(l);
+                if (l == null) {loadOnlineLyrics(song);}
             }
 
             @Override
             protected void onCancelled(Lyrics s) {
-                onPostExecute(null);
+                showLyrics(null);
             }
         }.execute();
+    }
+
+    /**
+     * Without lyrics in the file, LRCLIB (PB-042, SPEC-INFO-01): asked on the thread of MusicInfoRepository, not in
+     * the AsyncTask, whose serial executor is shared with the library sync
+     */
+    private void loadOnlineLyrics(@NonNull final Song song) {
+        final Context context = getContext();
+        if ((context == null) || !OnlineServices.isAllowed(context, OnlineServices.Service.LYRICS)) {return;}
+        final String artist = song.artistNames.isEmpty() ? "" : song.artistNames.get(0);
+        if (MusicUtil.isArtistNameUnknown(artist)) {return;}
+        MusicInfoRepository.getInstance(context).loadLyrics(song.title, artist, song.albumName == null ? "" : song.albumName,
+                song.duration, text -> {
+                    // The song may have changed meanwhile, or the player may be gone
+                    if ((text == null) || !isAdded() || (MusicPlayerRemote.getCurrentSong().id != song.id)) {return;}
+                    final Lyrics online = Lyrics.parse(song, text);
+                    online.source = "LRCLIB";
+                    showLyrics(online);
+                });
+    }
+
+    private void showLyrics(@Nullable final Lyrics l) {
+        lyrics = l;
+        playerAlbumCoverFragment.setLyrics(lyrics);
+        if (lyrics == null) {
+            if (toolbar != null) {
+                toolbar.getMenu().removeItem(R.id.action_show_lyrics);
+            }
+        } else {
+            Activity activity = getActivity();
+            if (toolbar != null && activity != null)
+                if (toolbar.getMenu().findItem(R.id.action_show_lyrics) == null) {
+                    int color = ToolbarContentTintHelper.toolbarContentColor(activity, Color.TRANSPARENT);
+                    Drawable drawable = ImageUtil.getTintedVectorDrawable(activity, R.drawable.ic_comment_text_outline_white_24dp, color);
+                    toolbar.getMenu()
+                            .add(Menu.NONE, R.id.action_show_lyrics, Menu.NONE, R.string.action_show_lyrics)
+                            .setIcon(drawable)
+                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                }
+        }
     }
 }

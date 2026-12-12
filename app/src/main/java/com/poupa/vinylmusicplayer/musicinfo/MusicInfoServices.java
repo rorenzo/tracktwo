@@ -1,6 +1,7 @@
 package com.poupa.vinylmusicplayer.musicinfo;
 
 import com.poupa.vinylmusicplayer.musicinfo.model.ListenBrainzModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.LrclibModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.CommonsModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
@@ -59,6 +60,18 @@ final class MusicInfoServices {
         @GET("w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|extmetadata"
                 + "&iiurlwidth=" + MusicInfoLookup.ARTIST_IMAGE_WIDTH + "&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl")
         Call<CommonsModels.Query> getImageInfo(@Query("titles") String fileTitle);
+    }
+
+    static final String LRCLIB_URL = "https://lrclib.net/";
+
+    /** LRCLIB: plain and synchronized lyrics (PB-042) */
+    interface Lrclib {
+        @GET("api/get")
+        Call<LrclibModels.Lyrics> getLyrics(@Query("track_name") String title, @Query("artist_name") String artist,
+                                           @Query("album_name") String album, @Query("duration") int durationSeconds);
+
+        @GET("api/search")
+        Call<List<LrclibModels.Lyrics>> searchLyrics(@Query("track_name") String title, @Query("artist_name") String artist);
     }
 
     /** Wikidata and Wikipedia: their host depends on the language, so the URL is given whole */

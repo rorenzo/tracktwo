@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
 import com.afollestad.materialdialogs.MaterialDialog;
+import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.model.lyrics.Lyrics;
 
 /**
@@ -18,6 +19,7 @@ public class LyricsDialog extends DialogFragment {
         Bundle args = new Bundle();
         args.putString("title", lyrics.song.getTitle());
         args.putString("lyrics", lyrics.getText());
+        args.putString("source", lyrics.source);
         dialog.setArguments(args);
         return dialog;
     }
@@ -26,9 +28,13 @@ public class LyricsDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         //noinspection ConstantConditions
+        // Lyrics found online name their source (PB-042)
+        final String source = getArguments().getString("source");
+        final String text = getArguments().getString("lyrics")
+                + ((source == null) ? "" : "\n\n" + getString(R.string.lyrics_source, source));
         return new MaterialDialog.Builder(getActivity())
                 .title(getArguments().getString("title"))
-                .content(getArguments().getString("lyrics"))
+                .content(text)
                 .build();
     }
 }

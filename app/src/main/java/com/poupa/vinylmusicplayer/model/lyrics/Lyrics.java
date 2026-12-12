@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.model.lyrics;
 
+import androidx.annotation.Nullable;
+
 import com.poupa.vinylmusicplayer.model.Song;
 
 import java.util.ArrayList;
@@ -9,6 +11,9 @@ public class Lyrics {
 
     public Song song;
     public String data;
+    /** Where the text comes from when it is not in the file, e.g. "LRCLIB" (PB-042); null for the file */
+    @Nullable
+    public String source;
 
     protected boolean parsed = false;
     protected boolean valid = false;
