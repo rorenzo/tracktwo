@@ -134,6 +134,13 @@ android {
     }
 }
 
+// Files read by the unit tests outside the classpath: without them as inputs, Gradle would reuse an old result
+// after a change of an API contract (ApiContractTest, VER-005) or of the settings (OnlineServicesTest)
+tasks.withType(Test).configureEach {
+    inputs.dir(rootProject.file('docs/progetto/interfacce')).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(file('src/main/res/xml')).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 androidComponents {
     beforeVariants(selector().withFlavor('distribution', 'play').withBuildType('debug')) { variant ->
         variant.enable = false

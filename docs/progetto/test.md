@@ -60,8 +60,8 @@ Metodo: test; automatica
 Requisiti: PB-030, PB-042, PB-043, PB-044, PB-045
 Interfacce: IF-02, IF-03, IF-04, IF-05, IF-06, IF-08, IF-09
 Come: `./gradlew testProvaDebugUnitTest --tests '*ApiContractTest'`
-Dove: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java` (previsto)
-Criterio: ogni file OpenAPI è valido nel suo formato (versione 3.x, `info.version`, percorsi e parametri); ogni operazione delle interfacce Retrofit ha nel contratto lo stesso metodo, percorso e parametri di interrogazione; ogni URL costruito dal codice corrisponde a un'operazione del contratto
+Dove: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java`
+Criterio: ogni file OpenAPI è valido nel suo formato (versione 3.x, `info.version`, percorsi e parametri); ogni operazione delle interfacce Retrofit ha nel contratto lo stesso metodo, percorso e parametri di interrogazione; ogni URL costruito dal codice corrisponde a un'operazione del contratto; i contratti sono ingressi dichiarati del task di test, quindi una loro modifica rifà la verifica (provato alterando un parametro di LRCLIB: il test fallisce)
 Ultimo esito: non eseguita
 
 ### VER-006 · Test di unità dei servizi online
