@@ -3,6 +3,9 @@ package com.poupa.vinylmusicplayer.ui.activities;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.provider.DocumentsContract;
+import android.net.Uri;
+import android.content.ContentResolver;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -60,6 +63,8 @@ import com.poupa.vinylmusicplayer.util.ImageTheme.ThemeStyleUtil;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
+import com.poupa.vinylmusicplayer.util.SafeToast;
+import com.poupa.vinylmusicplayer.util.MusicFolderAccess;
 import com.poupa.vinylmusicplayer.util.VinylMusicPlayerColorUtil;
 
 import java.io.File;
@@ -156,6 +161,8 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
     public static class SettingsFragment extends ATEPreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
 
         ActivityResultLauncher sharedPreferencesImporter;
+        // System folder picker for the music folder (PB-049)
+        ActivityResultLauncher<Uri> musicFolderPicker;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -170,6 +177,40 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                             activity.recreate();
                         }
                     });
+            musicFolderPicker = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::onMusicFolderChosen);
+        }
+
+        /** Keeps the read grant of the chosen folder across restarts, and drops the one of the previous folder */
+        private void onMusicFolderChosen(@Nullable final Uri tree) {
+            final Context context = getContext();
+            if ((tree == null) || (context == null)) {return;} // picker cancelled
+            final ContentResolver resolver = context.getContentResolver();
+            final String previous = PreferenceUtil.getInstance().getMusicFolderUri();
+            try {
+                resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (final SecurityException e) {
+                SafeToast.show(context, e.getMessage());
+                return;
+            }
+            // The grant of the SD card for the tag editor may be the same folder: never release that one
+            if ((previous != null) && !previous.equals(tree.toString())
+                    && !previous.equals(PreferenceUtil.getInstance().getSAFSDCardUri())) {
+                try {
+                    resolver.releasePersistableUriPermission(Uri.parse(previous), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (final SecurityException ignored) {} // already revoked
+            }
+            PreferenceUtil.getInstance().setMusicFolderUri(tree.toString());
+            updateMusicFolderSummary();
+        }
+
+        private void updateMusicFolderSummary() {
+            final Preference musicFolder = findPreference(PreferenceUtil.MUSIC_FOLDER_URI);
+            final Context context = getContext();
+            if ((musicFolder == null) || (context == null)) {return;}
+            final Uri tree = MusicFolderAccess.grantedTree(context);
+            musicFolder.setSummary((tree == null)
+                    ? getString(R.string.pref_summary_music_folder_none)
+                    : getString(R.string.pref_summary_music_folder_chosen, DocumentsContract.getTreeDocumentId(tree)));
         }
 
         private static void setSummary(@NonNull Preference preference) {
@@ -200,6 +241,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
             addPreferencesFromResource(R.xml.pref_notification);
             addPreferencesFromResource(R.xml.pref_now_playing_screen);
             addPreferencesFromResource(R.xml.pref_images);
+            addPreferencesFromResource(R.xml.pref_online_services);
             addPreferencesFromResource(R.xml.pref_audio);
             addPreferencesFromResource(R.xml.pref_playlists);
             addPreferencesFromResource(R.xml.pref_migrating);
@@ -332,6 +374,15 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                 setSummary(autoDownloadImagesPolicy);
                 autoDownloadImagesPolicy.setOnPreferenceChangeListener((preference, o) -> {
                     setSummary(autoDownloadImagesPolicy, o);
+                    return true;
+                });
+            }
+
+            final Preference musicFolder = findPreference(PreferenceUtil.MUSIC_FOLDER_URI);
+            if (musicFolder != null) {
+                updateMusicFolderSummary();
+                musicFolder.setOnPreferenceClickListener(preference -> {
+                    musicFolderPicker.launch(null);
                     return true;
                 });
             }

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Online services (PB-041, SPEC-INFO-01): the network choice for all of them, then a switch per service.
+     The keys are those of OnlineServices.Service; each summary names the service and the data it receives -->
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory android:title="@string/pref_header_online_services">
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEListPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="only_wifi"
+            android:entries="@array/pref_auto_download_images_titles"
+            android:entryValues="@array/pref_auto_download_images_values"
+            android:key="auto_download_images_policy"
+            android:negativeButtonText="@null"
+            android:positiveButtonText="@null"
+            android:title="@string/pref_title_auto_download_metadata" />
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="online_wikipedia"
+            android:summary="@string/pref_summary_online_wikipedia"
+            android:title="@string/pref_title_online_wikipedia" />
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="online_artist_images"
+            android:summary="@string/pref_summary_online_artist_images"
+            android:title="@string/pref_title_online_artist_images" />
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="online_covers"
+            android:summary="@string/pref_summary_online_covers"
+            android:title="@string/pref_title_online_covers" />
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="online_lyrics"
+            android:summary="@string/pref_summary_online_lyrics"
+            android:title="@string/pref_title_online_lyrics" />
+
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="online_track_info"
+            android:summary="@string/pref_summary_online_track_info"
+            android:title="@string/pref_title_online_track_info" />
+
+    </com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory>
+
+</androidx.preference.PreferenceScreen>

@@ -110,6 +110,16 @@ public final class PreferenceUtil {
     private static final String NOTIFICATION_PERMISSION_ASKED = PrefKey.nonExportableKey("notification_permission_asked");
 
     public static final String AUTO_DOWNLOAD_IMAGES_POLICY = PrefKey.exportableKey("auto_download_images_policy");
+
+    // A switch per online service (PB-041); all on by default, exported with the settings
+    public static final String ONLINE_WIKIPEDIA = PrefKey.exportableKey("online_wikipedia");
+    public static final String ONLINE_ARTIST_IMAGES = PrefKey.exportableKey("online_artist_images");
+    public static final String ONLINE_COVERS = PrefKey.exportableKey("online_covers");
+    public static final String ONLINE_LYRICS = PrefKey.exportableKey("online_lyrics");
+    public static final String ONLINE_TRACK_INFO = PrefKey.exportableKey("online_track_info");
+
+    // Music folder granted by the user for the images in the album folders (PB-049): a grant of this phone only
+    public static final String MUSIC_FOLDER_URI = PrefKey.nonExportableKey("music_folder_uri");
     private static final String AUTO_DOWNLOAD_ALWAYS = "always";
     private static final String AUTO_DOWNLOAD_WIFI_ONLY = "only_wifi";
     private static final String AUTO_DOWNLOAD_NEVER = "never";
@@ -206,6 +216,11 @@ public final class PreferenceUtil {
         return allPrefs.keySet().stream()
                 .filter(name -> !declared.containsKey(name))
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** @return whether the user excluded the network for the online services ("never", PB-041) */
+    public static boolean isMetadataDownloadNever() {
+        return AUTO_DOWNLOAD_NEVER.equals(getInstance().autoDownloadImagesPolicy());
     }
 
     public static boolean isAllowedToDownloadMetadata(final Context context) {
@@ -682,6 +697,19 @@ public final class PreferenceUtil {
 
     public boolean introShown() {
         return mPreferences.getBoolean(INTRO_SHOWN, false);
+    }
+
+    public boolean isOnlineServiceEnabled(@NonNull final String key) {
+        return mPreferences.getBoolean(key, true);
+    }
+
+    @Nullable
+    public String getMusicFolderUri() {
+        return mPreferences.getString(MUSIC_FOLDER_URI, null);
+    }
+
+    public void setMusicFolderUri(@Nullable final String uri) {
+        mPreferences.edit().putString(MUSIC_FOLDER_URI, uri).apply();
     }
 
     public void setNotificationPermissionAsked() {

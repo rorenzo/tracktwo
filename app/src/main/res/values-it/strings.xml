@@ -135,7 +135,7 @@
     <string name="pref_title_app_shortcuts">Scorciatoie app colorate</string>
 	<string name="pref_title_widget_background_transparent">Sfondo del widget trasparente</string>
 <!--    <string name="pref_title_album_art_on_lockscreen">Mostra copertina album nella schermata di blocco</string>-->
-    <string name="pref_title_auto_download_metadata">Scarica automaticamente i dati</string>
+    <string name="pref_title_auto_download_metadata">Rete per i servizi online</string>
 <!--    <string name="pref_title_blurred_album_art">Sfoca la copertina</string>-->
     <string name="pref_title_colored_notification">Notifica colorata</string>
     <string name="pref_title_classic_notification">Design di notifica classico</string>
@@ -357,4 +357,18 @@
     <string name="credits_pianob_author_summary">Autore e manutentore di pianoB, versione modificata di Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Manutentori di Vinyl Music Player, il progetto d\'origine</string>
     <string name="credits_vinyl_contributors">Contributori di Vinyl Music Player</string>
+    <string name="pref_header_online_services">Servizi online</string>
+    <string name="pref_title_music_folder">Cartella della musica per le copertine</string>
+    <string name="pref_summary_music_folder_none">Non scelta: da Android 13 le immagini cover.jpg, folder.jpg e album.jpg nelle cartelle degli album non si leggono. Tocca per scegliere la cartella che contiene la tua musica.</string>
+    <string name="pref_summary_music_folder_chosen" formatted="false">Immagini nelle cartelle degli album lette da: %s. Tocca per cambiarla.</string>
+    <string name="pref_title_online_wikipedia">Biografie e descrizioni degli album</string>
+    <string name="pref_summary_online_wikipedia">Da Wikipedia, trovate tramite MusicBrainz e ListenBrainz. Invia i nomi di artisti e album.</string>
+    <string name="pref_title_online_artist_images">Immagini degli artisti</string>
+    <string name="pref_summary_online_artist_images">Da Wikimedia Commons, con autore e licenza. Invia i nomi degli artisti a MusicBrainz e ListenBrainz.</string>
+    <string name="pref_title_online_covers">Copertine mancanti</string>
+    <string name="pref_summary_online_covers">Dal Cover Art Archive, per gli album senza copertina. Invia i nomi di album e artisti a MusicBrainz.</string>
+    <string name="pref_title_online_lyrics">Testi</string>
+    <string name="pref_summary_online_lyrics">Da LRCLIB, per i brani senza testo nel file. Invia titolo, artista, album e durata.</string>
+    <string name="pref_title_online_track_info">Informazioni sul brano</string>
+    <string name="pref_summary_online_track_info">Da MusicBrainz: data di pubblicazione, autori, produttori, generi. Invia titolo, artista e durata.</string>
 </resources>

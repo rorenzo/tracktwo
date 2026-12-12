@@ -19,6 +19,7 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.data.DataFetcher;
 import com.poupa.vinylmusicplayer.App;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.util.MusicFolderAccess;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
 import com.poupa.vinylmusicplayer.util.FileUtil;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
@@ -175,16 +176,25 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
     @Nullable
     InputStream loadCoverFromFolderImage(@NonNull final File file) {
         // Look for album art in external files
-        try {
-            final File parent = file.getParentFile();
-            for (final String fallback : FOLDER_IMAGE_FALLBACKS) {
+        final File parent = file.getParentFile();
+        for (final String fallback : FOLDER_IMAGE_FALLBACKS) {
+            try {
                 final File cover = new File(parent, fallback);
                 if (cover.exists()) {
                     stream = new FileInputStream(cover);
                     return stream;
                 }
+            } catch (final FileNotFoundException ignored) {}
+        }
+        // From Android 13 images are not visible without a permission on them (PB-016): read them through the
+        // music folder granted by the user, if any (PB-049)
+        for (final String fallback : FOLDER_IMAGE_FALLBACKS) {
+            final InputStream granted = MusicFolderAccess.openSibling(App.getStaticContext(), file, fallback);
+            if (granted != null) {
+                stream = granted;
+                return stream;
             }
-        } catch (final FileNotFoundException ignored) {}
+        }
         return null;
     }
 

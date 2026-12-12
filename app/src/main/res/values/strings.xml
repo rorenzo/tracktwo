@@ -153,7 +153,7 @@
     <string name="pref_title_navigation_bar">Colored navigation bar</string>
     <string name="pref_title_app_shortcuts">Colored app shortcuts</string>
     <string name="pref_title_widget_background_transparent">Transparent widget background</string>
-    <string name="pref_title_auto_download_metadata">Auto download metadata</string>
+    <string name="pref_title_auto_download_metadata">Network for online services</string>
     <string name="pref_title_colored_notification">Colored notification</string>
     <string name="pref_title_classic_notification">Classic notification design</string>
     <string name="pref_title_gapless_playback">Gapless playback</string>
@@ -429,4 +429,18 @@
     <string name="credits_pianob_author_summary">Author and maintainer of pianoB, a modified version of Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Maintainers of Vinyl Music Player, the original project</string>
     <string name="credits_vinyl_contributors">Contributors to Vinyl Music Player</string>
+    <string name="pref_header_online_services">Online services</string>
+    <string name="pref_title_music_folder">Music folder for folder covers</string>
+    <string name="pref_summary_music_folder_none">Not chosen: from Android 13 the cover.jpg, folder.jpg and album.jpg images in the album folders are not read. Tap to choose the folder that contains your music.</string>
+    <string name="pref_summary_music_folder_chosen" formatted="false">Images in the album folders read from: %s. Tap to change.</string>
+    <string name="pref_title_online_wikipedia">Biographies and album descriptions</string>
+    <string name="pref_summary_online_wikipedia">From Wikipedia, found through MusicBrainz and ListenBrainz. Sends artist and album names.</string>
+    <string name="pref_title_online_artist_images">Artist images</string>
+    <string name="pref_summary_online_artist_images">From Wikimedia Commons, with author and licence. Sends artist names to MusicBrainz and ListenBrainz.</string>
+    <string name="pref_title_online_covers">Missing covers</string>
+    <string name="pref_summary_online_covers">From the Cover Art Archive, for albums without a cover. Sends album and artist names to MusicBrainz.</string>
+    <string name="pref_title_online_lyrics">Lyrics</string>
+    <string name="pref_summary_online_lyrics">From LRCLIB, for songs without lyrics in the file. Sends title, artist, album and duration.</string>
+    <string name="pref_title_online_track_info">Song information</string>
+    <string name="pref_summary_online_track_info">From MusicBrainz: release date, songwriters, producers, genres. Sends title, artist and duration.</string>
 </resources>

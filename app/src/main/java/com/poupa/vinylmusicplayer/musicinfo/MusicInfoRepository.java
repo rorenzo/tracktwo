@@ -155,6 +155,7 @@ public final class MusicInfoRepository {
     public void loadArtistBiography(@NonNull final String artistName, @Nullable final String language,
                                     @NonNull final Callback<String> callback) {
         final String lang = MusicInfoLookup.wikipediaLanguage(language);
+        if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) {deliver(callback, null); return;}
         executor.execute(() -> deliver(callback, artistBiography(artistName, lang)));
     }
 
@@ -162,12 +163,14 @@ public final class MusicInfoRepository {
     public void loadAlbumDescription(@NonNull final String albumTitle, @NonNull final String artistName,
                                      @Nullable final String language, @NonNull final Callback<String> callback) {
         final String lang = MusicInfoLookup.wikipediaLanguage(language);
+        if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) {deliver(callback, null); return;}
         executor.execute(() -> deliver(callback, albumDescription(albumTitle, artistName, lang)));
     }
 
     /** URL of the front cover of an album in the Cover Art Archive, null if the album is not found */
     public void findAlbumCoverUrl(@NonNull final String albumTitle, @NonNull final String artistName,
                                   @NonNull final Callback<String> callback) {
+        if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.COVERS)) {deliver(callback, null); return;}
         executor.execute(() -> {
             String url = null;
             try {

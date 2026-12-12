@@ -34,6 +34,7 @@ import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.loader.ArtistLoader;
 import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
@@ -183,7 +184,7 @@ public class ArtistDetailActivity
         MusicInfoRepository.getInstance(this).loadArtistBiography(artist.getName(), Locale.getDefault().getLanguage(), result -> {
             if (isFinishing() || isDestroyed() || (requested != artist)) {return;}
             biography = result;
-            if (!PreferenceUtil.isAllowedToDownloadMetadata(this) && (biographyDialog != null)) {
+            if (!OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA) && (biographyDialog != null)) {
                 // Downloaded on demand: the dialog is open and waiting
                 if (biography != null) {
                     biographyDialog.setMarkdownContent(this, biography);
@@ -298,16 +299,18 @@ public class ArtistDetailActivity
                         .title(artist.getName())
                         .build();
             }
-            if (PreferenceUtil.isAllowedToDownloadMetadata(this)) { // wiki should've been already downloaded
+            if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) { // wiki should've been already downloaded
                 if (biography != null) {
                     biographyDialog.setMarkdownContent(this, biography);
                     biographyDialog.show();
                 } else {
                     SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
                 }
-            } else { // force download
+            } else if (OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) { // force download
                 biographyDialog.show();
                 loadBiography();
+            } else { // switch off or network excluded (PB-041): no request
+                SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
             }
             return true;
         } else if (id == R.id.action_set_artist_image) {
@@ -345,7 +348,7 @@ public class ArtistDetailActivity
         this.artist = artist;
         loadArtistImage();
 
-        if (PreferenceUtil.isAllowedToDownloadMetadata(this)) {
+        if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) {
             loadBiography();
         }
 

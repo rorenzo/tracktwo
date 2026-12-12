@@ -35,6 +35,7 @@ import com.poupa.vinylmusicplayer.helper.menu.MenuHelper;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.loader.AlbumLoader;
 import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
@@ -229,7 +230,7 @@ public class AlbumDetailActivity
                 Locale.getDefault().getLanguage(), result -> {
                     if (isFinishing() || isDestroyed() || (requested != getAlbum())) {return;}
                     wiki = result;
-                    if (!PreferenceUtil.isAllowedToDownloadMetadata(this) && (wikiDialog != null)) {
+                    if (!OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA) && (wikiDialog != null)) {
                         // Downloaded on demand: the dialog is open and waiting
                         if (wiki != null) {
                             wikiDialog.setMarkdownContent(this, wiki);
@@ -283,16 +284,18 @@ public class AlbumDetailActivity
                         .title(album.getTitle())
                         .build();
             }
-            if (PreferenceUtil.isAllowedToDownloadMetadata(this)) {
+            if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) {
                 if (wiki != null) {
                     wikiDialog.setMarkdownContent(this, wiki);
                     wikiDialog.show();
                 } else {
                     SafeToast.show(this, getResources().getString(R.string.wiki_unavailable));
                 }
-            } else {
+            } else if (OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) { // force download
                 wikiDialog.show();
                 loadWiki();
+            } else { // switch off or network excluded (PB-041): no request
+                SafeToast.show(this, getResources().getString(R.string.wiki_unavailable));
             }
             return true;
         }
@@ -340,7 +343,7 @@ public class AlbumDetailActivity
         this.album = album;
         loadAlbumCover();
 
-        if (PreferenceUtil.isAllowedToDownloadMetadata(this)) {
+        if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) {
             loadWiki();
         }
 
