@@ -37,7 +37,7 @@ import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
 import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.loader.AlbumLoader;
-import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
+import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Song;
@@ -98,9 +98,11 @@ public class AlbumDetailActivity
         return slidingPanelBinding.getRoot();
     }
 
-    private final SimpleObservableScrollViewCallbacks observableScrollViewCallbacks = new SimpleObservableScrollViewCallbacks() {
+    /** Parallax of the header; scrollY is -headerViewHeight at rest, as with the library used before (PB-048) */
+    private final ScrollOffsets.Listener observableScrollViewCallbacks = new ScrollOffsets.Listener() {
         @Override
-        public void onScrollChanged(int scrollY, boolean firstScroll, boolean dragging) {
+        public void onScrollChanged(int offset) {
+            final int scrollY = (int) Math.min((long) offset - headerViewHeight, Integer.MAX_VALUE / 8);
             int y = scrollY + headerViewHeight;
 
             // Change alpha of overlay
@@ -177,9 +179,9 @@ public class AlbumDetailActivity
 
     private void setUpRecyclerView() {
         setUpRecyclerViewPadding();
-        layoutBinding.list.setScrollViewCallbacks(observableScrollViewCallbacks);
+        ScrollOffsets.observe(layoutBinding.list, observableScrollViewCallbacks);
         final View contentView = getWindow().getDecorView().findViewById(android.R.id.content);
-        contentView.post(() -> observableScrollViewCallbacks.onScrollChanged(-headerViewHeight, false, false));
+        contentView.post(() -> observableScrollViewCallbacks.onScrollChanged(0));
     }
 
     private void setUpRecyclerViewPadding() {

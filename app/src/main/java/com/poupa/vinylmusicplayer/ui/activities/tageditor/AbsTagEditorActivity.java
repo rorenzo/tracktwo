@@ -30,7 +30,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.viewbinding.ViewBinding;
 
 import com.afollestad.materialdialogs.MaterialDialog;
-import com.github.ksoichiro.android.observablescrollview.ObservableScrollView;
+import androidx.core.widget.NestedScrollView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.util.ColorUtil;
@@ -38,8 +38,8 @@ import com.kabouzeid.appthemehelper.util.TintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
+import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.DialogAsyncTask;
-import com.poupa.vinylmusicplayer.misc.SimpleObservableScrollViewCallbacks;
 import com.poupa.vinylmusicplayer.misc.UpdateToastMediaScannerCompletionListener;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsBaseActivity;
@@ -74,7 +74,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
     public static final String EXTRA_PALETTE = "extra_palette";
 
     FloatingActionButton fab;
-    ObservableScrollView observableScrollView;
+    NestedScrollView observableScrollView;
     Toolbar toolbar;
     ImageView image;
     LinearLayout header;
@@ -83,9 +83,10 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
     int headerVariableSpace;
     int paletteColorPrimary;
     boolean isInNoImageMode;
-    private final SimpleObservableScrollViewCallbacks observableScrollViewCallbacks = new SimpleObservableScrollViewCallbacks() {
+    /** Parallax of the header and colour of the toolbar while scrolling (PB-048: NestedScrollView of AndroidX) */
+    private final ScrollOffsets.Listener observableScrollViewCallbacks = new ScrollOffsets.Listener() {
         @Override
-        public void onScrollChanged(int scrollY, boolean firstScroll, boolean dragging) {
+        public void onScrollChanged(int scrollY) {
             float alpha;
             if (!isInNoImageMode) {
                 alpha = 1 - (float) Math.max(0, headerVariableSpace - scrollY) / headerVariableSpace;
@@ -212,7 +213,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
     }
 
     private void setUpScrollView() {
-        observableScrollView.setScrollViewCallbacks(observableScrollViewCallbacks);
+        observableScrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> observableScrollViewCallbacks.onScrollChanged(y));
     }
 
     private void setUpImageView() {
@@ -314,7 +315,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
         image.setVisibility(View.GONE);
         image.setEnabled(false);
         observableScrollView.setPadding(0, Util.getActionBarSize(this), 0, 0);
-        observableScrollViewCallbacks.onScrollChanged(observableScrollView.getCurrentScrollY(), false, false);
+        observableScrollViewCallbacks.onScrollChanged(observableScrollView.getScrollY());
 
         setColors(getIntent().getIntExtra(EXTRA_PALETTE, ThemeStore.primaryColor(this)));
         toolbar.setBackgroundColor(paletteColorPrimary);
@@ -355,7 +356,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
 
     protected void setColors(int color) {
         paletteColorPrimary = color;
-        observableScrollViewCallbacks.onScrollChanged(observableScrollView.getCurrentScrollY(), false, false);
+        observableScrollViewCallbacks.onScrollChanged(observableScrollView.getScrollY());
         header.setBackgroundColor(paletteColorPrimary);
         setStatusbarColor(paletteColorPrimary);
         setNavigationbarColor(paletteColorPrimary);
