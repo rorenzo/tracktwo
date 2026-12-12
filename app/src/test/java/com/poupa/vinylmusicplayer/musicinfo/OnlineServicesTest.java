@@ -29,7 +29,7 @@ public class OnlineServicesTest {
     @Test
     public void everyServiceHasItsSwitch() throws IOException {
         final String xml = new String(Files.readAllBytes(Paths.get("src/main/res/xml/pref_online_services.xml")), StandardCharsets.UTF_8);
-        final Matcher matcher = Pattern.compile("ATESwitchPreference\\s+[^>]*?android:defaultValue=\"(\\w+)\"\\s+android:key=\"(\\w+)\"").matcher(xml);
+        final Matcher matcher = Pattern.compile("AccentSwitchPreference\\s+[^>]*?android:defaultValue=\"(\\w+)\"\\s+android:key=\"(\\w+)\"").matcher(xml);
         final List<String> switches = new ArrayList<>();
         while (matcher.find()) {
             assertEquals("default of " + matcher.group(2), "true", matcher.group(1));

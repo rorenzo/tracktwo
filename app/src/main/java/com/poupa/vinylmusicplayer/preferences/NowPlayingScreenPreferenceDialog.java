@@ -18,7 +18,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
-import com.kabouzeid.appthemehelper.util.ATHUtil;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
 import com.poupa.vinylmusicplayer.views.PageDots;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.ui.fragments.player.NowPlayingScreen;

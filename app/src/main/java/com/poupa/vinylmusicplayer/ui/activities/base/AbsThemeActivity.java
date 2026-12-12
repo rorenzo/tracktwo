@@ -1,5 +1,6 @@
 package com.poupa.vinylmusicplayer.ui.activities.base;
 
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,11 +18,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.kabouzeid.appthemehelper.ATH;
-import com.kabouzeid.appthemehelper.ThemeStore;
-import com.kabouzeid.appthemehelper.common.ATHToolbarActivity;
-import com.kabouzeid.appthemehelper.util.ColorUtil;
-import com.kabouzeid.appthemehelper.util.MaterialDialogsUtil;
+import com.poupa.vinylmusicplayer.theme.ATH;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemedActivity;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
+import com.afollestad.materialdialogs.internal.ThemeSingleton;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
@@ -31,7 +33,7 @@ import com.poupa.vinylmusicplayer.util.Util;
  * @author Karim Abou Zeid (kabouzeid)
  */
 
-public abstract class AbsThemeActivity extends ATHToolbarActivity {
+public abstract class AbsThemeActivity extends ThemedActivity {
     /**
      * Painted behind the navigation bar: from Android 15 the window no longer paints the system bars
      * (edge to edge), see {@link #applySystemBarInsets()}
@@ -64,8 +66,22 @@ public abstract class AbsThemeActivity extends ATHToolbarActivity {
         // Edge to edge on every version (PB-014): mandatory from Android 15, the same layout everywhere else
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        MaterialDialogsUtil.updateMaterialDialogsThemeSingleton(this);
+        updateDialogColors();
         getOnBackPressedDispatcher().addCallback(this, backCallback);
+    }
+
+    /** Colours of the dialogs of material-dialogs from the theme and the accent of the user */
+    private void updateDialogColors() {
+        final ThemeSingleton md = ThemeSingleton.get();
+        md.titleColor = ThemeStore.textColorPrimary(this);
+        md.contentColor = ThemeStore.textColorSecondary(this);
+        md.itemColor = md.titleColor;
+        md.widgetColor = ThemeStore.accentColor(this);
+        md.linkColor = ColorStateList.valueOf(md.widgetColor);
+        md.positiveColor = ColorStateList.valueOf(md.widgetColor);
+        md.neutralColor = ColorStateList.valueOf(md.widgetColor);
+        md.negativeColor = ColorStateList.valueOf(md.widgetColor);
+        md.darkTheme = ATHUtil.isWindowBackgroundDark(this);
     }
 
     @Override

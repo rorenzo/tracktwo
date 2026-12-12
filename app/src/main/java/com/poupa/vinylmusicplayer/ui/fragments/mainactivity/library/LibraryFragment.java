@@ -18,10 +18,10 @@ import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.kabouzeid.appthemehelper.ThemeStore;
-import com.kabouzeid.appthemehelper.common.ATHToolbarActivity;
-import com.kabouzeid.appthemehelper.util.TabLayoutUtil;
-import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemedActivity;
+import com.poupa.vinylmusicplayer.theme.TabLayoutUtil;
+import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.MusicLibraryPagerAdapter;
 import com.poupa.vinylmusicplayer.databinding.FragmentLibraryBinding;
@@ -198,7 +198,7 @@ public class LibraryFragment
                 requireActivity(),
                 layoutBinding.toolbar,
                 menu,
-                ATHToolbarActivity.getToolbarBackgroundColor(layoutBinding.toolbar));
+                ThemedActivity.toolbarBackgroundColor(layoutBinding.toolbar));
     }
 
     @Override

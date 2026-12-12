@@ -21,7 +21,7 @@ import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
-import com.kabouzeid.appthemehelper.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.R;
 
 import java.util.List;

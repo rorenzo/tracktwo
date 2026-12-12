@@ -7,7 +7,7 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import android.app.Application;
 
-import com.kabouzeid.appthemehelper.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.appshortcuts.DynamicShortcutManager;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.model.Album;

@@ -15,8 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
 import androidx.annotation.Nullable;
 
-import com.kabouzeid.appthemehelper.ThemeStore;
-import com.kabouzeid.appthemehelper.util.ATHUtil;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.FragmentMiniPlayerBinding;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;

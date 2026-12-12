@@ -3,12 +3,12 @@ package com.poupa.vinylmusicplayer.preferences;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEDialogPreference;
+import com.poupa.vinylmusicplayer.preferences.themed.SimpleDialogPreference;
 
 /**
  * @author Andreas Lechner
  */
-public class ExportSettingsPreference extends ATEDialogPreference {
+public class ExportSettingsPreference extends SimpleDialogPreference {
     public ExportSettingsPreference(Context context) {
         super(context);
     }

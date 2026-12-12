@@ -3,12 +3,12 @@ package com.poupa.vinylmusicplayer.preferences;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEDialogPreference;
+import com.poupa.vinylmusicplayer.preferences.themed.SimpleDialogPreference;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class BlacklistPreference extends ATEDialogPreference {
+public class BlacklistPreference extends SimpleDialogPreference {
     public BlacklistPreference(Context context) {
         super(context);
     }

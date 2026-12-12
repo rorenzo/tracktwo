@@ -3,9 +3,9 @@ package com.poupa.vinylmusicplayer.preferences;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEDialogPreference;
+import com.poupa.vinylmusicplayer.preferences.themed.SimpleDialogPreference;
 
-public class PreAmpPreference extends ATEDialogPreference {
+public class PreAmpPreference extends SimpleDialogPreference {
   public PreAmpPreference(Context context) {
     super(context);
   }

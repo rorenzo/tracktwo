@@ -31,10 +31,10 @@ import androidx.preference.TwoStatePreference;
 
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.afollestad.materialdialogs.color.ColorChooserDialog;
-import com.kabouzeid.appthemehelper.ThemeStore;
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEColorPreference;
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceFragmentCompat;
-import com.kabouzeid.appthemehelper.util.ColorUtil;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.preferences.themed.ColorPreference;
+import androidx.preference.PreferenceFragmentCompat;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
 import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.appshortcuts.DynamicShortcutManager;
@@ -159,7 +159,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
         return super.onOptionsItemSelected(item);
     }
 
-    public static class SettingsFragment extends ATEPreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
+    public static class SettingsFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
 
         ActivityResultLauncher sharedPreferencesImporter;
         // System folder picker for the music folder (PB-049)
@@ -256,7 +256,23 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
         }
 
         @Nullable
+        /** The dialogs of the preferences of TrackTwo; the standard ones (lists) are shown by PreferenceFragmentCompat */
         @Override
+        public void onDisplayPreferenceDialog(@NonNull final Preference preference) {
+            final DialogFragment dialog = onCreatePreferenceDialog(preference);
+            if (dialog == null) {
+                super.onDisplayPreferenceDialog(preference);
+                return;
+            }
+            if (getParentFragmentManager().findFragmentByTag(PREFERENCE_DIALOG_TAG) != null) {return;}
+            //noinspection deprecation: the dialogs of the preferences find their preference through the target fragment
+            dialog.setTargetFragment(this, 0);
+            dialog.show(getParentFragmentManager(), PREFERENCE_DIALOG_TAG);
+        }
+
+        private static final String PREFERENCE_DIALOG_TAG = "tracktwo.preference.DIALOG";
+
+        @Nullable
         public DialogFragment onCreatePreferenceDialog(Preference preference) {
             if (preference instanceof NowPlayingScreenPreference) {
                 return NowPlayingScreenPreferenceDialog.newInstance();
@@ -290,7 +306,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                         .setDefaultButtonIndex(defaultValue);
                 return songActionDialog;
             }
-            return super.onCreatePreferenceDialog(preference);
+            return null;
         }
 
         @Override
@@ -404,7 +420,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                 whitelistEnabled.setChecked(PreferenceUtil.getInstance().getWhitelistEnabled());
             }
           
-            final ATEColorPreference primaryColorPref = findPreference(PreferenceUtil.PRIMARY_COLOR);
+            final ColorPreference primaryColorPref = findPreference(PreferenceUtil.PRIMARY_COLOR);
             if (getActivity() != null && primaryColorPref != null) {
                 final int primaryColor = PreferenceUtil.getInstance().getPrimaryColor();
                 primaryColorPref.setColor(primaryColor, ColorUtil.darkenColor(primaryColor));
@@ -419,7 +435,7 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                 });
             }
 
-            final ATEColorPreference accentColorPref = findPreference(PreferenceUtil.ACCENT_COLOR);
+            final ColorPreference accentColorPref = findPreference(PreferenceUtil.ACCENT_COLOR);
             if (getActivity() != null && accentColorPref != null) {
                 final int accentColor = PreferenceUtil.getInstance().getAccentColor();
                 accentColorPref.setColor(accentColor, ColorUtil.darkenColor(accentColor));

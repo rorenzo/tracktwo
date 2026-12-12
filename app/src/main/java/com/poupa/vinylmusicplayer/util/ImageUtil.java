@@ -14,7 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
 
-import com.kabouzeid.appthemehelper.util.TintHelper;
+import com.poupa.vinylmusicplayer.theme.TintHelper;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)

@@ -3,12 +3,12 @@ package com.poupa.vinylmusicplayer.preferences;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEDialogPreference;
+import com.poupa.vinylmusicplayer.preferences.themed.SimpleDialogPreference;
 
 /**
  * @author SC (soncaokim)
  */
-public class SmartPlaylistPreference extends ATEDialogPreference {
+public class SmartPlaylistPreference extends SimpleDialogPreference {
     public SmartPlaylistPreference(Context context) {
         super(context);
     }

@@ -10,7 +10,7 @@ import android.widget.EditText;
 import androidx.annotation.NonNull;
 import androidx.viewbinding.ViewBinding;
 
-import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
+import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivitySongTagEditorBinding;
 import com.poupa.vinylmusicplayer.discog.Discography;

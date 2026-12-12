@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 import androidx.palette.graphics.Palette;
 
-import com.kabouzeid.appthemehelper.util.ColorUtil;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
 
 import java.util.Collections;
 import java.util.Comparator;

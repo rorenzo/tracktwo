@@ -1,7 +1,7 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory android:title="@string/pref_header_library">
+    <com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory android:title="@string/pref_header_library">
 
         <com.poupa.vinylmusicplayer.preferences.LibraryPreference
             app:iconSpaceReserved="false"
@@ -10,14 +10,14 @@
             android:title="@string/library_categories" />
 
         <!-- Name normalization at import (PB-046, SPEC-LIB-01): changing it reads the library again -->
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+        <com.poupa.vinylmusicplayer.preferences.themed.AccentSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="true"
             android:key="normalize_names"
             android:summary="@string/pref_summary_normalize_names"
             android:title="@string/pref_title_normalize_names" />
 
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+        <com.poupa.vinylmusicplayer.preferences.themed.AccentSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="true"
             android:key="remember_last_tab"
@@ -30,13 +30,13 @@
             android:summary="@string/pref_summary_blacklist"
             android:title="@string/blacklist" />
 
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+        <com.poupa.vinylmusicplayer.preferences.themed.AccentSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="false"
             android:key="whitelist_enabled"
             android:summary="@string/pref_summary_whitelist"
             android:title="@string/whitelist" />
 
-    </com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory>
+    </com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory>
 
 </androidx.preference.PreferenceScreen>

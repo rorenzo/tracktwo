@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Circle of a colour preference (ColorPreference, PB-048) -->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/color_circle"
+    android:layout_width="32dp"
+    android:layout_height="32dp" />

@@ -7,14 +7,14 @@ import java.util.List;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEDialogPreference;
+import com.poupa.vinylmusicplayer.preferences.themed.SimpleDialogPreference;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.dialogs.BottomSheetDialog.BottomSheetDialogWithButtons;
 import com.poupa.vinylmusicplayer.dialogs.BottomSheetDialog.BottomSheetDialogWithButtons.ButtonInfo;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 
 
-public class SongConfirmationPreference extends ATEDialogPreference {
+public class SongConfirmationPreference extends SimpleDialogPreference {
    public static BottomSheetDialogWithButtons.ButtonInfo ASK = new ButtonInfo(PreferenceUtil.ENQUEUE_SONGS_CHOICE_ASK, R.string.action_always_ask_for_confirmation, R.drawable.ic_playlist_play_white_24dp, null);
    public static BottomSheetDialogWithButtons.ButtonInfo REPLACE = new ButtonInfo(PreferenceUtil.ENQUEUE_SONGS_CHOICE_REPLACE, R.string.action_play, R.drawable.ic_play_arrow_white_24dp, null);
    public static BottomSheetDialogWithButtons.ButtonInfo NEXT = new ButtonInfo(PreferenceUtil.ENQUEUE_SONGS_CHOICE_NEXT, R.string.action_play_next, R.drawable.ic_redo_white_24dp, null);

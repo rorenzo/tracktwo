@@ -2,15 +2,15 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory android:title="@string/pref_header_images">
+    <com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory android:title="@string/pref_header_images">
 
         <!-- Images in the album folders read through a folder granted by the user (PB-049): summary set in code -->
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreference
+        <Preference
             app:iconSpaceReserved="false"
             android:key="music_folder_uri"
             android:persistent="false"
             android:title="@string/pref_title_music_folder" />
 
-    </com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory>
+    </com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory>
 
 </androidx.preference.PreferenceScreen>

@@ -28,9 +28,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
-import com.kabouzeid.appthemehelper.ThemeStore;
-import com.kabouzeid.appthemehelper.common.ATHToolbarActivity;
-import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemedActivity;
+import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.SongFileAdapter;
@@ -239,7 +239,7 @@ public class FoldersFragment
                 requireActivity(),
                 layoutBinding.toolbar,
                 menu,
-                ATHToolbarActivity.getToolbarBackgroundColor(layoutBinding.toolbar));
+                ThemedActivity.toolbarBackgroundColor(layoutBinding.toolbar));
 
         setUpSortOrderMenu(menu.findItem(R.id.action_sort_order).getSubMenu());
     }

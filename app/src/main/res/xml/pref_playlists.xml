@@ -1,7 +1,7 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory android:title="@string/pref_header_playlists">
+    <com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory android:title="@string/pref_header_playlists">
 
         <com.poupa.vinylmusicplayer.preferences.SmartPlaylistPreference
             app:iconSpaceReserved="false"
@@ -21,20 +21,20 @@
             android:defaultValue="1m"
             android:title="@string/pref_title_not_recently_played_interval" />
 
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+        <com.poupa.vinylmusicplayer.preferences.themed.AccentSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="true"
             android:key="maintain_top_tracks_playlist"
             android:summary="@string/pref_summary_maintain_top_tracks_playlist"
             android:title="@string/my_top_tracks" />
 
-        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+        <com.poupa.vinylmusicplayer.preferences.themed.AccentSwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="false"
             android:key="maintain_skipped_songs_playlist"
             android:summary="@string/pref_summary_maintain_skipped_songs_playlist"
             android:title="@string/skipped_songs" />
 
-    </com.kabouzeid.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory>
+    </com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory>
 
 </androidx.preference.PreferenceScreen>

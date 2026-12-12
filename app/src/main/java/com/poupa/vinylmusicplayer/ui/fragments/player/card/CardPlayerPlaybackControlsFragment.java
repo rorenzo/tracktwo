@@ -14,9 +14,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.kabouzeid.appthemehelper.util.ColorUtil;
-import com.kabouzeid.appthemehelper.util.MaterialValueHelper;
-import com.kabouzeid.appthemehelper.util.TintHelper;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
+import com.poupa.vinylmusicplayer.theme.MaterialValueHelper;
+import com.poupa.vinylmusicplayer.theme.TintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.FragmentCardPlayerPlaybackControlsBinding;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;

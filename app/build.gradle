@@ -172,8 +172,6 @@ dependencies {
     // and Glide's KSP processor does not support it
     annotationProcessor libs.glide.compiler
 
-    // TODO Replace this library (not updated since years, no doc) by a modern alternative
-    implementation libs.app.theme.helper
     implementation libs.fastscroll // zhanghai AndroidFastScroll (PB-048)
     implementation libs.sliding.up.panel
 

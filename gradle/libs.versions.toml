@@ -62,7 +62,6 @@ retrofit-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref 
 # Not maintained any more (DEC-009): kept while they work, replaced when they break
 material-dialogs-core = { module = "com.afollestad.material-dialogs:core", version = "0.9.6.0" }
 material-dialogs-commons = { module = "com.afollestad.material-dialogs:commons", version = "0.9.6.0" }
-app-theme-helper = { module = "com.github.kabouzeid:app-theme-helper", version = "1.3.10" }
 sliding-up-panel = { module = "com.github.kabouzeid:AndroidSlidingUpPanel", version = "6" }
 jaudiotagger = { module = "com.github.VinylMusicPlayer:jaudiotagger", version = "v3.0.1o" }
 
