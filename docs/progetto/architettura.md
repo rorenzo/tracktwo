@@ -26,9 +26,9 @@ TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che ripro
 
 ### CSCI-UI · Interfaccia utente
 
-Responsabilità: schermate, elenchi, dialoghi, impostazioni, temi e colori scelti dall'utente, widget, scorciatoie, permessi, introduzione.
+Responsabilità: schermate, elenchi, dialoghi, impostazioni, temi e colori scelti dall'utente (pacchetto `theme`, al posto di app-theme-helper), pannello del lettore e della coda (SPEC-UI-02), widget, scorciatoie, permessi, introduzione.
 Dati: preferenze dell'utente (SharedPreferences), risorse e testi in tutte le lingue.
-Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/ui/`, `app/src/main/java/com/poupa/vinylmusicplayer/adapter/`, `app/src/main/java/com/poupa/vinylmusicplayer/dialogs/`, `app/src/main/java/com/poupa/vinylmusicplayer/preferences/`, `app/src/main/java/com/poupa/vinylmusicplayer/views/`, `app/src/main/java/com/poupa/vinylmusicplayer/appshortcuts/`, `app/src/main/java/com/poupa/vinylmusicplayer/appwidgets/`, `app/src/main/java/com/poupa/vinylmusicplayer/misc/`, `app/src/main/java/com/poupa/vinylmusicplayer/interfaces/`, `app/src/main/res/`, `app/src/main/assets/`, `app/src/main/AndroidManifest.xml`
+Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/ui/`, `app/src/main/java/com/poupa/vinylmusicplayer/theme/`, `app/src/main/java/com/poupa/vinylmusicplayer/adapter/`, `app/src/main/java/com/poupa/vinylmusicplayer/dialogs/`, `app/src/main/java/com/poupa/vinylmusicplayer/preferences/`, `app/src/main/java/com/poupa/vinylmusicplayer/views/`, `app/src/main/java/com/poupa/vinylmusicplayer/appshortcuts/`, `app/src/main/java/com/poupa/vinylmusicplayer/appwidgets/`, `app/src/main/java/com/poupa/vinylmusicplayer/misc/`, `app/src/main/java/com/poupa/vinylmusicplayer/interfaces/`, `app/src/main/res/`, `app/src/main/assets/`, `app/src/main/AndroidManifest.xml`
 Requisiti: PB-002, PB-003, PB-004, PB-005, PB-014, PB-015, PB-016, PB-017, PB-041, PB-044, PB-048, PB-049
 
 ### CSCI-SERVIZIO · Riproduzione
