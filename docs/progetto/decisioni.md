@@ -87,7 +87,7 @@ Chi decide: sviluppo
 Descrizione: il PO ha chiesto di sostituire tutte le librerie abbandonate con quelle attuali (PB-048); per ognuna va scelto il sostituto.
 Opzioni e impatti: per libreria, il sostituto mantenuto con il minimo di cambi visibili: material-dialogs → `MaterialAlertDialogBuilder` di Material Components, con un selettore dei colori di TrackTwo; app-theme-helper → codice di TrackTwo per i colori scelti dall'utente (primario e accento) sopra i temi Material; RecyclerView-FastScroll → `me.zhanghai.android.fastscroll`; SeekArc → `Slider` di Material; AndroidSlidingUpPanel → `BottomSheetBehavior` di Material; android-observablescrollview → `RecyclerView.OnScrollListener`; advrecyclerview → `ItemTouchHelper` di AndroidX; material-intro → `ViewPager2`; materialprogressbar → indicatori di avanzamento di Material; Markwon → commonmark-java con la resa HTML di Android; percentlayout → `ConstraintLayout`; fork di jaudiotagger → TagLib (`io.github.kyant0:taglib`, mantenuta, su Maven Central); raccomandazione: questi sostituti.
 Decisione e motivo: i sostituti elencati: sono mantenuti, già nelle dipendenze o piccoli, e non cambiano l'aspetto dell'app oltre il necessario. Il passaggio a Material 3 con i colori dinamici di Android resta una proposta separata: cambierebbe l'aspetto di tutte le schermate.
-Elementi toccati: PB-017, PB-048
+Elementi toccati: PB-017, PB-048, SPEC-UI-02
 
 ### DEC-017 · Copertine nella cartella senza permesso sulle immagini
 

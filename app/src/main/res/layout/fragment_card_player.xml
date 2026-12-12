@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC-UI-02: content and sliding panel of SlidingPanelLayout -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
              xmlns:app="http://schemas.android.com/apk/res-auto"
              android:layout_width="match_parent"
@@ -6,18 +7,17 @@
 
     <!--The unused FrameLayout layout is necessary to prevent a crash on rotate-->
 
-    <com.sothree.slidinguppanel.SlidingUpPanelLayout xmlns:sothree="http://schemas.android.com/apk/res-auto"
+    <com.poupa.vinylmusicplayer.views.SlidingPanelLayout
         android:id="@+id/player_sliding_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clickable="false"
         android:focusable="true"
         android:gravity="bottom"
-        sothree:umanoFadeColor="#00000000"
-        sothree:umanoOverlay="true"
-        sothree:umanoPanelHeight="0dp"
-        sothree:umanoScrollableView="@+id/player_recycler_view"
-        sothree:umanoShadowHeight="0dp">
+        app:slidingFadeColor="#00000000"
+        app:slidingOverlay="true"
+        app:slidingPanelHeight="0dp"
+        app:slidingShadowHeight="0dp">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -153,6 +153,6 @@
 
         </com.poupa.vinylmusicplayer.views.StatusBarMarginFrameLayout>
 
-    </com.sothree.slidinguppanel.SlidingUpPanelLayout>
+    </com.poupa.vinylmusicplayer.views.SlidingPanelLayout>
 
 </FrameLayout>

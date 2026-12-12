@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.ui.activities.base;
 
+// SPEC-UI-02: the mini player and the player panel over the content (SlidingPanelLayout)
+
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.graphics.Color;
@@ -27,13 +29,13 @@ import com.poupa.vinylmusicplayer.ui.fragments.player.card.CardPlayerFragment;
 import com.poupa.vinylmusicplayer.ui.fragments.player.flat.FlatPlayerFragment;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
-import com.sothree.slidinguppanel.SlidingUpPanelLayout;
+import com.poupa.vinylmusicplayer.views.SlidingPanelLayout;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivity implements SlidingUpPanelLayout.PanelSlideListener, CardPlayerFragment.Callbacks {
-    SlidingUpPanelLayout slidingUpPanelLayout;
+public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivity implements SlidingPanelLayout.PanelSlideListener, CardPlayerFragment.Callbacks {
+    SlidingPanelLayout slidingUpPanelLayout;
 
     private int navigationbarColor;
     private int taskColor;
@@ -140,7 +142,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
                     hideBottomBar(false);
                 }
             });
-        } // don't call hideBottomBar(true) here as it causes a bug with the SlidingUpPanelLayout
+        } // don't call hideBottomBar(true) here as it causes a bug with the SlidingPanelLayout
     }
 
     @Override
@@ -169,7 +171,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     }
 
     @Override
-    public void onPanelStateChanged(View panel, SlidingUpPanelLayout.PanelState previousState, SlidingUpPanelLayout.PanelState newState) {
+    public void onPanelStateChanged(View panel, SlidingPanelLayout.PanelState previousState, SlidingPanelLayout.PanelState newState) {
         switch (newState) {
             case COLLAPSED:
                 onPanelCollapsed(panel);
@@ -216,16 +218,16 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
         miniPlayerFragment.getView().setVisibility(alpha == 0 ? View.GONE : View.VISIBLE);
     }
 
-    public SlidingUpPanelLayout.PanelState getPanelState() {
+    public SlidingPanelLayout.PanelState getPanelState() {
         return slidingUpPanelLayout == null ? null : slidingUpPanelLayout.getPanelState();
     }
 
     public void collapsePanel() {
-        slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
+        slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.COLLAPSED);
     }
 
     public void expandPanel() {
-        slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.EXPANDED);
+        slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.EXPANDED);
     }
 
     public void hideBottomBar(final boolean hide) {
@@ -248,7 +250,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     public boolean handleBackPress() {
         if (slidingUpPanelLayout.getPanelHeight() != 0 && playerFragment.onBackPressed())
             return true;
-        if (getPanelState() == SlidingUpPanelLayout.PanelState.EXPANDED) {
+        if (getPanelState() == SlidingPanelLayout.PanelState.EXPANDED) {
             collapsePanel();
             return true;
         }
@@ -257,7 +259,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
 
     @Override
     public void onPaletteColorChanged() {
-        if (getPanelState() == SlidingUpPanelLayout.PanelState.EXPANDED) {
+        if (getPanelState() == SlidingPanelLayout.PanelState.EXPANDED) {
             int playerFragmentColor = playerFragment.getPaletteColor();
             super.setTaskDescriptionColor(playerFragmentColor);
             animateNavigationBarColor(playerFragmentColor);
@@ -267,7 +269,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     @Override
     public void setLightStatusbar(boolean enabled) {
         lightStatusbar = enabled;
-        if (getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+        if (getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
             super.setLightStatusbar(enabled);
         }
     }
@@ -275,7 +277,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     @Override
     public void setNavigationbarColor(int color) {
         this.navigationbarColor = color;
-        if (getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+        if (getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
             if (navigationBarColorAnimator != null) navigationBarColorAnimator.cancel();
             super.setNavigationbarColor(color);
         }
@@ -302,7 +304,7 @@ public abstract class AbsSlidingMusicPanelActivity extends AbsMusicServiceActivi
     @Override
     public void setTaskDescriptionColor(@ColorInt int color) {
         taskColor = color;
-        if (getPanelState() == null || getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+        if (getPanelState() == null || getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
             super.setTaskDescriptionColor(color);
         }
     }

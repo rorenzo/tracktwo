@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Attributes of SlidingPanelLayout (SPEC-UI-02, PB-048) -->
+<resources>
+    <declare-styleable name="SlidingPanelLayout">
+        <attr name="slidingPanelHeight" format="dimension" />
+        <attr name="slidingShadowHeight" format="dimension" />
+        <attr name="slidingOverlay" format="boolean" />
+        <attr name="slidingFadeColor" format="color" />
+    </declare-styleable>
+</resources>

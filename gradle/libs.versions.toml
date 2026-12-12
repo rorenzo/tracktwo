@@ -60,7 +60,6 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 retrofit-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 
 # Not maintained any more (DEC-009): kept while they work, replaced when they break
-sliding-up-panel = { module = "com.github.kabouzeid:AndroidSlidingUpPanel", version = "6" }
 jaudiotagger = { module = "com.github.VinylMusicPlayer:jaudiotagger", version = "v3.0.1o" }
 
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }

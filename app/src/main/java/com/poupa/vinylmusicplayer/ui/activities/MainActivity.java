@@ -48,7 +48,7 @@ import com.poupa.vinylmusicplayer.ui.fragments.mainactivity.folders.FoldersFragm
 import com.poupa.vinylmusicplayer.ui.fragments.mainactivity.library.LibraryFragment;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
-import com.sothree.slidinguppanel.SlidingUpPanelLayout;
+import com.poupa.vinylmusicplayer.views.SlidingPanelLayout;
 
 import java.io.File;
 import java.util.List;
@@ -204,7 +204,7 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
                 navigationDrawerHeader = navigationView.inflateHeaderView(R.layout.navigation_drawer_header);
                 navigationDrawerHeader.setOnClickListener(v -> {
                     drawerLayout.closeDrawers();
-                    if (getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+                    if (getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
                         expandPanel();
                     }
                 });

@@ -170,7 +170,6 @@ dependencies {
     annotationProcessor libs.glide.compiler
 
     implementation libs.fastscroll // zhanghai AndroidFastScroll (PB-048)
-    implementation libs.sliding.up.panel
 
     implementation libs.material
     implementation libs.gson

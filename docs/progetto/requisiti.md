@@ -171,7 +171,7 @@ Accettazione: con l'audio concesso e le notifiche negate l'app non chiede più n
 
 Stato: parziale
 Fonte: PROC-07
-Specifica: nessuna
+Specifica: SPEC-UI-02
 Verifica: VER-001, VER-010, VER-011
 
 Tutte le funzioni di Vinyl 1.11.0 e le correzioni del ramo di prova restano disponibili in TrackTwo, anche dopo la sostituzione delle librerie (PB-048). L'elenco di controllo sta in VER-010 e copre libreria, code, playlist, editor dei tag, widget, temi e colori scelti dall'utente, impostazioni, esportazione e importazione, Android Auto, scorciatoie e suonerie. Accettazione: VER-010 senza regressioni rispetto a Vinyl DEBUG.
@@ -317,7 +317,7 @@ Gradle, Android Gradle Plugin, Kotlin e ogni libreria dichiarata o arrivata come
 
 Stato: pianificato
 Fonte: richiesta del PO del 12/12/2026 («abbandoniamo le librerie deprecate/abbandonate e sostituiamole con le attuali»); DEC-015, che supera DEC-009
-Specifica: nessuna
+Specifica: SPEC-UI-02
 Verifica: VER-001, VER-009, VER-010
 
 Le librerie non più mantenute (material-dialogs 0.9.6, app-theme-helper, RecyclerView-FastScroll, SeekArc, AndroidSlidingUpPanel, android-observablescrollview, advrecyclerview, material-intro, materialprogressbar, Markwon, percentlayout, il fork di jaudiotagger da JitPack) sono sostituite secondo DEC-015 da componenti AndroidX e Material mantenuti, da librerie mantenute o da codice di TrackTwo. Il repository JitPack non è più usato; Jetifier è spento. Le funzioni restano tutte (PB-017). Accettazione: VER-009 non trova librerie dell'elenco, JitPack né Jetifier; VER-010 senza regressioni.

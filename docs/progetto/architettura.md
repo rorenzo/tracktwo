@@ -220,6 +220,7 @@ Un solo processo Android: attività dell'interfaccia e servizio di riproduzione.
 | CSCI-SERVIZIO | avvio e fine dei brani | da scrivere |
 | CSCI-SERVIZIO | resto del componente (coda, notifica, sessione, albero di Android Auto, avvisi) | nessuno: contratti in IF-01 e IF-10 |
 | CSCI-UI | tutto schermo | da scrivere |
+| CSCI-UI | pannello del lettore e della coda | [SPEC-UI-02](specifiche/interfaccia.md) |
 | CSCI-UI | resto del componente (schermate, impostazioni, permessi, temi, widget) | nessuno: requisiti PB-014…PB-017 e PB-041 bastano |
 | CSCI-IMMAGINI | resto del componente (copertine locali, colori, cache) | nessuno: comportamento di Vinyl invariato |
 | CSCI-COMUNE | tutto il componente | nessuno: utilità senza decisioni proprie |

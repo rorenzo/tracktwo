@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.ui.fragments.player.card;
 
+// SPEC-UI-02: the queue panel over the card player (SlidingPanelLayout)
+
 import android.animation.Animator;
 import android.animation.AnimatorSet;
 import android.graphics.PorterDuff;
@@ -41,10 +43,10 @@ import com.poupa.vinylmusicplayer.util.Util;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
 import com.poupa.vinylmusicplayer.util.VinylMusicPlayerColorUtil;
 import com.poupa.vinylmusicplayer.views.WidthFitSquareLayout;
-import com.sothree.slidinguppanel.SlidingUpPanelLayout;
+import com.poupa.vinylmusicplayer.views.SlidingPanelLayout;
 
-public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPanelLayout.PanelSlideListener {
-    private SlidingUpPanelLayout slidingUpPanelLayout;
+public class CardPlayerFragment extends AbsPlayerFragment implements SlidingPanelLayout.PanelSlideListener {
+    private SlidingPanelLayout slidingUpPanelLayout;
     private RecyclerView recyclerView;
     private CardView playingQueueCard;
     private View colorBackground;
@@ -151,7 +153,7 @@ public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     private void updateQueue() {
         playingQueueAdapter.swapDataSet(MusicPlayerRemote.getPlayingQueue(), MusicPlayerRemote.getPosition());
         playerQueueSubHeader.setText(MusicPlayerRemote.getQueueInfoString());
-        if (slidingUpPanelLayout.getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+        if (slidingUpPanelLayout.getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
             resetToCurrentPosition();
         }
     }
@@ -159,7 +161,7 @@ public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     private void updateQueuePosition() {
         playingQueueAdapter.setCurrent(MusicPlayerRemote.getPosition());
         playerQueueSubHeader.setText(MusicPlayerRemote.getQueueInfoString());
-        if (slidingUpPanelLayout.getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
+        if (slidingUpPanelLayout.getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
             resetToCurrentPosition();
         }
     }
@@ -212,8 +214,8 @@ public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     public boolean onBackPressed() {
         boolean wasExpanded = false;
         if (slidingUpPanelLayout != null) {
-            wasExpanded = slidingUpPanelLayout.getPanelState() == SlidingUpPanelLayout.PanelState.EXPANDED;
-            slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
+            wasExpanded = slidingUpPanelLayout.getPanelState() == SlidingPanelLayout.PanelState.EXPANDED;
+            slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.COLLAPSED);
         }
 
         return wasExpanded;
@@ -246,13 +248,13 @@ public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     }
 
     @Override
-    public void onPanelStateChanged(View panel, SlidingUpPanelLayout.PanelState previousState, SlidingUpPanelLayout.PanelState newState) {
+    public void onPanelStateChanged(View panel, SlidingPanelLayout.PanelState previousState, SlidingPanelLayout.PanelState newState) {
         switch (newState) {
             case COLLAPSED:
                 onPanelCollapsed(panel);
                 break;
             case ANCHORED:
-                slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED); // this fixes a bug where the panel would get stuck for some reason
+                slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.COLLAPSED); // this fixes a bug where the panel would get stuck for some reason
                 break;
         }
     }
@@ -341,10 +343,10 @@ public class CardPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
             currentSongViewHolder.image.setImageResource(PlayingSongDecorationUtil.sIconPlaying);
             currentSongViewHolder.itemView.setOnClickListener(v -> {
                 // toggle the panel
-                if (fragment.slidingUpPanelLayout.getPanelState() == SlidingUpPanelLayout.PanelState.COLLAPSED) {
-                    fragment.slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.EXPANDED);
-                } else if (fragment.slidingUpPanelLayout.getPanelState() == SlidingUpPanelLayout.PanelState.EXPANDED) {
-                    fragment.slidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
+                if (fragment.slidingUpPanelLayout.getPanelState() == SlidingPanelLayout.PanelState.COLLAPSED) {
+                    fragment.slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.EXPANDED);
+                } else if (fragment.slidingUpPanelLayout.getPanelState() == SlidingPanelLayout.PanelState.EXPANDED) {
+                    fragment.slidingUpPanelLayout.setPanelState(SlidingPanelLayout.PanelState.COLLAPSED);
                 }
             });
             currentSongViewHolder.menu.setOnClickListener(new SongMenuHelper.OnClickSongMenu((AppCompatActivity) fragment.getActivity()) {

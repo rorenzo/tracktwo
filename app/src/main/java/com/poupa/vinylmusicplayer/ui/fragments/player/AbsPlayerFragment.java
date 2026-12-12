@@ -46,7 +46,7 @@ import com.poupa.vinylmusicplayer.ui.fragments.AbsMusicServiceFragment;
 import com.poupa.vinylmusicplayer.util.ImageUtil;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
-import com.sothree.slidinguppanel.SlidingUpPanelLayout;
+import com.poupa.vinylmusicplayer.views.SlidingPanelLayout;
 
 public abstract class AbsPlayerFragment
         extends AbsMusicServiceFragment
@@ -76,7 +76,7 @@ public abstract class AbsPlayerFragment
         callbacks = null;
     }
 
-    protected void setUpRecyclerView(RecyclerView recyclerView, final SlidingUpPanelLayout slidingUpPanelLayout) {
+    protected void setUpRecyclerView(RecyclerView recyclerView, final SlidingPanelLayout slidingUpPanelLayout) {
         playingQueueAdapter = new PlayingQueueAdapter(
                 ((AbsThemeActivity) requireActivity()),
                 MusicPlayerRemote.getPlayingQueue(),

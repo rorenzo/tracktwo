@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.sothree.slidinguppanel.SlidingUpPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:sothree="http://schemas.android.com/apk/res-auto"
+<!-- SPEC-UI-02: content and sliding panel of SlidingPanelLayout -->
+<com.poupa.vinylmusicplayer.views.SlidingPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sliding_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="bottom"
-    sothree:umanoOverlay="false"
-    sothree:umanoPanelHeight="0dp"
-    sothree:umanoShadowHeight="@dimen/card_elevation">
+    app:slidingOverlay="false"
+    app:slidingPanelHeight="0dp"
+    app:slidingShadowHeight="@dimen/card_elevation">
 
     <FrameLayout
         android:id="@+id/content_container"
@@ -33,4 +34,4 @@
 
     </FrameLayout>
 
-</com.sothree.slidinguppanel.SlidingUpPanelLayout>
+</com.poupa.vinylmusicplayer.views.SlidingPanelLayout>
