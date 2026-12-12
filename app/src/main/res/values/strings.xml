@@ -247,7 +247,7 @@
     <string name="changelog">Changelog</string>
     <string name="licenses">Licenses</string>
     <string name="permissions_denied">Permissions denied.</string>
-    <string name="permission_external_storage_denied">Permission to access external storage denied.</string>
+    <string name="permission_external_storage_denied">pianoB needs access to music and audio to show your library. Without it the library stays empty.</string>
     <string name="support_development">Support development</string>
     <string name="version">Version</string>
 

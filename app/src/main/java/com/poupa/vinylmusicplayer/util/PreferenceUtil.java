@@ -106,6 +106,8 @@ public final class PreferenceUtil {
 
     private static final String LAST_CHANGELOG_VERSION = PrefKey.nonExportableKey("last_changelog_version");
     private static final String INTRO_SHOWN = PrefKey.nonExportableKey("intro_shown");
+    // The optional notification permission is asked once only (PB-016): a refusal is final for the app
+    private static final String NOTIFICATION_PERMISSION_ASKED = PrefKey.nonExportableKey("notification_permission_asked");
 
     public static final String AUTO_DOWNLOAD_IMAGES_POLICY = PrefKey.exportableKey("auto_download_images_policy");
     private static final String AUTO_DOWNLOAD_ALWAYS = "always";
@@ -680,6 +682,14 @@ public final class PreferenceUtil {
 
     public boolean introShown() {
         return mPreferences.getBoolean(INTRO_SHOWN, false);
+    }
+
+    public void setNotificationPermissionAsked() {
+        mPreferences.edit().putBoolean(NOTIFICATION_PERMISSION_ASKED, true).apply();
+    }
+
+    public boolean notificationPermissionAsked() {
+        return mPreferences.getBoolean(NOTIFICATION_PERMISSION_ASKED, false);
     }
 
     public void setRememberShuffle(final boolean rememberShuffle) {

@@ -226,17 +226,14 @@ public abstract class AbsMusicServiceActivity extends AbsBaseActivity implements
     @Nullable
     @Override
     protected String[] getPermissionsToRequest() {
+        // Only what the library needs (PB-016). No permission on images: folder covers come through the music
+        // folder granted by the user (PB-049); notifications are optional and asked by AbsBaseActivity
         if (Build.VERSION.SDK_INT < VERSION_CODES.R) { // API less or equal to 29
             return new String[] { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE };
         } else if (Build.VERSION.SDK_INT < VERSION_CODES.TIRAMISU) { // API less than 33
             return new String[] { Manifest.permission.READ_EXTERNAL_STORAGE };
         } else {
-            return new String[] {
-                    // Audio is really necessary for the app to work, images is only useful for cover
-                    Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_IMAGES,
-                    // Post "non-exempt" notifications, ie. those not linked to media session/foreground service
-                    Manifest.permission.POST_NOTIFICATIONS
-            };
+            return new String[] { Manifest.permission.READ_MEDIA_AUDIO };
         }
     }
 }

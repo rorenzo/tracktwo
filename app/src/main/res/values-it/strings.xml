@@ -214,7 +214,7 @@
     <string name="changelog">Aggiornamenti</string>
     <string name="licenses">Licenze</string>
     <string name="permissions_denied">Permesso negato.</string>
-    <string name="permission_external_storage_denied">Permesso per accedere alla memoria esterna negato.</string>
+    <string name="permission_external_storage_denied">pianoB ha bisogno dell\'accesso a musica e audio per mostrare la tua libreria. Senza, la libreria resta vuota.</string>
     <string name="support_development">Supporta lo sviluppo</string>
     <string name="version">Versione</string>
     <string name="author">Autore</string>

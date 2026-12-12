@@ -18,7 +18,12 @@ import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
@@ -82,14 +87,25 @@ public abstract class AbsBaseActivity extends AbsThemeActivity {
         return permissionDeniedMessage == null ? getString(R.string.permissions_denied) : permissionDeniedMessage;
     }
 
+    /**
+     * Asks for the permissions the activity needs (PB-016). The optional notification permission (Android 13+)
+     * is asked in the same request only the first time: denying it blocks nothing and is not asked again.
+     */
     protected void requestPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && permissions != null) {
-            requestPermissions(permissions, PERMISSION_REQUEST);
+        if (permissions == null) {return;}
+        final List<String> toAsk = new ArrayList<>(Arrays.asList(permissions));
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                && !PreferenceUtil.getInstance().notificationPermissionAsked()
+                && (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
+            toAsk.add(Manifest.permission.POST_NOTIFICATIONS);
+            PreferenceUtil.getInstance().setNotificationPermissionAsked();
         }
+        requestPermissions(toAsk.toArray(new String[0]), PERMISSION_REQUEST);
     }
 
+    /** @return whether the required permissions are granted; optional ones (notifications) do not count */
     protected boolean hasPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && permissions != null) {
+        if (permissions != null) {
             for (String permission : permissions) {
                 if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                     return false;
@@ -102,45 +118,49 @@ public abstract class AbsBaseActivity extends AbsThemeActivity {
     @Override
     public void onRequestPermissionsResult(final int requestCode, @NonNull final String[] permissions, @NonNull final int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == PERMISSION_REQUEST) {
-            for (final int grantResult : grantResults) {
-                if (grantResult != PackageManager.PERMISSION_GRANTED) {
-                    final String message = getPermissionDeniedMessage();
-                    try {
-                        final View container = getSnackBarContainer();
-                        final Snackbar snackbar = Snackbar.make(container, message, BaseTransientBottomBar.LENGTH_INDEFINITE);
+        if (requestCode != PERMISSION_REQUEST) {return;}
 
-                        if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                            //User has denied from permission dialog
-                            snackbar.setAction(R.string.action_grant, view -> requestPermissions())
-                                    .setActionTextColor(ThemeStore.accentColor(this))
-                                    .show();
-                        } else {
-                            // User has denied permission and checked never show permission dialog so you can redirect to Application settings page
-                            snackbar.setAction(R.string.action_settings, view -> {
-                                        final Intent intent = new Intent();
-                                        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                                        final Uri uri = Uri.fromParts("package", getPackageName(), null);
-                                        intent.setData(uri);
-                                        startActivity(intent);
-                                    })
-                                    .setActionTextColor(ThemeStore.accentColor(this))
-                                    .show();
-                        }
-
-                        return;
-                    } catch (final IllegalArgumentException ignored) {
-                        // Issue #908: No suitable parent found from the given view. Please provide a valid view.
-                        // The error is thrown from here: Snackbar.findSuitableParent
-
-                        // Possible cause: The UI state has changed (i.e. user navigated to another view) and not
-                        // usable anymore for Snackbar implementation
-                        SafeToast.show(this, message);
-                    }
-                }
+        // Only the required permissions decide: a denied notification permission is accepted silently
+        String deniedRequired = null;
+        for (int i = 0; i < permissions.length; i++) {
+            final boolean required = (this.permissions != null) && Arrays.asList(this.permissions).contains(permissions[i]);
+            if (required && (i < grantResults.length) && (grantResults[i] != PackageManager.PERMISSION_GRANTED)) {
+                deniedRequired = permissions[i];
+                break;
             }
-            hadPermissions = true;
-            onHasPermissionsChanged(true);
+        }
+        if (deniedRequired == null) {
+            if (hasPermissions()) {
+                hadPermissions = true;
+                onHasPermissionsChanged(true);
+            }
+            return;
+        }
+
+        final String message = getPermissionDeniedMessage();
+        try {
+            final View container = getSnackBarContainer();
+            final Snackbar snackbar = Snackbar.make(container, message, BaseTransientBottomBar.LENGTH_INDEFINITE);
+            if (ActivityCompat.shouldShowRequestPermissionRationale(this, deniedRequired)) {
+                // Denied once: Android still shows its dialog, so ask again from here
+                snackbar.setAction(R.string.action_grant, view -> requestPermissions());
+            } else {
+                // Denied for good (or by policy): only the settings of the app can grant it now.
+                // Back from there, onResume notices the change and loads the library
+                snackbar.setAction(R.string.action_settings, view -> {
+                    final Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null));
+                    startActivity(intent);
+                });
+            }
+            snackbar.setActionTextColor(ThemeStore.accentColor(this)).show();
+        } catch (final IllegalArgumentException ignored) {
+            // Issue #908: No suitable parent found from the given view. Please provide a valid view.
+            // The error is thrown from here: Snackbar.findSuitableParent
+
+            // Possible cause: The UI state has changed (i.e. user navigated to another view) and not
+            // usable anymore for Snackbar implementation
+            SafeToast.show(this, message);
         }
     }
 }
