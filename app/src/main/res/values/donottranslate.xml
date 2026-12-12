@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name" translatable="false">TrackTwo</string>
     <string name="app_short_name" translatable="false">TrackTwo</string>
+    <!-- Payoff, the same in every language -->
+    <string name="app_payoff" translatable="false">Your music. Nothing less!</string>
 
     <string name="adrien_poupa" translatable="false">Adrien Poupa</string>
     <string name="karim_abou_zeid" translatable="false">Karim Abou Zeid</string>

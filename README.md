@@ -1,5 +1,7 @@
 # TrackTwo
 
+*Your music. Nothing less!*
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE.txt)
 
 **TrackTwo** è un lettore musicale per Android, libero e senza pubblicità, per la musica salvata sul telefono, anche in Android Auto.

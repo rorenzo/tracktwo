@@ -50,7 +50,7 @@ Stato: presa il 12/12/2026
 Chi decide: PO
 Descrizione: il prodotto nato come pianoB cambia nome prima della prima pubblicazione.
 Opzioni e impatti: (1) tenere pianoB; (2) TrackTwo con `com.smallsnap.tracktwo`: nessuna versione è ancora su Play, quindi l'identificativo si cambia senza perdere installazioni né recensioni; la variante di prova già installata a mano diventa un'altra app; il logo resta lo stesso; raccomandazione: nessuna, scelta del PO.
-Decisione e motivo: (2), «cambiamo nome, e nome pacchetto TrackTwo. com.smallsnap.tracktwo. stesso logo. poi adegua. io cambio il repo». Gli identificativi dei requisiti restano `PB-…` e il namespace Java resta quello di Vinyl (DEC-007); il repository diventa `rorenzo/TrackTwo`, rinominato dal PO.
+Decisione e motivo: (2), «cambiamo nome, e nome pacchetto TrackTwo. com.smallsnap.tracktwo. stesso logo. poi adegua. io cambio il repo». Gli identificativi dei requisiti restano `PB-…` e il namespace Java resta quello di Vinyl (DEC-007); il repository diventa `rorenzo/TrackTwo`, rinominato dal PO. Lo stesso giorno il PO ha indicato il payoff «Your music. Nothing less!» (prima «Your music. Nothing more.», poi «anzi: Your music. Nothing less!»), usato nel README, nella schermata Informazioni e nella scheda di Play.
 Elementi toccati: PB-001, PB-002, PB-003, PB-004, PB-005, PB-008, PB-050
 
 ### DEC-012 · Normalizzazione nella libreria dell'app, non nei file
