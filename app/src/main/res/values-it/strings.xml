@@ -384,4 +384,11 @@
     <string name="pref_summary_normalize_names">Pulisce e uniforma artisti, album e titoli quando la libreria si importa (spazi, «feat.», numeri di traccia nei titoli, grafie dello stesso artista), senza modificare i file. Cambiarlo rilegge la libreria.</string>
     <string name="intro_next">Avanti</string>
     <string name="intro_done">Fatto</string>
+    <string name="md_error_label">Errore</string>
+    <string name="md_storage_perm_error">TrackTwo ha bisogno dell\'accesso a musica e audio per sfogliare le cartelle.</string>
+    <string name="color_chooser_done">Fatto</string>
+    <string name="color_chooser_custom">Personalizzato</string>
+    <string name="color_chooser_back">Indietro</string>
+    <string name="color_chooser_hex_hint">Colore (#RRGGBB)</string>
+    <string name="color_chooser_hex_invalid">Scrivi il colore come #RRGGBB</string>
 </resources>

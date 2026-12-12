@@ -21,16 +21,13 @@ import androidx.annotation.Nullable;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.google.android.material.navigation.NavigationView;
-import com.poupa.vinylmusicplayer.theme.ThemeStore;
-import com.poupa.vinylmusicplayer.theme.ATHUtil;
-import com.poupa.vinylmusicplayer.theme.NavigationViewUtil;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivityMainContentBinding;
 import com.poupa.vinylmusicplayer.databinding.ActivityMainDrawerLayoutBinding;
 import com.poupa.vinylmusicplayer.databinding.SlidingMusicPanelLayoutBinding;
 import com.poupa.vinylmusicplayer.dialogs.ChangelogDialog;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
@@ -42,6 +39,9 @@ import com.poupa.vinylmusicplayer.loader.ArtistLoader;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.provider.StaticPlaylist;
 import com.poupa.vinylmusicplayer.service.MusicService;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
+import com.poupa.vinylmusicplayer.theme.NavigationViewUtil;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsSlidingMusicPanelActivity;
 import com.poupa.vinylmusicplayer.ui.activities.intro.AppIntroActivity;
 import com.poupa.vinylmusicplayer.ui.fragments.mainactivity.folders.FoldersFragment;
@@ -178,14 +178,12 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
             } else if (itemId == R.id.nav_sd_folders) {
                 new Handler().postDelayed(() -> setMusicChooser(SD_FOLDERS), 200);
             } else if (itemId == R.id.action_reset_discography) {
-                new MaterialDialog.Builder(this)
-                        .title(R.string.reset_discography)
-                        .content(R.string.reset_discography_warning)
-                        .autoDismiss(true)
-                        .onPositive((dialog, which) -> Discography.getInstance().triggerSyncWithMediaStore(true))
-                        .positiveText(R.string.reset_discography)
-                        .negativeText(android.R.string.cancel)
-                        .show();
+                Dialogs.accent(Dialogs.builder(this)
+                        .setTitle(R.string.reset_discography)
+                        .setMessage(R.string.reset_discography_warning)
+                        .setPositiveButton(R.string.reset_discography, (dialog, which) -> Discography.getInstance().triggerSyncWithMediaStore(true))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .create()).show();
             } else if (itemId == R.id.nav_settings) {
                 new Handler().postDelayed(() -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)), 200);
             } else if (itemId == R.id.nav_about) {

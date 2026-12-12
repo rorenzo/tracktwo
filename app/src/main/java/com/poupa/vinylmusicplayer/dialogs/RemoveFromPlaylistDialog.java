@@ -8,8 +8,8 @@ import android.text.Html;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.util.PlaylistsUtil;
 
@@ -49,16 +49,15 @@ public class RemoveFromPlaylistDialog extends DialogFragment {
 
         final long playlistId = arguments.getLong(PLAYLIST_ID);
         final List<Integer> songPositions = arguments.getIntegerArrayList(SONGS);
-        return new MaterialDialog.Builder(activity)
-                .title(R.string.remove_songs_from_playlist_title)
-                .content(Html.fromHtml(getString(R.string.remove_x_songs_from_playlist, songPositions.size())))
-                .positiveText(R.string.remove_action)
-                .negativeText(android.R.string.cancel)
-                .onPositive((dialog, which) -> {
+        return Dialogs.accent(Dialogs.builder(activity)
+                .setTitle(R.string.remove_songs_from_playlist_title)
+                .setMessage(Html.fromHtml(getString(R.string.remove_x_songs_from_playlist, songPositions.size())))
+                .setPositiveButton(R.string.remove_action, (dialog, which) -> {
                     if (getActivity() == null)
                         return;
                     PlaylistsUtil.removeFromPlaylist(activity, songPositions, playlistId);
                 })
-                .build();
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 }

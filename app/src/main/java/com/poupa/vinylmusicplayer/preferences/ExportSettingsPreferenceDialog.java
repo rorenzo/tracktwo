@@ -14,8 +14,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -43,17 +43,12 @@ public class ExportSettingsPreferenceDialog extends DialogFragment {
         final EditText editText = (EditText)view.findViewById(R.id.ed_export_settings_filename);
         editText.setText(filename, TextView.BufferType.EDITABLE);
 
-        return new MaterialDialog.Builder(context)
-                .title(R.string.export_settings)
-                .customView(view, false)
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .onNegative((dialog, action) -> dismiss())
-                .onPositive((dialog, action) -> {
-                    SharedPreferencesExporter.start(context, filename);
-                    dismiss();
-                })
-                .build();
+        return Dialogs.accent(Dialogs.builder(context)
+                .setTitle(R.string.export_settings)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, (dialog, action) -> SharedPreferencesExporter.start(context, filename))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 
     private static String getCurrentFormattedDateTime() {

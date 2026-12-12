@@ -10,9 +10,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
-import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 
 import java.util.Locale;
@@ -55,15 +55,12 @@ public class PreAmpPreferenceDialog extends DialogFragment implements SeekBar.On
         seekbarWithoutRg.getProgressDrawable().setColorFilter(color, PorterDuff.Mode.SRC_IN);
         seekbarWithoutRg.getThumb().setColorFilter(color, PorterDuff.Mode.SRC_IN);
 
-        return new MaterialDialog.Builder(getContext())
-                .title(R.string.pref_title_rg_preamp)
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .autoDismiss(false)
-                .onNegative((dialog, which) -> dismiss())
-                .onPositive((dialog, which) -> updateAndClose())
-                .customView(view, false)
-                .build();
+        return Dialogs.accent(Dialogs.builder(requireContext())
+                .setTitle(R.string.pref_title_rg_preamp)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> updateAndClose())
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 
     private void updateAndClose() {

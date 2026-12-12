@@ -3,6 +3,7 @@ package com.poupa.vinylmusicplayer.ui.fragments.mainactivity.folders;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.media.MediaScannerConnection;
 import android.os.Bundle;
@@ -20,21 +21,18 @@ import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
-import com.poupa.vinylmusicplayer.theme.ThemeStore;
-import com.poupa.vinylmusicplayer.theme.ThemedActivity;
-import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
-import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.SongFileAdapter;
 import com.poupa.vinylmusicplayer.databinding.FragmentFolderBinding;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.helper.menu.SongMenuHelper;
 import com.poupa.vinylmusicplayer.helper.menu.SongsMenuHelper;
@@ -46,9 +44,13 @@ import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.service.MusicService;
 import com.poupa.vinylmusicplayer.sort.FileSortOrder;
 import com.poupa.vinylmusicplayer.sort.SortOrder;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.ThemedActivity;
+import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.ui.activities.MainActivity;
 import com.poupa.vinylmusicplayer.ui.fragments.mainactivity.AbsMainActivityFragment;
 import com.poupa.vinylmusicplayer.util.FileUtil;
+import com.poupa.vinylmusicplayer.util.InternalBroadcast;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
@@ -783,15 +785,13 @@ public class FoldersFragment
 
         @Override
         protected Dialog createDialog(@NonNull final Context context) {
-            return new MaterialDialog.Builder(context)
-                    .title(R.string.listing_files)
-                    .progress(true, 0)
-                    .progressIndeterminateStyle(true)
-                    .cancelListener(dialog -> cancel(false))
-                    .dismissListener(dialog -> cancel(false))
-                    .negativeText(android.R.string.cancel)
-                    .onNegative((dialog, which) -> cancel(false))
-                    .show();
+            final AlertDialog dialog = Dialogs.progress(context, R.string.listing_files);
+            dialog.setCancelable(true);
+            dialog.setButton(DialogInterface.BUTTON_NEGATIVE, context.getString(android.R.string.cancel), (d, which) -> cancel(false));
+            dialog.setOnCancelListener(d -> cancel(false));
+            dialog.setOnDismissListener(d -> cancel(false));
+            dialog.show();
+            return dialog;
         }
     }
 }

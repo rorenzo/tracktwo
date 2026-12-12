@@ -1,17 +1,20 @@
 package com.poupa.vinylmusicplayer.dialogs;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.text.method.LinkMovementMethod;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.text.HtmlCompat;
+import androidx.core.widget.NestedScrollView;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,32 +23,52 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * A dialog showing Markdown: changelog, licences, biographies and descriptions from Wikipedia (PB-048: an
+ * AlertDialog of Material Components in place of material-dialogs).
+ *
  * @author SC (soncaokim)
  */
-public class MarkdownViewDialog extends MaterialDialog {
-    private String markdownContent;
+public class MarkdownViewDialog {
+    private final AlertDialog dialog;
+    private final TextView markdownView;
 
-    protected MarkdownViewDialog(Builder builder) {
-        super(builder);
+    protected MarkdownViewDialog(@NonNull final Builder builder) {
+        final Context context = builder.context;
+        markdownView = (TextView) LayoutInflater.from(context).inflate(R.layout.dialog_markdown_view, null, false);
+        final NestedScrollView scroll = new NestedScrollView(context);
+        scroll.addView(markdownView);
+        dialog = Dialogs.accent(Dialogs.builder(context)
+                .setTitle(builder.title)
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, null)
+                .create());
     }
 
     public MarkdownViewDialog setMarkdownContent(@NonNull final Context context, @NonNull final String content) {
-        markdownContent = content;
-
-        if (isShowing()) {
-            final TextView markdownView = getCustomView().findViewById(R.id.markdown_view);
-            markdownView.setText(HtmlCompat.fromHtml(MarkdownRenderer.toHtml(markdownContent), HtmlCompat.FROM_HTML_MODE_COMPACT));
-            markdownView.setMovementMethod(LinkMovementMethod.getInstance());
-        } else {
-            setOnShowListener(dialog -> ((MarkdownViewDialog)dialog).setMarkdownContent(context, markdownContent));
-        }
-
+        markdownView.setText(HtmlCompat.fromHtml(MarkdownRenderer.toHtml(content), HtmlCompat.FROM_HTML_MODE_COMPACT));
+        markdownView.setMovementMethod(LinkMovementMethod.getInstance());
         return this;
     }
 
     public MarkdownViewDialog setMarkdownContentFromAsset(@NonNull final Context context, @NonNull final String assetName) {
         final String content = loadFileFromAssets(context, assetName);
         return setMarkdownContent(context, content);
+    }
+
+    public void show() {
+        dialog.show();
+    }
+
+    public void dismiss() {
+        dialog.dismiss();
+    }
+
+    public boolean isShowing() {
+        return dialog.isShowing();
+    }
+
+    public void setOnDismissListener(@Nullable final DialogInterface.OnDismissListener listener) {
+        dialog.setOnDismissListener(listener);
     }
 
     @NonNull
@@ -69,25 +92,34 @@ public class MarkdownViewDialog extends MaterialDialog {
         return buf.toString();
     }
 
-    public static class Builder extends MaterialDialog.Builder {
+    public static class Builder {
+        final Context context;
+        @Nullable CharSequence title;
+
         public Builder(@NonNull Context context) {
-            super(context);
+            this.context = context;
         }
 
-        @Override
+        @NonNull
+        public Context getContext() {
+            return context;
+        }
+
         public Builder title(@NonNull final CharSequence title) {
-            super.title(title);
+            this.title = title;
             return this;
         }
 
-        @Override
         @UiThread
         public MarkdownViewDialog build() {
-            final View customView = LayoutInflater.from(context).inflate(R.layout.dialog_markdown_view, null);
-            customView(customView, true);
-            positiveText(android.R.string.ok);
-
             return new MarkdownViewDialog(this);
+        }
+
+        @UiThread
+        public MarkdownViewDialog show() {
+            final MarkdownViewDialog dialog = build();
+            dialog.show();
+            return dialog;
         }
     }
 }

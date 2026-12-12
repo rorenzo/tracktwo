@@ -7,8 +7,8 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
@@ -34,16 +34,15 @@ public class SongShareDialog extends DialogFragment {
                 R.string.currently_listening_to_x_by_x,
                 song.getTitle(),
                 MultiValuesTagUtil.infoStringAsArtists(song.artistNames));
-        return new MaterialDialog.Builder(getActivity())
-                .title(R.string.what_do_you_want_to_share)
-                .items(getString(R.string.the_audio_file), "\u201C" + currentlyListening + "\u201D")
-                .itemsCallback((materialDialog, view, i, charSequence) -> {
+        return Dialogs.accent(Dialogs.builder(requireActivity())
+                .setTitle(R.string.what_do_you_want_to_share)
+                .setItems(new CharSequence[]{getString(R.string.the_audio_file), "\u201C" + currentlyListening + "\u201D"}, (dialog, i) -> {
                     switch (i) {
                         case 0:
                             startActivity(Intent.createChooser(MusicUtil.createShareSongFileIntent(song, getContext()), null));
                             break;
                         case 1:
-                            getActivity().startActivity(
+                            requireActivity().startActivity(
                                     Intent.createChooser(
                                             new Intent()
                                                     .setAction(Intent.ACTION_SEND)
@@ -55,6 +54,6 @@ public class SongShareDialog extends DialogFragment {
                             break;
                     }
                 })
-                .build();
+                .create());
     }
 }

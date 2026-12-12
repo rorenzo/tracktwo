@@ -16,9 +16,6 @@ import androidx.loader.content.Loader;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.afollestad.materialdialogs.util.DialogUtils;
-import com.poupa.vinylmusicplayer.theme.ColorUtil;
-import com.poupa.vinylmusicplayer.theme.MaterialValueHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.album.HorizontalAlbumAdapter;
 import com.poupa.vinylmusicplayer.adapter.song.ArtistSongAdapter;
@@ -33,13 +30,16 @@ import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
-import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
-import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.loader.ArtistLoader;
 import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.WrappedAsyncTaskLoader;
 import com.poupa.vinylmusicplayer.model.Artist;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
+import com.poupa.vinylmusicplayer.theme.MaterialValueHelper;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsSlidingMusicPanelActivity;
 import com.poupa.vinylmusicplayer.util.CustomArtistImageUtil;
 import com.poupa.vinylmusicplayer.util.ImageTheme.ThemeStyleUtil;
@@ -50,7 +50,6 @@ import com.poupa.vinylmusicplayer.util.SafeToast;
 
 import java.util.ArrayList;
 import java.util.Locale;
-
 
 public class ArtistDetailActivity
         extends AbsSlidingMusicPanelActivity
@@ -139,7 +138,7 @@ public class ArtistDetailActivity
     private void setUpViews() {
         setUpSongListView();
         setUpAlbumRecyclerView();
-        setColors(DialogUtils.resolveColor(this, R.attr.defaultFooterColor));
+        setColors(ATHUtil.resolveColor(this, R.attr.defaultFooterColor));
     }
 
     private void setUpSongListView() {

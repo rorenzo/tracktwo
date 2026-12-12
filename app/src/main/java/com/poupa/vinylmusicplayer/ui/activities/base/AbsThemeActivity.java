@@ -1,6 +1,5 @@
 package com.poupa.vinylmusicplayer.ui.activities.base;
 
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,13 +17,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.theme.ATH;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
 import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.theme.ThemedActivity;
-import com.poupa.vinylmusicplayer.theme.ColorUtil;
-import com.afollestad.materialdialogs.internal.ThemeSingleton;
-import com.poupa.vinylmusicplayer.theme.ATHUtil;
-import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.Util;
@@ -66,22 +63,7 @@ public abstract class AbsThemeActivity extends ThemedActivity {
         // Edge to edge on every version (PB-014): mandatory from Android 15, the same layout everywhere else
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        updateDialogColors();
         getOnBackPressedDispatcher().addCallback(this, backCallback);
-    }
-
-    /** Colours of the dialogs of material-dialogs from the theme and the accent of the user */
-    private void updateDialogColors() {
-        final ThemeSingleton md = ThemeSingleton.get();
-        md.titleColor = ThemeStore.textColorPrimary(this);
-        md.contentColor = ThemeStore.textColorSecondary(this);
-        md.itemColor = md.titleColor;
-        md.widgetColor = ThemeStore.accentColor(this);
-        md.linkColor = ColorStateList.valueOf(md.widgetColor);
-        md.positiveColor = ColorStateList.valueOf(md.widgetColor);
-        md.neutralColor = ColorStateList.valueOf(md.widgetColor);
-        md.negativeColor = ColorStateList.valueOf(md.widgetColor);
-        md.darkTheme = ATHUtil.isWindowBackgroundDark(this);
     }
 
     @Override

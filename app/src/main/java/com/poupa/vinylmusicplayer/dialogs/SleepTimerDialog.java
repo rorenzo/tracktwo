@@ -13,25 +13,27 @@ import android.os.CountDownTimer;
 import android.os.SystemClock;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.View;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
-import com.afollestad.materialdialogs.internal.ThemeSingleton;
+import com.google.android.material.slider.Slider;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.DialogSleepTimerBinding;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.helper.PendingIntentCompat;
 import com.poupa.vinylmusicplayer.service.MusicService;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
-import com.google.android.material.slider.Slider;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -45,7 +47,7 @@ public class SleepTimerDialog extends DialogFragment {
     private CheckBox shouldFinishLastSong;
 
     int seekArcProgress;
-    MaterialDialog materialDialog;
+    AlertDialog materialDialog;
     private TimerUpdater timerUpdater;
     final AtomicBoolean changingText = new AtomicBoolean(false);
 
@@ -65,10 +67,11 @@ public class SleepTimerDialog extends DialogFragment {
         shouldFinishLastSong = binding.shouldFinishLastSong;
 
         timerUpdater = new TimerUpdater();
-        materialDialog = new MaterialDialog.Builder(activity)
-                .title(activity.getResources().getString(R.string.action_sleep_timer))
-                .positiveText(R.string.action_set)
-                .onPositive((dialog, which) -> {
+        // The neutral button cancels a running timer; its text is set (and the button shown) by updateCancelButton
+        materialDialog = Dialogs.builder(activity)
+                .setTitle(activity.getResources().getString(R.string.action_sleep_timer))
+                .setView(binding.getRoot())
+                .setPositiveButton(R.string.action_set, (dialog, which) -> {
                     PreferenceUtil.getInstance().setSleepTimerFinishMusic(shouldFinishLastSong.isChecked());
 
                     final int minutes = seekArcProgress;
@@ -82,7 +85,7 @@ public class SleepTimerDialog extends DialogFragment {
 
                     SafeToast.show(activity, activity.getResources().getString(R.string.sleep_timer_set, minutes));
                 })
-                .onNeutral((dialog, which) -> {
+                .setNeutralButton(R.string.cancel_current_timer, (dialog, which) -> {
                     final PendingIntent previous = makeTimerPendingIntent(PendingIntent.FLAG_NO_CREATE);
                     if (previous != null) {
                         AlarmManager am = (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE);
@@ -97,22 +100,18 @@ public class SleepTimerDialog extends DialogFragment {
                         SafeToast.show(activity, activity.getResources().getString(R.string.sleep_timer_canceled));
                     }
                 })
-                .showListener(dialog -> {
-                    if (makeTimerPendingIntent(PendingIntent.FLAG_NO_CREATE) != null) {
-                        timerUpdater.start();
-                    }
-                })
-                .customView(binding.getRoot(), false)
-                .build();
-
-        if (materialDialog.getCustomView() == null) {
-            return materialDialog;
-        }
+                .create();
+        Dialogs.accent(materialDialog, dialog -> {
+            updateCancelButton();
+            if (makeTimerPendingIntent(PendingIntent.FLAG_NO_CREATE) != null) {
+                timerUpdater.start();
+            }
+        });
 
         boolean finishMusic = PreferenceUtil.getInstance().getSleepTimerFinishMusic();
         shouldFinishLastSong.setChecked(finishMusic);
 
-        final ColorStateList positive = ThemeSingleton.get().positiveColor;
+        final ColorStateList positive = ColorStateList.valueOf(ThemeStore.accentColor(activity));
         seekArc.setTrackActiveTintList(positive);
         seekArc.setThumbTintList(positive);
         seekArc.setTrackInactiveTintList(ColorStateList.valueOf(ColorUtils.setAlphaComponent(positive.getDefaultColor(), 0x40)));
@@ -191,11 +190,15 @@ public class SleepTimerDialog extends DialogFragment {
     }
 
     void updateCancelButton() {
+        final Button cancel = materialDialog.getButton(DialogInterface.BUTTON_NEUTRAL);
+        if (cancel == null) {return;}
         MusicService musicService = MusicPlayerRemote.musicService;
-        if (musicService != null && musicService.pendingQuit) {
-            materialDialog.setActionButton(DialogAction.NEUTRAL, materialDialog.getContext().getString(R.string.cancel_current_timer));
+        final boolean timerSet = makeTimerPendingIntent(PendingIntent.FLAG_NO_CREATE) != null;
+        if ((musicService != null && musicService.pendingQuit) || timerSet) {
+            cancel.setVisibility(View.VISIBLE);
+            cancel.setText(R.string.cancel_current_timer);
         } else {
-            materialDialog.setActionButton(DialogAction.NEUTRAL, null);
+            cancel.setVisibility(View.GONE);
         }
     }
 
@@ -206,7 +209,11 @@ public class SleepTimerDialog extends DialogFragment {
 
         @Override
         public void onTick(long millisUntilFinished) {
-            materialDialog.setActionButton(DialogAction.NEUTRAL, materialDialog.getContext().getString(R.string.cancel_current_timer) + " (" + MusicUtil.getReadableDurationString(millisUntilFinished) + ")");
+            final Button cancel = materialDialog.getButton(DialogInterface.BUTTON_NEUTRAL);
+            if (cancel != null) {
+                cancel.setVisibility(View.VISIBLE);
+                cancel.setText(materialDialog.getContext().getString(R.string.cancel_current_timer) + " (" + MusicUtil.getReadableDurationString(millisUntilFinished) + ")");
+            }
         }
 
         @Override

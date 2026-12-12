@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Progress bar of the progress dialogs (Dialogs.progress, PB-048) -->
+<resources>
+    <item name="dialog_progress" type="id" />
+</resources>

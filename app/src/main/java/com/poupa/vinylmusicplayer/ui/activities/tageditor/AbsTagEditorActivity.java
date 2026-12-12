@@ -11,8 +11,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Build.VERSION_CODES;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.MenuItem;
@@ -27,21 +27,22 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.widget.NestedScrollView;
 import androidx.viewbinding.ViewBinding;
 
-import com.afollestad.materialdialogs.MaterialDialog;
-import androidx.core.widget.NestedScrollView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.poupa.vinylmusicplayer.theme.ThemeStore;
-import com.poupa.vinylmusicplayer.theme.ColorUtil;
-import com.poupa.vinylmusicplayer.theme.TintHelper;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
-import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.DialogAsyncTask;
+import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.UpdateToastMediaScannerCompletionListener;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.theme.ColorUtil;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
+import com.poupa.vinylmusicplayer.theme.TintHelper;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsBaseActivity;
 import com.poupa.vinylmusicplayer.ui.activities.saf.SAFGuideActivity;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
@@ -224,10 +225,9 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
                 getString(R.string.web_search),
                 getString(R.string.remove_cover)
         };
-        image.setOnClickListener(v -> new MaterialDialog.Builder(AbsTagEditorActivity.this)
-                .title(R.string.update_image)
-                .items(items)
-                .itemsCallback((dialog, view, which, text) -> {
+        image.setOnClickListener(v -> Dialogs.accent(Dialogs.builder(AbsTagEditorActivity.this)
+                .setTitle(R.string.update_image)
+                .setItems(items, (dialog, which) -> {
                     switch (which) {
                         case 0:
                             getImageFromMusicBrainz();
@@ -242,7 +242,7 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
                             deleteImage();
                             break;
                     }
-                }).show());
+                }).create()).show());
     }
 
     protected abstract void loadCurrentImage();
@@ -516,18 +516,17 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
 
         @Override
         protected Dialog createDialog(@NonNull Context context) {
-            return new MaterialDialog.Builder(context)
-                    .title(R.string.saving_changes)
-                    .cancelable(false)
-                    .progress(false, 0)
-                    .build();
+            return Dialogs.progress(context, R.string.saving_changes, false);
         }
 
         @Override
         protected void onProgressUpdate(@NonNull Dialog dialog, Integer... values) {
             super.onProgressUpdate(dialog, values);
-            ((MaterialDialog) dialog).setMaxProgress(values[1]);
-            ((MaterialDialog) dialog).setProgress(values[0]);
+            final LinearProgressIndicator bar = dialog.findViewById(R.id.dialog_progress);
+            if (bar != null) {
+                bar.setMax(values[1]);
+                bar.setProgress(values[0]);
+            }
         }
 
         static class LoadingInfo {

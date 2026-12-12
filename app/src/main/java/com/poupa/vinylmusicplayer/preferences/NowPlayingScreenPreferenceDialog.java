@@ -16,22 +16,21 @@ import androidx.fragment.app.DialogFragment;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
-import com.poupa.vinylmusicplayer.theme.ATHUtil;
-import com.poupa.vinylmusicplayer.views.PageDots;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
+import com.poupa.vinylmusicplayer.theme.ATHUtil;
 import com.poupa.vinylmusicplayer.ui.fragments.player.NowPlayingScreen;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
+import com.poupa.vinylmusicplayer.views.PageDots;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class NowPlayingScreenPreferenceDialog extends DialogFragment implements MaterialDialog.SingleButtonCallback, ViewPager.OnPageChangeListener {
+public class NowPlayingScreenPreferenceDialog extends DialogFragment implements ViewPager.OnPageChangeListener {
     private PageDots pageIndicator;
 
-    private DialogAction whichButtonClicked;
+    private boolean confirmed;
     private int viewPagerPosition;
 
     public static NowPlayingScreenPreferenceDialog newInstance() {
@@ -53,24 +52,18 @@ public class NowPlayingScreenPreferenceDialog extends DialogFragment implements 
         pageIndicator.setColor(ATHUtil.resolveColor(requireContext(), android.R.attr.textColorPrimary));
         pageIndicator.setPosition(viewPager.getCurrentItem());
 
-        return new MaterialDialog.Builder(getContext())
-                .title(R.string.pref_title_now_playing_screen_appearance)
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .onAny(this)
-                .customView(view, false)
-                .build();
-    }
-
-    @Override
-    public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
-        whichButtonClicked = which;
+        return Dialogs.accent(Dialogs.builder(requireContext())
+                .setTitle(R.string.pref_title_now_playing_screen_appearance)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> confirmed = true)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
         super.onDismiss(dialog);
-        if (whichButtonClicked == DialogAction.POSITIVE) {
+        if (confirmed) {
             PreferenceUtil.getInstance().setNowPlayingScreen(NowPlayingScreen.values()[viewPagerPosition]);
         }
     }

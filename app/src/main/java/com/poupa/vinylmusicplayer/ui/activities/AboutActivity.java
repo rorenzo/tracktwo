@@ -17,13 +17,13 @@ import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.google.android.material.resources.TextAppearance;
-import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivityAboutBinding;
 import com.poupa.vinylmusicplayer.dialogs.ChangelogDialog;
 import com.poupa.vinylmusicplayer.dialogs.MarkdownViewDialog;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
+import com.poupa.vinylmusicplayer.theme.ThemeStore;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsBaseActivity;
 import com.poupa.vinylmusicplayer.ui.activities.bugreport.BugReportActivity;
 import com.poupa.vinylmusicplayer.ui.activities.intro.AppIntroActivity;
@@ -52,12 +52,11 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
         try {
             layoutBinding = ActivityAboutBinding.inflate(LayoutInflater.from(this));
         } catch (InflateException e) {
-            new MaterialDialog.Builder(this)
-                    .title(android.R.string.dialog_alert_title)
-                    .content(R.string.missing_webview_component)
-                    .positiveText(android.R.string.ok)
-                    .build()
-                    .show();
+            Dialogs.accent(Dialogs.builder(this)
+                    .setTitle(android.R.string.dialog_alert_title)
+                    .setMessage(R.string.missing_webview_component)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .create()).show();
         }
 
         setContentView(layoutBinding.getRoot());

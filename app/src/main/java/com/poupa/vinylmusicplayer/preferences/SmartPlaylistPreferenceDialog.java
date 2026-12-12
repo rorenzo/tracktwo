@@ -16,8 +16,8 @@ import androidx.annotation.NonNull;
 import androidx.core.util.Pair;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 
 import java.time.temporal.ChronoUnit;
@@ -119,13 +119,10 @@ public class SmartPlaylistPreferenceDialog extends DialogFragment {
         });
         innerLowerLayout.addView(isDisabledCheckbox);
 
-        return new MaterialDialog.Builder(context)
-                .title(prefName)
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .customView(outerLayout, false)
-                .autoDismiss(false)
-                .onPositive((materialDialog, dialogAction) -> {
+        return Dialogs.accent(Dialogs.builder(context)
+                .setTitle(prefName)
+                .setView(outerLayout)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     @SuppressLint("DefaultLocale")
                     final String newPrefValue = isDisabledCheckbox.isChecked()
                             ? "0d"
@@ -137,10 +134,8 @@ public class SmartPlaylistPreferenceDialog extends DialogFragment {
                             .edit()
                             .putString(preferenceKey, newPrefValue)
                             .apply();
-
-                    dismiss();
                 })
-                .onNegative((materialDialog, dialogAction) -> dismiss())
-                .build();
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 }

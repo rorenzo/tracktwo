@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dimensions of list items and frames once taken from the abandoned material-dialogs library (PB-048) -->
+<resources>
+    <dimen name="md_dialog_frame_margin">24dp</dimen>
+    <dimen name="md_listitem_control_margin">6dp</dimen>
+    <dimen name="md_listitem_height">48dp</dimen>
+    <dimen name="md_listitem_textsize">16sp</dimen>
+    <dimen name="md_listitem_vertical_margin_choice">8dp</dimen>
+</resources>

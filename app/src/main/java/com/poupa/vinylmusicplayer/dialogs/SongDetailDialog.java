@@ -11,14 +11,17 @@ import android.text.method.LinkMovementMethod;
 import android.text.TextUtils;
 import android.text.Spanned;
 import android.view.View;
+import android.view.LayoutInflater;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.widget.NestedScrollView;
+import androidx.appcompat.app.AlertDialog;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Song;
@@ -34,7 +37,6 @@ import org.jaudiotagger.audio.AudioHeader;
 import java.io.File;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -93,13 +95,17 @@ public class SongDetailDialog extends DialogFragment {
         final @NonNull Activity context = requireActivity();
         final @NonNull Song song = requireArguments().getParcelable("song");
 
-        MaterialDialog dialog = new MaterialDialog.Builder(context)
-                .customView(R.layout.dialog_file_details, true)
-                .title(context.getResources().getString(R.string.label_details))
-                .positiveText(android.R.string.ok)
-                .build();
-
-        @NonNull View dialogView = Objects.requireNonNull(dialog.getCustomView());
+        // The details in a scrolling frame with the margins of a dialog (PB-048: AlertDialog in place of material-dialogs)
+        final View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_file_details, null, false);
+        final NestedScrollView scroll = new NestedScrollView(context);
+        final int margin = context.getResources().getDimensionPixelSize(R.dimen.md_dialog_frame_margin);
+        scroll.setPadding(margin, margin / 2, margin, 0);
+        scroll.addView(dialogView);
+        final AlertDialog dialog = Dialogs.accent(Dialogs.builder(context)
+                .setView(scroll)
+                .setTitle(context.getResources().getString(R.string.label_details))
+                .setPositiveButton(android.R.string.ok, null)
+                .create());
         final TextView filesystemInfo = dialogView.findViewById(R.id.filesystem_info);
         final TextView discographyInfo = dialogView.findViewById(R.id.discography_info);
 

@@ -40,8 +40,6 @@ public class ChangelogDialog extends MarkdownViewDialog {
         @Override
         @UiThread
         public ChangelogDialog build() {
-            super.build();
-
             return new ChangelogDialog(this);
         }
     }

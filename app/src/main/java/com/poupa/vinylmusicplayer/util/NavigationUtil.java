@@ -11,8 +11,8 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.util.Pair;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.model.Artist;
@@ -37,11 +37,11 @@ public class NavigationUtil {
             goToArtist(activity, artistNames.get(0), sharedElements);
         } else {
             // Popup to select one name to navigate to
-            new MaterialDialog.Builder(activity)
-                    .title(R.string.action_go_to_artist)
-                    .items(artistNames)
-                    .itemsCallback((dialog, view, which, text) -> goToArtist(activity, text.toString(), sharedElements))
-                    .show();
+            final CharSequence[] names = artistNames.toArray(new CharSequence[0]);
+            Dialogs.accent(Dialogs.builder(activity)
+                    .setTitle(R.string.action_go_to_artist)
+                    .setItems(names, (dialog, which) -> goToArtist(activity, names[which].toString(), sharedElements))
+                    .create()).show();
         }
     }
 

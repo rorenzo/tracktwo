@@ -162,9 +162,6 @@ dependencies {
     implementation libs.androidx.recyclerview
     implementation libs.androidx.viewpager2
 
-    // TODO Upgrade to the Kotlin version - the Java one is not maintained
-    implementation libs.material.dialogs.core
-    implementation libs.material.dialogs.commons
 
     implementation libs.glide
     implementation libs.glide.okhttp3

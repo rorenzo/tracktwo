@@ -13,8 +13,8 @@ import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 
 public class RingtoneManager {
 
@@ -27,19 +27,16 @@ public class RingtoneManager {
     }
 
     public static void showDialog(Context context) {
-        new MaterialDialog.Builder(context)
-                .title(R.string.dialog_ringtone_title)
-                .content(R.string.dialog_ringtone_message)
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .onPositive((dialog, which) -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                        intent.setData(Uri.parse("package:" + context.getPackageName()));
-                        context.startActivity(intent);
-                    }
+        Dialogs.accent(Dialogs.builder(context)
+                .setTitle(R.string.dialog_ringtone_title)
+                .setMessage(R.string.dialog_ringtone_message)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                    intent.setData(Uri.parse("package:" + context.getPackageName()));
+                    context.startActivity(intent);
                 })
-                .show();
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()).show();
     }
 
     public   void setRingtone(@NonNull final Context context, final long id) {

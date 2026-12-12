@@ -4,21 +4,24 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Build.VERSION_CODES;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -26,7 +29,9 @@ import java.util.List;
 /**
  * @author Aidan Follestad (afollestad), modified by Karim Abou Zeid
  */
-public class BlacklistFolderChooserDialog extends DialogFragment implements MaterialDialog.ListCallback {
+public class BlacklistFolderChooserDialog extends DialogFragment {
+    /** The folders of the current one, as a list in the dialog (PB-048: AlertDialog in place of material-dialogs) */
+    private ArrayAdapter<String> folders;
 
     private File parentFolder;
     private File[] parentContents;
@@ -80,20 +85,20 @@ public class BlacklistFolderChooserDialog extends DialogFragment implements Mate
         final Activity activity = requireActivity();
         if (Build.VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(activity, Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                return new MaterialDialog.Builder(activity)
-                        .title(R.string.md_error_label)
-                        .content(R.string.android13_storage_perm_error)
-                        .positiveText(android.R.string.ok)
-                        .build();
+                return Dialogs.accent(Dialogs.builder(activity)
+                        .setTitle(R.string.md_error_label)
+                        .setMessage(R.string.android13_storage_perm_error)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .create());
             }
         } else if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
                 && (ContextCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED))
         {
-                return new MaterialDialog.Builder(activity)
-                        .title(R.string.md_error_label)
-                        .content(R.string.md_storage_perm_error)
-                        .positiveText(android.R.string.ok)
-                        .build();
+                return Dialogs.accent(Dialogs.builder(activity)
+                        .setTitle(R.string.md_error_label)
+                        .setMessage(R.string.md_storage_perm_error)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .create());
         }
         if (savedInstanceState == null) {
             savedInstanceState = new Bundle();
@@ -104,24 +109,19 @@ public class BlacklistFolderChooserDialog extends DialogFragment implements Mate
         parentFolder = new File(savedInstanceState.getString(KEY, "/"));
         checkIfCanGoUp();
         parentContents = listFiles();
-        MaterialDialog.Builder builder =
-                new MaterialDialog.Builder(activity)
-                        .title(parentFolder.getAbsolutePath())
-                        .items(getContentsArray())
-                        .itemsCallback(this)
-                        .autoDismiss(false)
-                        .onPositive((dialog, which) -> {
-                            dismiss();
-                            callback.onFolderSelection(BlacklistFolderChooserDialog.this, parentFolder);
-                        })
-                        .onNegative((materialDialog, dialogAction) -> dismiss())
-                        .positiveText(R.string.add_action)
-                        .negativeText(android.R.string.cancel);
-        return builder.build();
+        folders = new ArrayAdapter<>(activity, android.R.layout.simple_list_item_1, new ArrayList<>(Arrays.asList(getContentsArray())));
+        final ListView list = new ListView(activity);
+        list.setAdapter(folders);
+        list.setOnItemClickListener((parent, view, position, id) -> onSelection(position));
+        return Dialogs.accent(Dialogs.builder(activity)
+                .setTitle(parentFolder.getAbsolutePath())
+                .setView(list)
+                .setPositiveButton(R.string.add_action, (dialog, which) -> callback.onFolderSelection(BlacklistFolderChooserDialog.this, parentFolder))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 
-    @Override
-    public void onSelection(MaterialDialog materialDialog, View view, int i, CharSequence s) {
+    private void onSelection(final int i) {
         if (canGoUp && i == 0) {
             parentFolder = parentFolder.getParentFile();
             if (parentFolder.getAbsolutePath().equals("/storage/emulated")) {
@@ -148,9 +148,10 @@ public class BlacklistFolderChooserDialog extends DialogFragment implements Mate
 
     private void reload() {
         parentContents = listFiles();
-        MaterialDialog dialog = (MaterialDialog) getDialog();
-        dialog.setTitle(parentFolder.getAbsolutePath());
-        dialog.setItems(getContentsArray());
+        final Dialog dialog = getDialog();
+        if (dialog != null) {dialog.setTitle(parentFolder.getAbsolutePath());}
+        folders.clear();
+        folders.addAll(getContentsArray());
     }
 
     @Override

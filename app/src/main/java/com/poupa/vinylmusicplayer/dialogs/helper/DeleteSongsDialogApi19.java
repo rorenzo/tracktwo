@@ -16,8 +16,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.dialogs.base.Dialogs;
 import com.poupa.vinylmusicplayer.misc.DialogAsyncTask;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.ui.activities.saf.SAFGuideActivity;
@@ -122,15 +122,10 @@ public class DeleteSongsDialogApi19 extends DialogFragment {
             title = R.string.delete_song_title;
             content = Html.fromHtml(getString(R.string.delete_song_x, songs.get(0).getTitle()));
         }
-        return new MaterialDialog.Builder(requireActivity())
-                .title(title)
-                .content(content)
-                .positiveText(R.string.delete_action)
-                .negativeText(android.R.string.cancel)
-                .autoDismiss(false)
-                .onPositive((dialog, which) -> {
-                    dismiss();
-
+        return Dialogs.accent(Dialogs.builder(requireActivity())
+                .setTitle(title)
+                .setMessage(content)
+                .setPositiveButton(R.string.delete_action, (dialog, which) -> {
                     DeleteSongsHelper.managePlayingSong(songs);
 
                     // Now remove the track in background
@@ -138,8 +133,8 @@ public class DeleteSongsDialogApi19 extends DialogFragment {
                     deleteSongsTask = new DeleteSongsAsyncTask(DeleteSongsDialogApi19.this);
                     ((DeleteSongsAsyncTask)deleteSongsTask).execute(songs);
                 })
-                .onNegative((materialDialog, dialogAction) -> dismiss())
-                .build();
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
     }
 
     void deleteSongs(List<Song> songs, List<Uri> safUris) {
@@ -178,11 +173,7 @@ public class DeleteSongsDialogApi19 extends DialogFragment {
 
         @Override
         protected Dialog createDialog(@NonNull Context context) {
-            return new MaterialDialog.Builder(context)
-                    .title(R.string.deleting_songs)
-                    .cancelable(false)
-                    .progress(true, 0)
-                    .build();
+            return Dialogs.progress(context, R.string.deleting_songs);
         }
     }
 
