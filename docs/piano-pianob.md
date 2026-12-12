@@ -153,7 +153,7 @@ Accettazione: l'icona è riconoscibile a 48 px, con le maschere rotonda e squirc
 
 #### PB-004 · Avvisi di origine e di licenza (GPLv3)
 
-Stato: realizzato il 09/12/2026, da verificare (VER-002)
+Stato: realizzato il 09/12/2026; corretto il 12/12/2026 su segnalazione del PO («la pagina informazioni fa ancora riferimento a vinyl»): i crediti presentavano i manutentori e i contributori di Vinyl come quelli dell'app e l'elenco delle licenze era intestato a Vinyl. Ora pianoB e il suo autore vengono prima, Vinyl è nominato come progetto d'origine, e l'elenco delle licenze è rigenerato sulle librerie attuali (`script/build-credits-page` con `SKIP_FETCH=1`, `script/build-licenses-page`). Da verificare (VER-002, VER-010)
 Fonte: licenza GPLv3 del progetto originale; richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002

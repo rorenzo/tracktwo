@@ -200,8 +200,6 @@
     <string name="action_new_playlist">Nova llista…</string>
     <string name="new_playlist_title">Nova llista de reproducció</string>
     <string name="colored_footers">Llegendes acolorides</string>
-    <string name="maintainers">Mantenidors</string>
-    <string name="contributors">Contribuïdors</string>
     <string name="special_thanks_to">Agraïments especials a</string>
     <string name="show_footer">mostra el peu de pàgina</string>
     <string name="changelog">Registre de canvis</string>

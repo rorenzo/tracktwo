@@ -1,9 +1,11 @@
 #!/bin/bash
 
-# Fetch the list of maintainers/contributors from Github,
-# and render it in a HTML page to be included in the about dialog
+# Fetch the list of maintainers/contributors of Vinyl Music Player from Github,
+# and render it in a HTML page to be included in the about dialog.
+# pianoB comes first with its author; Vinyl Music Player follows as the original project (PB-004, GPLv3).
 
 # to use: run this shell script from root of android project (before hand, `jq` and `gh` need to be installed in our system - be careful, gh need to be run once before to configure it properly)
+# With SKIP_FETCH=1 the page is rebuilt from the CSV files already in the assets, without network.
 
 org=VinylMusicPlayer
 repo=${org}/VinylMusicPlayer
@@ -124,8 +126,19 @@ function update_credits_html()
   <body>
 HEADER
 
+  cat << PIANOB
+    <h4>pianoB</h4>
+    <div class="big_link">
+      <a href="https://github.com/rorenzo/pianoB">
+        <p class="without_img"><span>rorenzo</span></p>
+      </a>
+      <p>%{@string/credits_pianob_author_summary}</p>
+    </div>
+    <hr/>
+PIANOB
+
   cat << MAINTAINERS_PROLOGUE
-    <h4>%{@string/maintainers}</h4>
+    <h4>%{@string/credits_vinyl_maintainers}</h4>
 MAINTAINERS_PROLOGUE
 
   cat "${maintainers_csv}" | while read -r line; do
@@ -149,7 +162,7 @@ MAINTAINER
 
   cat << CONTRIBUTORS_PROLOGUE
     <hr/>
-    <h4>%{@string/contributors}</h4>
+    <h4>%{@string/credits_vinyl_contributors}</h4>
 CONTRIBUTORS_PROLOGUE
 
   cat "${contributors_csv}" | while read -r line; do
@@ -240,9 +253,11 @@ SPECIAL_THANKS
 FOOTER
 }
 
-echo "Getting the list of maintainers from Github..."
-update_maintainers_csv > ${maintainers_csv} || exit 1
-echo "Getting the list of contributors from Github..."
-update_contributors_csv > ${contributors_csv} || exit 1
+if [ "${SKIP_FETCH:-0}" != "1" ]; then
+  echo "Getting the list of maintainers from Github..."
+  update_maintainers_csv > ${maintainers_csv} || exit 1
+  echo "Getting the list of contributors from Github..."
+  update_contributors_csv > ${contributors_csv} || exit 1
+fi
 echo "Building the contributor page in HTML..."
 update_credits_html > ${credits_html} || exit 1

@@ -290,8 +290,6 @@
     <string name="pref_title_oops_handler_enabled">Crashrapporten verzamelen</string>
     <string name="pref_summary_oops_handler_enabled">Help de ontwikkeling door crashes te verzamelen en te rapporteren</string>
     <string name="time_unit_minutes">min</string>
-    <string name="maintainers">Onderhouders</string>
-    <string name="contributors">Bijdragers</string>
     <string name="label_other_contributors">+ vele andere bijdragers</string>
     <string name="missing_webview_component">Dit apparaat ondersteunt WebView niet, wat nodig is om de gevraagde actie uit te voeren.</string>
     <string name="karim_abou_zeid_summary">Oorspronkelijke auteur.</string>

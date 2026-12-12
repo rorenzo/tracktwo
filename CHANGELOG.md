@@ -20,6 +20,7 @@ pianoB is a modified version of Vinyl Music Player 1.11.0 (GNU GPL v3). Changes 
 
 * Requires Android 8.0 or later.
 * "Rate on Google Play" is removed; the About screen links to the source of pianoB and credits Vinyl Music Player.
+* About screen: the author of pianoB comes first, and the maintainers and contributors of Vinyl Music Player are credited as those of the original project. The licence list names pianoB and the libraries it uses today.
 
 ---
 

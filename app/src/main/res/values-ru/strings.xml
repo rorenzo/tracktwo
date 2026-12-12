@@ -199,8 +199,6 @@
     <string name="action_new_playlist">Новый плейлист…</string>
     <string name="new_playlist_title">Новый плейлист</string>
     <string name="colored_footers">Окрашенные нижние блоки</string>
-    <string name="maintainers">Мейнтейнеры</string>
-    <string name="contributors">Внёсшие вклад</string>
     <string name="special_thanks_to">Особая благодарность</string>
     <string name="show_footer">показать нижний колонтитул</string>
     <string name="changelog">Список изменений</string>

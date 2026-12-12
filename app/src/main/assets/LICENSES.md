@@ -1,7 +1,14 @@
 # Licenses
+## pianoB
+
+Modified version of Vinyl Music Player, changed since 08/12/2026.
+
+ - [GNU General Public License v3](https://github.com/rorenzo/pianoB/blob/main/LICENSE.txt)
+
+---
 ## Vinyl Music Player
 
-
+The original project of pianoB.
 
  - [GNU General Public License v3](https://github.com/VinylMusicPlayer/VinylMusicPlayer/blob/master/LICENSE.txt)
 
@@ -34,30 +41,16 @@ The goal of this sample is to show how to implement an audio media app that work
  - [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
 ---
+## androidx.activity.activity - Activity
+
+Provides the base Activity subclass and the relevant hooks to build a composable structure on top.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
 ## com.h6ah4i.android.widget.advrecyclerview.advrecyclerview - Advanced RecyclerView
 
 RecyclerView extension library which provides advanced features. (ex. swiping, drag and drop sorting, expandable items, etc...)
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.appcompat.appcompat - Android AppCompat Library
-
-The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.constraintlayout.constraintlayout - Android ConstraintLayout
-
-ConstraintLayout for Android
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.multidex.multidex - Android Multi-Dex Library
-
-Library for legacy multi-dex support
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
@@ -76,20 +69,6 @@ Kotlin extensions for preferences
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## androidx.gridlayout.gridlayout - Android Support Grid Layout
-
-Android Support Grid Layout
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.recyclerview.recyclerview - Android Support RecyclerView
-
-Android Support RecyclerView
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
 ## com.github.ksoichiro.android-observablescrollview - Android-ObservableScrollView
 
 Android library to observe scroll events on scrollable views.
@@ -100,6 +79,20 @@ Android library to observe scroll events on scrollable views.
 ## androidx.annotation.annotation - Annotation
 
 Provides source annotations for tooling and readability.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## androidx.appcompat.appcompat - AppCompat
+
+Provides backwards-compatible implementations of UI-related Android SDK functionality, including dark mode and Material theming.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## androidx.constraintlayout.constraintlayout - ConstraintLayout
+
+This library offers a flexible and adaptable way to position and animate widgets
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
@@ -125,6 +118,13 @@ Kotlin extensions for 'core' artifact
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
+## androidx.documentfile.documentfile - Document File
+
+The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
 ## androidx.fragment.fragment-ktx - Fragment Kotlin Extensions
 
 Kotlin extensions for 'fragment' artifact
@@ -144,6 +144,13 @@ A fast and efficient image loading library for Android focused on smooth scrolli
 An integration library to use OkHttp 3.x to fetch data over http/https in Glide
 
  - [Simplified BSD License](http://www.opensource.org/licenses/bsd-license)
+
+---
+## androidx.gridlayout.gridlayout - Grid Layout
+
+Android Support Grid Layout
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
 ## com.google.code.gson.gson - Gson
@@ -171,7 +178,7 @@ Markwon image loading module (based on Glide library)
 
 Kotlin Standard Library
 
- - [The Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+ - [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
 ## io.noties.markwon.linkify - Linkify
@@ -183,7 +190,7 @@ Markwon plugin to linkify text (based on Android Linkify)
 ---
 ## com.google.android.material.material - Material Components for Android
 
-Material Components for Android is a static library that you can add to your Android application in order to use APIs that provide implementations of the Material Design specification. Compatible on devices running API 14 or later.
+Material Components for Android is a static library that you can add to your Android application in order to use APIs that provide implementations of the Material Design specification. Compatible on devices running API 23 or later.
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
@@ -223,39 +230,18 @@ Kotlin extensions for 'palette' artifact
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
+## androidx.recyclerview.recyclerview - RecyclerView
+
+Android Support RecyclerView
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
 ## com.squareup.retrofit2.retrofit - Retrofit
 
 A type-safe HTTP client for Android and Java.
 
  - [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.databinding.databinding-common - androidx.databinding.databinding-common
-
-Shared library between Data Binding runtime lib and compiler
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.databinding.databinding-adapters
-
-
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.databinding.databinding-ktx
-
-
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.databinding.databinding-runtime
-
-
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
 ## androidx.databinding.viewbinding

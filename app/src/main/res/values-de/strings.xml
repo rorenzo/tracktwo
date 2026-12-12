@@ -241,8 +241,6 @@
     <string name="support_development">Unterstütze die Entwicklung</string>
     <string name="version">Version</string>
 
-    <string name="maintainers">Betreiber</string>
-    <string name="contributors">Mitwirkende</string>
     <string name="special_thanks_to">Besonderes Dankeschön an</string>
     <string name="author">Autor</string>
     <string name="label_other_contributors">+ viele andere Mitwirkende</string>

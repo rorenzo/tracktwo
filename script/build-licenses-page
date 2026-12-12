@@ -16,9 +16,11 @@ mkdir -p "${workdir}"
 all_licenses="${workdir}/all-licenses.csv"
 cat /dev/null > "${all_licenses}"
 
-# ---- The license of the app itself
-app_license='Vinyl Music Player;;GNU General Public License v3;https://github.com/VinylMusicPlayer/VinylMusicPlayer/blob/master/LICENSE.txt'
+# ---- The license of the app itself, then of the original project it derives from (PB-004)
+app_license='pianoB;Modified version of Vinyl Music Player, changed since 08/12/2026.;GNU General Public License v3;https://github.com/rorenzo/pianoB/blob/main/LICENSE.txt'
 echo "${app_license}" >> "${all_licenses}"
+origin_license='Vinyl Music Player;The original project of pianoB.;GNU General Public License v3;https://github.com/VinylMusicPlayer/VinylMusicPlayer/blob/master/LICENSE.txt'
+echo "${origin_license}" >> "${all_licenses}"
 
 # ---- The license of the imported source code
 licensed_source_code=( $(grep --recursive --files-with-matches "License" app/src) )
