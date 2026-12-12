@@ -1,14 +1,14 @@
-# pianoB
+# TrackTwo
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE.txt)
 
-**pianoB** è un lettore musicale per Android, libero e senza pubblicità, per la musica salvata sul telefono, anche in Android Auto.
+**TrackTwo** è un lettore musicale per Android, libero e senza pubblicità, per la musica salvata sul telefono, anche in Android Auto.
 
-È nato l'08/12/2026 come fork di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), a sua volta derivato da [Phonograph](https://github.com/kabouzeid/Phonograph), e da lì evolve per conto proprio: Android 16, Android Auto più affidabile, solo servizi online aperti e senza chiavi (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), ognuno con il suo interruttore, testi dei brani, copertine mancanti, nomi della libreria normalizzati e librerie mantenute. Ringraziamo gli autori di Vinyl e di Phonograph, citati nella schermata Informazioni dell'app.
+È nato l'08/12/2026 come fork di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), a sua volta derivato da [Phonograph](https://github.com/kabouzeid/Phonograph), e da lì evolve per conto proprio: Android 16, Android Auto più affidabile, solo servizi online aperti e senza chiavi (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), ognuno con il suo interruttore, testi dei brani, copertine mancanti, nomi della libreria normalizzati e librerie mantenute. Ringraziamo gli autori di Vinyl e di Phonograph, citati nella schermata Informazioni dell'app. Fino al 12/12/2026 il progetto si chiamava pianoB (DEC-020).
 
 ## In English
 
-pianoB is a free, ad-free music player for Android for the music stored on the phone, Android Auto included. It started on 8 December 2026 as a fork of [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer) (itself derived from [Phonograph](https://github.com/kabouzeid/Phonograph)) and has been evolving on its own since then: Android 16 support, a more reliable Android Auto, only open online services without API keys (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), each with its own switch, lyrics, missing covers, normalized library names and maintained libraries.
+TrackTwo is a free, ad-free music player for Android for the music stored on the phone, Android Auto included. It started on 8 December 2026 as a fork of [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer) (itself derived from [Phonograph](https://github.com/kabouzeid/Phonograph)) and has been evolving on its own since then: Android 16 support, a more reliable Android Auto, only open online services without API keys (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), each with its own switch, lyrics, missing covers, normalized library names and maintained libraries.
 
 Build with `./gradlew assembleProvaDebug` (JDK 17 or later, Android SDK platform 37). Licence: GNU GPL v3 or later ([LICENSE.txt](LICENSE.txt)). The project documents are in Italian; issues and pull requests are welcome in English or Italian.
 
@@ -27,9 +27,9 @@ Servono un JDK dal 17 in su (provato con il 25) e l'SDK Android con la piattafor
 
 | Variante | Comando | Uscita | Firma |
 |---|---|---|---|
-| `prova`: `com.smallsnap.pianob.prova`, nome «pianoB prova», icona arancione, si installa accanto a quella di Play | `./gradlew assembleProvaDebug` | `app/build/outputs/apk/prova/debug/` | chiave di debug della macchina |
+| `prova`: `com.smallsnap.tracktwo.prova`, nome «TrackTwo prova», icona arancione, si installa accanto a quella di Play | `./gradlew assembleProvaDebug` | `app/build/outputs/apk/prova/debug/` | chiave di debug della macchina |
 | `prova` ottimizzata (R8) | `./gradlew assembleProvaRelease` | `app/build/outputs/apk/prova/release/` | chiave di debug |
-| `play`: `com.smallsnap.pianob`, per Google Play | `./gradlew bundlePlayRelease` | `app/build/outputs/bundle/playRelease/` | chiave di caricamento da `upload-keystore.properties`, mai nel repository; senza, il bundle non è firmato |
+| `play`: `com.smallsnap.tracktwo`, per Google Play | `./gradlew bundlePlayRelease` | `app/build/outputs/bundle/playRelease/` | chiave di caricamento da `upload-keystore.properties`, mai nel repository; senza, il bundle non è firmato |
 
 Verifiche, le stesse del flusso CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)):
 
@@ -43,11 +43,11 @@ Il lint confronta con [app/lint-baseline.xml](app/lint-baseline.xml) e segnala s
 
 ## Contribuire
 
-Segnalazioni e proposte nelle [issue](https://github.com/rorenzo/pianoB/issues); le pull request sono benvenute. Ogni modifica porta i suoi test e passa le verifiche qui sopra; requisiti, decisioni e procedure di verifica stanno nei documenti del progetto (sotto). Il namespace Java resta `com.poupa.vinylmusicplayer`, così le correzioni di Vinyl si possono ancora riprendere (DEC-007).
+Segnalazioni e proposte nelle [issue](https://github.com/rorenzo/TrackTwo/issues); le pull request sono benvenute. Ogni modifica porta i suoi test e passa le verifiche qui sopra; requisiti, decisioni e procedure di verifica stanno nei documenti del progetto (sotto). Il namespace Java resta `com.poupa.vinylmusicplayer`, così le correzioni di Vinyl si possono ancora riprendere (DEC-007).
 
 ## Licenza
 
-pianoB è software libero: GNU General Public License v3 o successiva ([LICENSE.txt](LICENSE.txt)). Copyright © 2026 rorenzo per le modifiche di pianoB; il codice di Vinyl Music Player e di Phonograph resta dei rispettivi autori, con i loro avvisi nei file. I componenti di terze parti hanno le proprie licenze, elencate nell'app (Informazioni → Licenze). L'immagine dell'album predefinita è di [Virginia State Parks](https://www.flickr.com/photos/vastateparksstaff/38645226714/) (CC BY 2.0); i testi di Wikipedia sono CC BY-SA 4.0; le immagini di Wikimedia Commons hanno la licenza indicata accanto a ciascuna.
+TrackTwo è software libero: GNU General Public License v3 o successiva ([LICENSE.txt](LICENSE.txt)). Copyright © 2026 rorenzo per le modifiche di TrackTwo; il codice di Vinyl Music Player e di Phonograph resta dei rispettivi autori, con i loro avvisi nei file. I componenti di terze parti hanno le proprie licenze, elencate nell'app (Informazioni → Licenze). L'immagine dell'album predefinita è di [Virginia State Parks](https://www.flickr.com/photos/vastateparksstaff/38645226714/) (CC BY 2.0); i testi di Wikipedia sono CC BY-SA 4.0; le immagini di Wikimedia Commons hanno la licenza indicata accanto a ciascuna.
 
 ## Indice del progetto
 
@@ -75,6 +75,6 @@ Deploy: docs/deploy.md
 
 **Rischi e ipotesi principali.** Nessun emulatore nell'ambiente di sviluppo: l'interfaccia la prova il PO sul telefono (VER-010) e in auto (VER-011). La sostituzione delle librerie abbandonate tocca molte schermate (PB-048, PB-017). I servizi aperti possono cambiare o limitare le richieste: i contratti sono verificati contro il codice (VER-005) e ogni errore dà solo un dato mancante. Le norme di Play su permessi e servizi in primo piano possono bloccare il caricamento (PB-016, VER-013).
 
-**Adattamenti.** I contratti OpenAPI sono scritti in sintassi JSON, che è YAML valido, con estensione `.openapi.yaml`: si leggono senza librerie esterne. Il controllo dei collegamenti è scritto per pianoB (DEC-018). Le cartelle degli strumenti si chiamano `script/` come in Vinyl.
+**Adattamenti.** I contratti OpenAPI sono scritti in sintassi JSON, che è YAML valido, con estensione `.openapi.yaml`: si leggono senza librerie esterne. Il controllo dei collegamenti è scritto per TrackTwo (DEC-018). Le cartelle degli strumenti si chiamano `script/` come in Vinyl.
 
 **Adozione del processo.** Baseline `ae0e930e`; passo 1 (registri e controllo) fatto il 12/12/2026; elenco delle lacune in [docs/progetto/lacune.json](docs/progetto/lacune.json). Identificativi già in uso e mantenuti: `PB-`, `DEC-`, `VER-` del piano archiviato.

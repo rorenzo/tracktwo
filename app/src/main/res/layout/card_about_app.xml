@@ -38,7 +38,7 @@
 
         </LinearLayout>
 
-        <!-- Origin and licence (PB-004): pianoB is a modified version of Vinyl Music Player, GPLv3 -->
+        <!-- Origin and licence (PB-004): TrackTwo is a modified version of Vinyl Music Player, GPLv3 -->
         <TextView
             android:id="@+id/about_origin"
             android:layout_width="match_parent"
@@ -47,7 +47,7 @@
             android:paddingLeft="@dimen/default_item_margin"
             android:paddingRight="@dimen/default_item_margin"
             android:paddingBottom="8dp"
-            android:text="@string/about_pianob_origin"
+            android:text="@string/about_origin"
             android:textAppearance="@style/TextAppearance.AppCompat.Body1" />
 
         <LinearLayout

@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Wikimedia Commons Action API (operazioni usate da pianoB)",
-    "version": "1.0.0-pianob.1",
-    "description": "Miniatura, autore e licenza di un file di Commons (immagine di un artista da Wikidata P18). Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MediaWiki Action API di Wikimedia Commons, prop=imageinfo, https://commons.wikimedia.org/w/api.php.",
+    "title": "Wikimedia Commons Action API (operazioni usate da TrackTwo)",
+    "version": "1.0.0-tracktwo.1",
+    "description": "Miniatura, autore e licenza di un file di Commons (immagine di un artista da Wikidata P18). Ogni richiesta porta l'intestazione di identificazione TrackTwo/<versione> ( https://github.com/rorenzo/TrackTwo ). Contratto scritto da TrackTwo per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MediaWiki Action API di Wikimedia Commons, prop=imageinfo, https://commons.wikimedia.org/w/api.php.",
     "license": {
       "name": "GPL-3.0-or-later",
       "identifier": "GPL-3.0-or-later"

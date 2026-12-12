@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Wikipedia REST API (operazioni usate da pianoB)",
-    "version": "1.0.0-pianob.1",
-    "description": "Riassunto di una voce di Wikipedia, mostrato con fonte e licenza CC BY-SA 4.0. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: Wikimedia REST API v1, page/summary, https://en.wikipedia.org/api/rest_v1/.",
+    "title": "Wikipedia REST API (operazioni usate da TrackTwo)",
+    "version": "1.0.0-tracktwo.1",
+    "description": "Riassunto di una voce di Wikipedia, mostrato con fonte e licenza CC BY-SA 4.0. Ogni richiesta porta l'intestazione di identificazione TrackTwo/<versione> ( https://github.com/rorenzo/TrackTwo ). Contratto scritto da TrackTwo per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: Wikimedia REST API v1, page/summary, https://en.wikipedia.org/api/rest_v1/.",
     "license": {
       "name": "GPL-3.0-or-later",
       "identifier": "GPL-3.0-or-later"

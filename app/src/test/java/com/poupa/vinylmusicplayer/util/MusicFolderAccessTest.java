@@ -22,7 +22,7 @@ public class MusicFolderAccessTest {
 
     @Test
     public void pathsOutsideTheSharedStorageHaveNoDocument() {
-        assertNull(MusicFolderAccess.documentIdOf("/data/user/0/com.smallsnap.pianob/cover.jpg"));
+        assertNull(MusicFolderAccess.documentIdOf("/data/user/0/com.smallsnap.tracktwo/cover.jpg"));
         assertNull(MusicFolderAccess.documentIdOf("/storage/self/primary/Music/cover.jpg"));
         assertNull(MusicFolderAccess.documentIdOf("/storage/emulated/cover.jpg"));
     }

@@ -247,7 +247,7 @@
     <string name="changelog">Changelog</string>
     <string name="licenses">Licenses</string>
     <string name="permissions_denied">Permissions denied.</string>
-    <string name="permission_external_storage_denied">pianoB needs access to music and audio to show your library. Without it the library stays empty.</string>
+    <string name="permission_external_storage_denied">TrackTwo needs access to music and audio to show your library. Without it the library stays empty.</string>
     <string name="support_development">Support development</string>
     <string name="version">Version</string>
 
@@ -272,7 +272,7 @@
     <string name="up_next">Up next</string>
     <string name="pref_title_now_playing_screen_appearance">Appearance</string>
     <string name="intro_label">Introduction</string>
-    <string name="welcome_to_vinyl_music_player">"Welcome to pianoB, a beautiful and lightweight music player for Android. "</string>
+    <string name="welcome_to_vinyl_music_player">"Welcome to TrackTwo, a beautiful and lightweight music player for Android. "</string>
     <string name="open_playing_queue_instruction">Swipe the card in the now playing screen up to reveal the full playing queue.</string>
     <string name="rearrange_playing_queue_instruction">Rearrange the playing queue by dragging a song from its track number.</string>
     <string name="library">Library</string>
@@ -294,12 +294,12 @@
     <string name="scanning_x_songs_removed">"%1$d tracks removed"</string>
     <string name="listing_files">Listing files</string>
     <string name="new_start_directory">%s is the new start directory.</string>
-    <string name="app_widget_big_name">pianoB - Big</string>
-    <string name="app_widget_classic_name">pianoB - Classic</string>
-    <string name="app_widget_small_name">pianoB - Small</string>
-    <string name="app_widget_card_name">pianoB - Card</string>
+    <string name="app_widget_big_name">TrackTwo - Big</string>
+    <string name="app_widget_classic_name">TrackTwo - Classic</string>
+    <string name="app_widget_small_name">TrackTwo - Small</string>
+    <string name="app_widget_card_name">TrackTwo - Card</string>
 
-    <string name="app_crashed">pianoB crashed</string>
+    <string name="app_crashed">TrackTwo crashed</string>
     <string name="report_a_crash_invitation">Sorry for the inconvenience.\n\nData related to the crash
         has been collected and may help the developers to improve this situation.\nYou are invited to submit a
         bug report - you can review the collected data and will decide on what data to submit.</string>
@@ -342,7 +342,7 @@
 
     <string name="idle_notification_description">The idle notification is used where the playing queue is empty</string>
     <string name="idle_notification_name">Idle notification</string>
-    <string name="idle_notification_title">pianoB is running</string>
+    <string name="idle_notification_title">TrackTwo is running</string>
 
     <string name="add_action">Add</string>
     <string name="blacklist">Blacklist</string>
@@ -370,7 +370,7 @@
     <string name="sort_order_group_by_album">Group by album</string>
     <string name="finish_current_music_sleep_timer">Finish last song</string>
     <string name="dialog_ringtone_title">Set ringtone</string>
-    <string name="dialog_ringtone_message">Please allow pianoB to modify system settings in the next screen before setting the ringtone.</string>
+    <string name="dialog_ringtone_message">Please allow TrackTwo to modify system settings in the next screen before setting the ringtone.</string>
     <string name="action_scan_directory">Scan directory</string>
     <string name="reset_discography">Rescan library</string>
     <string name="reset_discography_warning">This will clear and rebuild the app internal song database.\n\nNo song will be deleted during this operation, but this might clear the play history.\n\nDuring a possible long duration, until the rescan is complete, you will not be able to use the app normally</string>
@@ -425,8 +425,8 @@
 
     <string name="write_permission">Always ask for write permission</string>
     <string name="pref_summary_write_permission">To revoke already granted permission, go to android settings for this app, then &quot;Storage &amp; cache&quot; and revoke external storage</string>
-    <string name="about_pianob_origin">pianoB is a modified version of Vinyl Music Player (https://github.com/VinylMusicPlayer/VinylMusicPlayer), changed since 08/12/2026. Free software under the GNU GPL v3: source at https://github.com/rorenzo/pianoB</string>
-    <string name="credits_pianob_author_summary">Author and maintainer of pianoB, a modified version of Vinyl Music Player.</string>
+    <string name="about_origin">TrackTwo is a modified version of Vinyl Music Player (https://github.com/VinylMusicPlayer/VinylMusicPlayer), changed since 08/12/2026. Free software under the GNU GPL v3: source at https://github.com/rorenzo/TrackTwo</string>
+    <string name="credits_author_summary">Author and maintainer of TrackTwo, a modified version of Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Maintainers of Vinyl Music Player, the original project</string>
     <string name="credits_vinyl_contributors">Contributors to Vinyl Music Player</string>
     <string name="pref_header_online_services">Online services</string>

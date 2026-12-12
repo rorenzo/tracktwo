@@ -28,19 +28,19 @@ licenses {
     }
 }
 
-// Version of pianoB (DEC-003): starts again from 1.0.0, versionCode 1
-final String pianobVersionName = '1.0.0'
-final int pianobVersionCode = 1
+// Version of TrackTwo (DEC-003): starts again from 1.0.0, versionCode 1
+final String trackTwoVersionName = '1.0.0'
+final int trackTwoVersionCode = 1
 
 base {
-    archivesName = 'pianoB-' + pianobVersionName
+    archivesName = 'TrackTwo-' + trackTwoVersionName
 }
 
 // Upload key for Google Play, never in the repository (PB-006, PROC-10).
 // Properties file with storeFile, storePassword, keyAlias, keyPassword; its path can be given with
-// -Ppianob.uploadKeystore=..., by default upload-keystore.properties at the root (ignored by Git).
+// -Ptracktwo.uploadKeystore=..., by default upload-keystore.properties at the root (ignored by Git).
 // Without it, the play bundle is built unsigned.
-final File uploadKeystoreFile = rootProject.file(providers.gradleProperty('pianob.uploadKeystore')
+final File uploadKeystoreFile = rootProject.file(providers.gradleProperty('tracktwo.uploadKeystore')
         .orElse('upload-keystore.properties').get())
 final Properties uploadKeystore = new Properties()
 if (uploadKeystoreFile.isFile()) {
@@ -59,9 +59,9 @@ android {
 
         vectorDrawables.useSupportLibrary = true
 
-        applicationId = 'com.smallsnap.pianob'
-        versionCode = pianobVersionCode
-        versionName = pianobVersionName
+        applicationId = 'com.smallsnap.tracktwo'
+        versionCode = trackTwoVersionCode
+        versionName = trackTwoVersionName
     }
     signingConfigs {
         upload {

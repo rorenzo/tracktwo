@@ -179,7 +179,7 @@
     <string name="up_next">Επόμενο</string>
     <string name="pref_title_now_playing_screen_appearance">Εμφάνιση</string>
     <string name="intro_label">Εισαγωγή</string>
-    <string name="welcome_to_vinyl_music_player">"Καλώς ήρθατε στο pianoB, ένα όμορφο και ελαφρύ πρόγραμμα αναπαραγωγής μουσικής για το Android.  "</string>
+    <string name="welcome_to_vinyl_music_player">"Καλώς ήρθατε στο TrackTwo, ένα όμορφο και ελαφρύ πρόγραμμα αναπαραγωγής μουσικής για το Android.  "</string>
     <string name="open_playing_queue_instruction">Σύρετε την κάρτα στην οθόνη \"παίζει τώρα\" μέχρι να αποκαλυφθεί ολόκληρη η σειρά τραγουδιών.</string>
     <string name="rearrange_playing_queue_instruction">Κάντε αναδιάταξη της σειράς τραγουδιών  σύροντας ένα τραγούδι από τον αριθμό του.</string>
     <string name="library">Βιβλιοθήκη</string>
@@ -192,9 +192,9 @@
     <string name="could_not_scan_files">Δεν μπόρεσε να πραγματοποιηθεί σάρωση σε %d αρχεία.</string>
     <string name="listing_files">Λίστα αρχείων</string>
     <string name="new_start_directory">%s είναι ο νέος κατάλογος έναρξης.</string>
-    <string name="app_widget_big_name">pianoB - Μεγάλο</string>
-    <string name="app_widget_classic_name">pianoB - Κλασικό</string>
-    <string name="app_widget_small_name">pianoB - Μικρό</string>
+    <string name="app_widget_big_name">TrackTwo - Μεγάλο</string>
+    <string name="app_widget_classic_name">TrackTwo - Κλασικό</string>
+    <string name="app_widget_small_name">TrackTwo - Μικρό</string>
     <string name="report_an_issue">Αναφέρετε ένα πρόβλημα</string>
     <string name="bug_report_issue">Πρόβλημα</string>
     <string name="login">Είσοδος</string>

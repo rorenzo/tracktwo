@@ -210,7 +210,7 @@
     <string name="up_next">Sırada olanlar</string>
     <string name="pref_title_now_playing_screen_appearance">Görünüm</string>
     <string name="intro_label">Tanıtım</string>
-    <string name="welcome_to_vinyl_music_player">"pianoB\'a Hoşgeldiniz, Android için muhteşem bir müzik çalar. "</string>
+    <string name="welcome_to_vinyl_music_player">"TrackTwo\'a Hoşgeldiniz, Android için muhteşem bir müzik çalar. "</string>
     <string name="open_playing_queue_instruction">Şuan çalınıyor ekranı kartını yukarı kaydırmak çalma sırasının tamamını ortaya çıkarır.</string>
     <string name="rearrange_playing_queue_instruction">Çalma sırasını yeniden düzenlemek için şarkının parça numarasını kaydırın</string>
     <string name="library">Kitaplık</string>
@@ -226,10 +226,10 @@
     <string name="could_not_scan_files">%d dosya taranamadı.</string>
     <string name="listing_files">Dosyaları listele</string>
     <string name="new_start_directory">%s yeni bir başlangıç dizini.</string>
-    <string name="app_widget_big_name">pianoB - Büyük</string>
-    <string name="app_widget_classic_name">pianoB - Klasik</string>
-    <string name="app_widget_small_name">pianoB - Küçük</string>
-    <string name="app_widget_card_name">pianoB - Kart</string>
+    <string name="app_widget_big_name">TrackTwo - Büyük</string>
+    <string name="app_widget_classic_name">TrackTwo - Klasik</string>
+    <string name="app_widget_small_name">TrackTwo - Küçük</string>
+    <string name="app_widget_card_name">TrackTwo - Kart</string>
     <string name="report_an_issue">Sorun bildir</string>
     <string name="bug_report_issue">Sorun</string>
     <string name="login">Oturum aç</string>

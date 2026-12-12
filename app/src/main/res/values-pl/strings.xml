@@ -197,7 +197,7 @@
     <string name="up_next">Za chwilę zagra</string>
     <string name="pref_title_now_playing_screen_appearance">Wygląd</string>
     <string name="intro_label">Wprowadzenie</string>
-    <string name="welcome_to_vinyl_music_player">"Witaj w pianoB, pięknym i lekkim odtwarzaczu muzyki na Androida "</string>
+    <string name="welcome_to_vinyl_music_player">"Witaj w TrackTwo, pięknym i lekkim odtwarzaczu muzyki na Androida "</string>
     <string name="open_playing_queue_instruction">Przesuń kartę na ekranie Obecnie Grane w górę, aby odsłonić pełną kolejkę odtwarzania</string>
     <string name="rearrange_playing_queue_instruction">Zmień kolejność odtwarzania, przeciągając numer utworu w górę lub w dół kolejki</string>
     <string name="library">Biblioteka</string>
@@ -210,10 +210,10 @@
     <string name="could_not_scan_files">Nie można przeskanować %d plików</string>
     <string name="listing_files">Lista plików</string>
     <string name="new_start_directory">%s jest nowym folderem startowym</string>
-    <string name="app_widget_big_name">pianoB - Duży</string>
-    <string name="app_widget_classic_name">pianoB - Klasyczny</string>
-    <string name="app_widget_small_name">pianoB - Mały</string>
-    <string name="app_widget_card_name">pianoB - Karta</string>
+    <string name="app_widget_big_name">TrackTwo - Duży</string>
+    <string name="app_widget_classic_name">TrackTwo - Klasyczny</string>
+    <string name="app_widget_small_name">TrackTwo - Mały</string>
+    <string name="app_widget_card_name">TrackTwo - Karta</string>
     <string name="report_an_issue">Zgłoś problem</string>
     <string name="bug_report_issue">Problem</string>
     <string name="login">Zaloguj się</string>

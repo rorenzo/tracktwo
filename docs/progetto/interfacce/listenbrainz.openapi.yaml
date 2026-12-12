@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ListenBrainz API (operazioni usate da pianoB)",
-    "version": "1.0.0-pianob.1",
-    "description": "Metadati di un artista dato il suo identificativo MusicBrainz, fra cui i collegamenti esterni (voce di Wikidata). Nessun token: l'operazione è pubblica. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: ListenBrainz API 1, https://listenbrainz.readthedocs.io/en/latest/users/api/metadata.html.",
+    "title": "ListenBrainz API (operazioni usate da TrackTwo)",
+    "version": "1.0.0-tracktwo.1",
+    "description": "Metadati di un artista dato il suo identificativo MusicBrainz, fra cui i collegamenti esterni (voce di Wikidata). Nessun token: l'operazione è pubblica. Ogni richiesta porta l'intestazione di identificazione TrackTwo/<versione> ( https://github.com/rorenzo/TrackTwo ). Contratto scritto da TrackTwo per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: ListenBrainz API 1, https://listenbrainz.readthedocs.io/en/latest/users/api/metadata.html.",
     "license": {
       "name": "GPL-3.0-or-later",
       "identifier": "GPL-3.0-or-later"

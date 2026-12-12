@@ -1,4 +1,4 @@
-name: pianoB CI
+name: TrackTwo CI
 
 # Build, unit tests and lint on every push and pull request.
 # No publication: the Play bundle is built and uploaded by hand (DEC-006, docs/deploy.md).

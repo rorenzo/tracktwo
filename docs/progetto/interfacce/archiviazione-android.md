@@ -10,5 +10,5 @@ Trasporto: content provider di sistema e file system, nello stesso telefono.
 Sequenze e stati: all'avvio e a ogni cambio segnalato la libreria si sincronizza (CSCI-LIBRERIA); il permesso sull'audio si chiede prima (PB-016); l'albero SAF si chiede una volta e resta concesso finché l'utente non lo revoca.
 Concorrenza, tempi e limiti: la sincronizzazione gira su un thread di sfondo, una alla volta; letture dei file su thread di sfondo o di Glide.
 Sicurezza: `READ_MEDIA_AUDIO` (fino ad Android 12 `READ_EXTERNAL_STORAGE`); nessun permesso sulle immagini (PB-016); scrittura solo nell'albero concesso dall'utente.
-Versioni e compatibilità: rinvio: documentazione di Android per `MediaStore` e Storage Access Framework, livelli API 26–36; questa specifica cambia versione maggiore se pianoB chiede un permesso in più.
+Versioni e compatibilità: rinvio: documentazione di Android per `MediaStore` e Storage Access Framework, livelli API 26–36; questa specifica cambia versione maggiore se TrackTwo chiede un permesso in più.
 Verifica: VER-008

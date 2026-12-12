@@ -1,14 +1,14 @@
 # Licenses
-## pianoB
+## TrackTwo
 
 Modified version of Vinyl Music Player, changed since 08/12/2026.
 
- - [GNU General Public License v3](https://github.com/rorenzo/pianoB/blob/main/LICENSE.txt)
+ - [GNU General Public License v3](https://github.com/rorenzo/TrackTwo/blob/main/LICENSE.txt)
 
 ---
 ## Vinyl Music Player
 
-The original project of pianoB.
+The original project of TrackTwo.
 
  - [GNU General Public License v3](https://github.com/VinylMusicPlayer/VinylMusicPlayer/blob/master/LICENSE.txt)
 

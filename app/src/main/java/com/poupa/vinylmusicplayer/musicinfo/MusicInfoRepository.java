@@ -50,7 +50,7 @@ public final class MusicInfoRepository {
     private static final String TAG = "MusicInfo";
 
     /** Identification required by MusicBrainz and Wikimedia from every client: name, version and contact */
-    static final String USER_AGENT = "pianoB/" + BuildConfig.VERSION_NAME + " ( https://github.com/rorenzo/pianoB )";
+    static final String USER_AGENT = "TrackTwo/" + BuildConfig.VERSION_NAME + " ( https://github.com/rorenzo/TrackTwo )";
 
     /** MusicBrainz allows one request per second on average from a client */
     private static final long MUSICBRAINZ_INTERVAL_MS = 1100L;

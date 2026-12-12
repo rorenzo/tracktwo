@@ -203,7 +203,7 @@
     <string name="up_next">Urmează</string>
     <string name="pref_title_now_playing_screen_appearance">Aspect</string>
     <string name="intro_label">Introducere</string>
-    <string name="welcome_to_vinyl_music_player">"Bine ați venit la pianoB, un player muzical frumos și ușor pentru Android. "</string>
+    <string name="welcome_to_vinyl_music_player">"Bine ați venit la TrackTwo, un player muzical frumos și ușor pentru Android. "</string>
     <string name="open_playing_queue_instruction">Glisați cardul în ecranul de redare acum pentru a afișa coada de redare completă.</string>
     <string name="rearrange_playing_queue_instruction">Rearanjați coada de redare prin glisarea unei melodii de la numărul piesei sale.</string>
     <string name="library">Bibliotecă</string>
@@ -216,10 +216,10 @@
     <string name="could_not_scan_files">Nu s-au putut scana %d fişiere.</string>
     <string name="listing_files">Listare fişiere</string>
     <string name="new_start_directory">%s este noul director de pornire.</string>
-    <string name="app_widget_big_name">pianoB - Mare</string>
-    <string name="app_widget_classic_name">pianoB - Clasic</string>
-    <string name="app_widget_small_name">pianoB - Mic</string>
-    <string name="app_widget_card_name">pianoB - Card</string>
+    <string name="app_widget_big_name">TrackTwo - Mare</string>
+    <string name="app_widget_classic_name">TrackTwo - Clasic</string>
+    <string name="app_widget_small_name">TrackTwo - Mic</string>
+    <string name="app_widget_card_name">TrackTwo - Card</string>
     <string name="report_an_issue">Raportați o problemă</string>
     <string name="bug_report_issue">Problemă</string>
     <string name="login">Login</string>

@@ -8,7 +8,7 @@
     <string name="action_share">Podijeli</string>
     <string name="action_settings">"Postavke"</string>
     <string name="action_grant">Dopusti</string>
-    <string name="action_about">O pianoB-u</string>
+    <string name="action_about">O TrackTwo-u</string>
     <string name="action_clear_playlist">Očisti popis naslova</string>
     <string name="action_add_to_favorites">Dodaj u favorite</string>
     <string name="action_remove_from_favorites">Ukloni iz favorita</string>
@@ -203,7 +203,7 @@
     <string name="up_next">Sljedeće na redu</string>
     <string name="pref_title_now_playing_screen_appearance">Izgled</string>
     <string name="intro_label">Uvod</string>
-    <string name="welcome_to_vinyl_music_player">"Dobrodošli u pianoB, prekrasan i lagan glazbeni player za Android. "</string>
+    <string name="welcome_to_vinyl_music_player">"Dobrodošli u TrackTwo, prekrasan i lagan glazbeni player za Android. "</string>
     <string name="open_playing_queue_instruction">Povucite karticu na zaslonu za reprodukciju kako bi otvorili cijeli red čekanja.</string>
     <string name="rearrange_playing_queue_instruction">Preuredite red čekanja povlačenjem pjesme za njen broj.</string>
     <string name="library">Biblioteka</string>
@@ -216,10 +216,10 @@
     <string name="could_not_scan_files">Nije moguće skenirati %d datoteka.</string>
     <string name="listing_files">Listanje datoteka</string>
     <string name="new_start_directory">%s je novi početni direktorij.</string>
-    <string name="app_widget_big_name">pianoB - Veliki</string>
-    <string name="app_widget_classic_name">pianoB - Klasični</string>
-    <string name="app_widget_small_name">pianoB - Mali</string>
-    <string name="app_widget_card_name">pianoB - Kartica</string>
+    <string name="app_widget_big_name">TrackTwo - Veliki</string>
+    <string name="app_widget_classic_name">TrackTwo - Klasični</string>
+    <string name="app_widget_small_name">TrackTwo - Mali</string>
+    <string name="app_widget_card_name">TrackTwo - Kartica</string>
     <string name="report_an_issue">Prijavi poteškoću</string>
     <string name="bug_report_issue">Poteškoća</string>
     <string name="login">Prijava</string>

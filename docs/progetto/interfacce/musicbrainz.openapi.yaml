@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "MusicBrainz API (operazioni usate da pianoB)",
-    "version": "2.0.0-pianob.1",
-    "description": "Identificazione di artisti, gruppi di pubblicazioni e registrazioni. Regole del servizio: al massimo una richiesta al secondo per client; 503 quando il limite è superato. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MusicBrainz API v2, https://musicbrainz.org/doc/MusicBrainz_API.",
+    "title": "MusicBrainz API (operazioni usate da TrackTwo)",
+    "version": "2.0.0-tracktwo.1",
+    "description": "Identificazione di artisti, gruppi di pubblicazioni e registrazioni. Regole del servizio: al massimo una richiesta al secondo per client; 503 quando il limite è superato. Ogni richiesta porta l'intestazione di identificazione TrackTwo/<versione> ( https://github.com/rorenzo/TrackTwo ). Contratto scritto da TrackTwo per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MusicBrainz API v2, https://musicbrainz.org/doc/MusicBrainz_API.",
     "license": {
       "name": "GPL-3.0-or-later",
       "identifier": "GPL-3.0-or-later"

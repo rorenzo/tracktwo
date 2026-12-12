@@ -1,6 +1,6 @@
-# Verifica e validazione di pianoB
+# Verifica e validazione di TrackTwo
 
-Procedure di verifica e di validazione (processo comune §5.4). VER-001…VER-013 vengono dal piano di pianoB v0.2 ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
+Procedure di verifica e di validazione (processo comune §5.4). VER-001…VER-013 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
 Ultimo assegnato: VER-015
 
@@ -176,5 +176,5 @@ Metodo: dimostrazione; esterna
 Requisiti: PB-006, PB-007, PB-010, PB-016
 Come: caricamento del bundle `play` nella traccia di test interno, installazione da Play, aggiornamento con una seconda release, Android Auto con «Origini sconosciute» disattivata
 Dove: nessun test selezionato: prova esterna su Google Play
-Criterio: caricamento accettato senza avvisi sui permessi, installazione e aggiornamento riusciti, pianoB visibile in auto
+Criterio: caricamento accettato senza avvisi sui permessi, installazione e aggiornamento riusciti, TrackTwo visibile in auto
 Ultimo esito: non eseguita

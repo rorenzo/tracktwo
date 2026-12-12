@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# pianoB - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
+# TrackTwo - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
 """Checks of the repository that need no build (docs/progetto/test.md).
 
     python3 -I script/verifica-repository.py nomi          VER-002: no "Vinyl" shown to the user, no Vinyl URL
@@ -23,7 +23,7 @@ JAVA = ROOT / "app/src/main/java"
 # --- VER-002 -------------------------------------------------------------------------------------------------
 
 # Strings that name Vinyl on purpose: credits of the original project (PB-004)
-ALLOWED_STRING_NAMES = re.compile(r"^(about_pianob_origin|credits_vinyl_.*|credits_pianob_.*)$")
+ALLOWED_STRING_NAMES = re.compile(r"^(about_origin|credits_vinyl_.*|credits_author_.*)$")
 STRING = re.compile(r'<string name="([^"]+)"[^>]*>(.*?)</string>', re.S)
 # Links that send the user to Vinyl as if it were this app (PB-005)
 VINYL_URL = re.compile(r"https?://(?:github\.com/(?:VinylMusicPlayer|AdrienPoupa)/VinylMusicPlayer(?!/pull/|/issues/\d)"
@@ -127,7 +127,7 @@ def check_dependencies(online):
 
 def latest(base, group, artifact):
     url = f"{base}{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "pianoB-verifica"}), timeout=20) as answer:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "TrackTwo-verifica"}), timeout=20) as answer:
         versions = re.findall(r"<version>([^<]+)</version>", answer.read().decode())
     stable = [v for v in versions if not UNSTABLE.search(v)]
     return stable[-1] if stable else None

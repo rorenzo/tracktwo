@@ -40,8 +40,8 @@ import java.util.function.Function;
  */
 public class AboutActivity extends AbsBaseActivity implements View.OnClickListener {
 
-    // Source of pianoB (GPLv3). The original project is credited in the About text and the contributors card
-    private static final String GITHUB = "https://github.com/rorenzo/pianoB";
+    // Source of TrackTwo (GPLv3). The original project is credited in the About text and the contributors card
+    private static final String GITHUB = "https://github.com/rorenzo/TrackTwo";
 
     private ActivityAboutBinding layoutBinding;
 
@@ -159,8 +159,8 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
                     .replace("%{margin_2}", margin_2)
                     .replace("%{margin_4}", margin_4)
                     .replace("%{title-top-margin}", titleTopMargin)
-                    // pianoB first, then the original project, named as such (PB-004)
-                    .replace("%{@string/credits_pianob_author_summary}", getResources().getString(R.string.credits_pianob_author_summary))
+                    // TrackTwo first, then the original project, named as such (PB-004)
+                    .replace("%{@string/credits_author_summary}", getResources().getString(R.string.credits_author_summary))
                     .replace("%{@string/credits_vinyl_maintainers}", getResources().getString(R.string.credits_vinyl_maintainers))
                     .replace("%{@string/credits_vinyl_contributors}", getResources().getString(R.string.credits_vinyl_contributors))
                     .replace("%{@string/label_other_contributors}", getResources().getString(R.string.label_other_contributors))

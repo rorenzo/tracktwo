@@ -197,7 +197,7 @@
     <string name="up_next">Seuraavaksi</string>
     <string name="pref_title_now_playing_screen_appearance">Ulkonäkö</string>
     <string name="intro_label">Esittely</string>
-    <string name="welcome_to_vinyl_music_player">"Tervetuloa pianoB:hen, kauniiseen ja kevyeen musiikkisoittimeen Androidille. "</string>
+    <string name="welcome_to_vinyl_music_player">"Tervetuloa TrackTwo:hen, kauniiseen ja kevyeen musiikkisoittimeen Androidille. "</string>
     <string name="open_playing_queue_instruction">Vedä korttia Toistetaan parhaillaan -ikkunassa ylös, nähdäksesi koko toistojonon.</string>
     <string name="rearrange_playing_queue_instruction">Järjestä toistojonoa vetämällä kappaletta sen raitanumerosta.</string>
     <string name="library">Kirjasto</string>
@@ -210,9 +210,9 @@
     <string name="could_not_scan_files">Ei voitu skannata %d tiedostoa.</string>
     <string name="listing_files">Listataan tiedostoja</string>
     <string name="new_start_directory">%s on uusi aloitushakemisto.</string>
-    <string name="app_widget_big_name">pianoB - Iso</string>
-    <string name="app_widget_classic_name">pianoB - Klassikko</string>
-    <string name="app_widget_small_name">pianoB - Pieni</string>
+    <string name="app_widget_big_name">TrackTwo - Iso</string>
+    <string name="app_widget_classic_name">TrackTwo - Klassikko</string>
+    <string name="app_widget_small_name">TrackTwo - Pieni</string>
     <string name="report_an_issue">Raportoi ongelma</string>
     <string name="bug_report_issue">Ongelma</string>
     <string name="login">Kirjaudu sisään</string>

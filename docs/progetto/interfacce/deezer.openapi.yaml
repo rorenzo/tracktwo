@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Deezer API (operazioni usate da pianoB)",
-    "version": "1.0.0-pianob.1",
-    "description": "Ricerca di un artista per nome per l'URL della sua immagine. Da togliere secondo DEC-014. Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: API pubblica di Deezer, search/artist, https://developers.deezer.com/api/search.",
+    "title": "Deezer API (operazioni usate da TrackTwo)",
+    "version": "1.0.0-tracktwo.1",
+    "description": "Ricerca di un artista per nome per l'URL della sua immagine. Da togliere secondo DEC-014. Contratto scritto da TrackTwo per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: API pubblica di Deezer, search/artist, https://developers.deezer.com/api/search.",
     "license": {
       "name": "GPL-3.0-or-later",
       "identifier": "GPL-3.0-or-later"

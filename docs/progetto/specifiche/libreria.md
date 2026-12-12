@@ -22,7 +22,7 @@ Interfacce:
 - configurazione: `normalize_names`, acceso di predefinito, esportabile; cambiarlo avvia una nuova sincronizzazione completa della libreria;
 - precondizione: chiamata con il lucchetto della cache tenuto (come oggi `addSong`).
 
-Dipendenze: usa `java.text.Normalizer`; è usata da `Discography.addSong`. Il resto di pianoB vede solo i valori normalizzati; l'editor dei tag legge i file.
+Dipendenze: usa `java.text.Normalizer`; è usata da `Discography.addSong`. Il resto di TrackTwo vede solo i valori normalizzati; l'editor dei tag legge i file.
 
 Comportamento:
 - **Testo (sempre, anche con l'interruttore spento).** Forma Unicode NFC, come già faceva Vinyl.

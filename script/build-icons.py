@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# pianoB - icons generated from the logo (docs/grafica), GPLv3 like the rest of the project.
+# TrackTwo - icons generated from the logo (docs/grafica), GPLv3 like the rest of the project.
 """
-Generates every icon of pianoB from the logo SVGs in docs/grafica (PB-003):
+Generates every icon of TrackTwo from the logo SVGs in docs/grafica (PB-003):
 
 - adaptive launcher icon: foreground (drawing reduced into the safe zone), background, monochrome
   layer for the themed icons, for each density;
@@ -21,8 +21,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOGO = ROOT / "docs/grafica/pianob-logo.svg"
-MONO = ROOT / "docs/grafica/pianob-logo-monocromatico.svg"
+LOGO = ROOT / "docs/grafica/tracktwo-logo.svg"
+MONO = ROOT / "docs/grafica/tracktwo-logo-monocromatico.svg"
 MAIN_RES = ROOT / "app/src/main/res"
 PROVA_RES = ROOT / "app/src/prova/res"
 PLAY_ICON = ROOT / "app/src/main/ic_launcher-playstore.png"

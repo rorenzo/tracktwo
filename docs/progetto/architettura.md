@@ -1,4 +1,4 @@
-# Architettura di pianoB
+# Architettura di TrackTwo
 
 Documento di architettura (processo comune §5.2). Allineato al codice il 12/12/2026. Il codice Java sta sotto `app/src/main/java/com/poupa/vinylmusicplayer/` (namespace invariato, DEC-007).
 
@@ -6,7 +6,7 @@ Ultimo assegnato: IF-13
 
 ## Contesto
 
-pianoB è un'app Android (minimo Android 8, destinazione Android 16) che riproduce la musica salvata sul telefono, anche da Android Auto. Non ha server propri né account: legge la libreria dal sistema (MediaStore) e dai file, e per biografie, immagini, copertine mancanti, testi e informazioni sui brani interroga servizi web aperti, senza chiavi, inviando solo nomi di artisti, album e brani e la durata. Ogni servizio si spegne con il suo interruttore (PB-041).
+TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che riproduce la musica salvata sul telefono, anche da Android Auto. Non ha server propri né account: legge la libreria dal sistema (MediaStore) e dai file, e per biografie, immagini, copertine mancanti, testi e informazioni sui brani interroga servizi web aperti, senza chiavi, inviando solo nomi di artisti, album e brani e la durata. Ogni servizio si spegne con il suo interruttore (PB-041).
 
 ```
                  ┌──────────────── telefono ────────────────┐
@@ -88,7 +88,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: ricerca di artisti, gruppi di pubblicazioni e registrazioni per nome; dettagli con relazioni
 Modo: sincrona
-Contratto: musicbrainz; versione: 2.0.0-pianob.1; openapi: docs/progetto/interfacce/musicbrainz.openapi.yaml; fonte: MusicBrainz API v2, documentazione https://musicbrainz.org/doc/MusicBrainz_API, nessun contratto pubblicato dal fornitore
+Contratto: musicbrainz; versione: 2.0.0-tracktwo.1; openapi: docs/progetto/interfacce/musicbrainz.openapi.yaml; fonte: MusicBrainz API v2, documentazione https://musicbrainz.org/doc/MusicBrainz_API, nessun contratto pubblicato dal fornitore
 Requisiti: PB-030, PB-043, PB-044, PB-045
 
 ### IF-03 · ListenBrainz
@@ -97,7 +97,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: metadati di un artista, fra cui la sua voce di Wikidata
 Modo: sincrona
-Contratto: listenbrainz; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/listenbrainz.openapi.yaml; fonte: ListenBrainz API 1, documentazione https://listenbrainz.readthedocs.io
+Contratto: listenbrainz; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/listenbrainz.openapi.yaml; fonte: ListenBrainz API 1, documentazione https://listenbrainz.readthedocs.io
 Requisiti: PB-030, PB-045
 
 ### IF-04 · Wikidata
@@ -106,7 +106,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: collegamenti alle voci di Wikipedia e proprietà «immagine» (P18) di una voce
 Modo: sincrona
-Contratto: wikidata; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/wikidata.openapi.yaml; fonte: MediaWiki Action API di Wikidata, documentazione https://www.wikidata.org/w/api.php
+Contratto: wikidata; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/wikidata.openapi.yaml; fonte: MediaWiki Action API di Wikidata, documentazione https://www.wikidata.org/w/api.php
 Requisiti: PB-030, PB-045
 
 ### IF-05 · Wikipedia
@@ -115,7 +115,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: riassunto di una voce
 Modo: sincrona
-Contratto: wikipedia; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/wikipedia.openapi.yaml; fonte: Wikimedia REST API, `page/summary`, documentazione https://en.wikipedia.org/api/rest_v1/
+Contratto: wikipedia; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/wikipedia.openapi.yaml; fonte: Wikimedia REST API, `page/summary`, documentazione https://en.wikipedia.org/api/rest_v1/
 Requisiti: PB-030
 
 ### IF-06 · Cover Art Archive
@@ -124,7 +124,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: immagine del fronte di un gruppo di pubblicazioni
 Modo: sincrona
-Contratto: coverartarchive; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/coverartarchive.openapi.yaml; fonte: Cover Art Archive API, documentazione https://musicbrainz.org/doc/Cover_Art_Archive/API
+Contratto: coverartarchive; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/coverartarchive.openapi.yaml; fonte: Cover Art Archive API, documentazione https://musicbrainz.org/doc/Cover_Art_Archive/API
 Requisiti: PB-030, PB-043
 
 ### IF-07 · Deezer
@@ -133,7 +133,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: ricerca di un artista per nome, URL della sua immagine
 Modo: asincrona
-Contratto: deezer; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/deezer.openapi.yaml; fonte: API pubblica di Deezer, `search/artist`
+Contratto: deezer; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/deezer.openapi.yaml; fonte: API pubblica di Deezer, `search/artist`
 Requisiti: PB-045
 Stato: ritirata
 Motivo: le immagini degli artisti vengono da Wikimedia Commons (PB-045, DEC-014); il codice di Deezer è tolto
@@ -146,7 +146,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: testo semplice e sincronizzato di un brano, cercato per titolo, artista, album e durata
 Modo: sincrona
-Contratto: lrclib; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/lrclib.openapi.yaml; fonte: LRCLIB API, documentazione https://lrclib.net/docs
+Contratto: lrclib; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/lrclib.openapi.yaml; fonte: LRCLIB API, documentazione https://lrclib.net/docs
 Requisiti: PB-042
 
 ### IF-09 · Wikimedia Commons
@@ -155,7 +155,7 @@ Tra: CSCI-INFO → esterno
 Tipo: API HTTP
 Dati: URL in miniatura, autore e licenza di un file
 Modo: sincrona
-Contratto: commons; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/commons.openapi.yaml; fonte: MediaWiki Action API di Wikimedia Commons, `prop=imageinfo`, documentazione https://commons.wikimedia.org/w/api.php
+Contratto: commons; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce/commons.openapi.yaml; fonte: MediaWiki Action API di Wikimedia Commons, `prop=imageinfo`, documentazione https://commons.wikimedia.org/w/api.php
 Requisiti: PB-045
 
 ### IF-10 · Avvisi di riproduzione alle altre app

@@ -209,7 +209,7 @@
     <string name="up_next">"Další "</string>
     <string name="pref_title_now_playing_screen_appearance">Vzhled</string>
     <string name="intro_label">"Úvod "</string>
-    <string name="welcome_to_vinyl_music_player">"Vítejte v pianoB, krásném a lehkém přehrávači pro Android. "</string>
+    <string name="welcome_to_vinyl_music_player">"Vítejte v TrackTwo, krásném a lehkém přehrávači pro Android. "</string>
     <string name="open_playing_queue_instruction">"Potáhněte kartu v obrazovce Právě přehrávané nahoru pro zobrazení celé fronty přehrávání. "</string>
     <string name="rearrange_playing_queue_instruction">"Změňte pořadí fronty přetažením skladby za její číslo. "</string>
     <string name="library">"Knihovna "</string>
@@ -223,10 +223,10 @@
     <string name="could_not_scan_files">Nelze skenovat %d souborů.</string>
     <string name="listing_files">Načítání souborů</string>
     <string name="new_start_directory">%s je nová domovská složka.</string>
-    <string name="app_widget_big_name">pianoB - Velký</string>
-    <string name="app_widget_classic_name">pianoB - Klasický</string>
-    <string name="app_widget_small_name">pianoB - Malý</string>
-    <string name="app_widget_card_name">pianoB - Karta</string>
+    <string name="app_widget_big_name">TrackTwo - Velký</string>
+    <string name="app_widget_classic_name">TrackTwo - Klasický</string>
+    <string name="app_widget_small_name">TrackTwo - Malý</string>
+    <string name="app_widget_card_name">TrackTwo - Karta</string>
     <string name="report_an_issue">Nahlásit problém</string>
     <string name="bug_report_issue">Problém</string>
     <string name="login">Přihlášení</string>

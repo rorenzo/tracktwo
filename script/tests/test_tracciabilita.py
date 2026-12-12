@@ -1,4 +1,4 @@
-# pianoB - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
+# TrackTwo - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
 """Unit tests of script/tracciabilita.py on small fixture trees built in a temporary directory.
 
 Run from the repository root: python3 -I -m unittest discover -s script/tests

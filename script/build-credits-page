@@ -2,7 +2,7 @@
 
 # Fetch the list of maintainers/contributors of Vinyl Music Player from Github,
 # and render it in a HTML page to be included in the about dialog.
-# pianoB comes first with its author; Vinyl Music Player follows as the original project (PB-004, GPLv3).
+# TrackTwo comes first with its author; Vinyl Music Player follows as the original project (PB-004, GPLv3).
 
 # to use: run this shell script from root of android project (before hand, `jq` and `gh` need to be installed in our system - be careful, gh need to be run once before to configure it properly)
 # With SKIP_FETCH=1 the page is rebuilt from the CSV files already in the assets, without network.
@@ -126,16 +126,16 @@ function update_credits_html()
   <body>
 HEADER
 
-  cat << PIANOB
-    <h4>pianoB</h4>
+  cat << TRACKTWO
+    <h4>TrackTwo</h4>
     <div class="big_link">
-      <a href="https://github.com/rorenzo/pianoB">
+      <a href="https://github.com/rorenzo/TrackTwo">
         <p class="without_img"><span>rorenzo</span></p>
       </a>
-      <p>%{@string/credits_pianob_author_summary}</p>
+      <p>%{@string/credits_author_summary}</p>
     </div>
     <hr/>
-PIANOB
+TRACKTWO
 
   cat << MAINTAINERS_PROLOGUE
     <h4>%{@string/credits_vinyl_maintainers}</h4>

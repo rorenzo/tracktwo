@@ -196,7 +196,7 @@
     <string name="up_next">Lejátszási sor</string>
     <string name="pref_title_now_playing_screen_appearance">Megjelenés</string>
     <string name="intro_label">Bevezető</string>
-    <string name="welcome_to_vinyl_music_player">"Üdvözlöm! A pianoB egy szép és kis méretű zenelejátszó Androidra. "</string>
+    <string name="welcome_to_vinyl_music_player">"Üdvözlöm! A TrackTwo egy szép és kis méretű zenelejátszó Androidra. "</string>
     <string name="open_playing_queue_instruction">Húzza fel a kártyát a most játszott képernyőn, hogy megnyissa a lejátszási sort.</string>
     <string name="rearrange_playing_queue_instruction">A lejátszási sort átrendezheti, ha a dalokat a sorszámuknál megfogva húzni kezdi.</string>
     <string name="library">Könyvtár</string>
@@ -209,10 +209,10 @@
     <string name="could_not_scan_files">%d fájl beolvasása nem sikerült.</string>
     <string name="listing_files">Fájlok betöltése</string>
     <string name="new_start_directory">Az új kezdő könyvtár: %s</string>
-    <string name="app_widget_big_name">pianoB - Nagy</string>
-    <string name="app_widget_classic_name">pianoB - Klasszikus</string>
-    <string name="app_widget_small_name">pianoB - Kicsi</string>
-    <string name="app_widget_card_name">pianoB - Kártya</string>
+    <string name="app_widget_big_name">TrackTwo - Nagy</string>
+    <string name="app_widget_classic_name">TrackTwo - Klasszikus</string>
+    <string name="app_widget_small_name">TrackTwo - Kicsi</string>
+    <string name="app_widget_card_name">TrackTwo - Kártya</string>
     <string name="report_an_issue">Hibajelentés</string>
     <string name="bug_report_issue">A hiba részletei</string>
     <string name="login">Bejelentkezés</string>

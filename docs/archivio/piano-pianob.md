@@ -90,9 +90,9 @@ Fonti:
 ## 4. Logo (proposta)
 
 - **File:**
-  - [docs/grafica/pianob-logo.svg](../grafica/pianob-logo.svg): icona a colori 512×512 per Play;
-  - [docs/grafica/pianob-logo-monocromatico.svg](../grafica/pianob-logo-monocromatico.svg): icona a tema e notifica;
-  - [docs/grafica/pianob-logo-anteprima.png](../grafica/pianob-logo-anteprima.png): anteprima a 512, 192, 96, 48 e 32 px, con maschera rotonda e squircle.
+  - [docs/grafica/pianob-logo.svg](../grafica/tracktwo-logo.svg): icona a colori 512×512 per Play;
+  - [docs/grafica/pianob-logo-monocromatico.svg](../grafica/tracktwo-logo-monocromatico.svg): icona a tema e notifica;
+  - [docs/grafica/pianob-logo-anteprima.png](../grafica/tracktwo-logo-anteprima.png): anteprima a 512, 192, 96, 48 e 32 px, con maschera rotonda e squircle.
 - **Idea.** Una musicassetta il cui **lato B** è rotto e sostituito da un disco rigido: è il «piano B».
   - A sinistra: guscio scuro, etichetta con le strisce e la lettera B, bobina con il nastro.
   - Oltre una crepa a zig-zag: alluminio, piatto, braccio della testina, connettore SATA al posto dell'apertura della testina.

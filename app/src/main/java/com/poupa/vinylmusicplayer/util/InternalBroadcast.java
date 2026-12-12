@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat;
  * changes, widget updates).
  *
  * - Sent to the package of the app: another app using the same actions (e.g. Vinyl Music Player installed
- *   next to pianoB, PB-001) neither receives them nor sends them to us.
+ *   next to TrackTwo, PB-001) neither receives them nor sends them to us.
  * - Received by receivers registered as not exported (PB-013): mandatory when targeting Android 14+,
  *   and system broadcasts (e.g. audio becoming noisy) are still delivered to them.
  *

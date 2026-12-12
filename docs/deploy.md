@@ -1,13 +1,13 @@
-# Deploy di pianoB
+# Deploy di TrackTwo
 
-Procedure per portare una versione di pianoB sul telefono del PO e nella traccia di test interno di Google Play (processo comune §5.8, PROC-20). Aggiornato il 12/12/2026.
+Procedure per portare una versione di TrackTwo sul telefono del PO e nella traccia di test interno di Google Play (processo comune §5.8, PROC-20). Aggiornato il 12/12/2026.
 
 ## Ambienti e responsabilità
 
 | Destinazione | Che cosa | Chi esegue | Chi autorizza |
 |---|---|---|---|
-| Telefono del PO, variante `prova` | APK `com.smallsnap.pianob.prova`, installato a mano con `adb` accanto alla versione di Play (PB-008) | il PO, o lo sviluppo che gli consegna l'APK | il PO; un commit di implementazione basta, perché è un ambiente di prova |
-| Google Play, traccia di test interno | bundle `com.smallsnap.pianob`, firmato con la chiave di caricamento del PO (PB-006) | il PO | il PO, da un commit in fase di consuntivo |
+| Telefono del PO, variante `prova` | APK `com.smallsnap.tracktwo.prova`, installato a mano con `adb` accanto alla versione di Play (PB-008) | il PO, o lo sviluppo che gli consegna l'APK | il PO; un commit di implementazione basta, perché è un ambiente di prova |
+| Google Play, traccia di test interno | bundle `com.smallsnap.tracktwo`, firmato con la chiave di caricamento del PO (PB-006) | il PO | il PO, da un commit in fase di consuntivo |
 
 Non ci sono altre destinazioni: niente produzione su Play (fuori perimetro), niente F-Droid.
 
@@ -17,7 +17,7 @@ Il flusso `.github/workflows/ci.yml` parte a ogni push e pull request e a richie
 
 ## Deploy senza CI/CD (emergenza)
 
-Per pianoB è la procedura ordinaria del deploy su Play, perché il flusso CI non pubblica (DEC-006); la esegue e la autorizza il PO, da un commit in fase di consuntivo per Play e da qualunque commit per la variante `prova` (processo §5.8). Si prova al primo caricamento nella traccia di test interno e poi a ogni cambio della configurazione di firma o di Play Console; finché non è provata, la prova è un'attività in `docs/progetto/todo.md`.
+Per TrackTwo è la procedura ordinaria del deploy su Play, perché il flusso CI non pubblica (DEC-006); la esegue e la autorizza il PO, da un commit in fase di consuntivo per Play e da qualunque commit per la variante `prova` (processo §5.8). Si prova al primo caricamento nella traccia di test interno e poi a ogni cambio della configurazione di firma o di Play Console; finché non è provata, la prova è un'attività in `docs/progetto/todo.md`.
 
 Prerequisiti: repository al commit da consegnare, senza modifiche non registrate; JDK 17 o successivo; SDK Android con la piattaforma 37; per Play, `upload-keystore.properties` e la chiave di caricamento fuori dal repository (fase 0 del piano, punto 6).
 
@@ -33,14 +33,14 @@ python3 -I script/verifica-repository.py tutto
 
 1. `./gradlew assembleProvaDebug` (oppure `assembleProvaRelease` per provare la build ottimizzata da R8).
 2. Copia in `dist/<versione>/` con `SHA256SUMS` (cartella esclusa da Git).
-3. Telefono collegato: `adb install -r dist/<versione>/pianoB-1.0.0-prova-debug.apk`. Il nome della versione contiene il commit e l'ora della build.
+3. Telefono collegato: `adb install -r dist/<versione>/TrackTwo-1.0.0-prova-debug.apk`. Il nome della versione contiene il commit e l'ora della build.
 4. In Android Auto, una app non installata da Play compare solo con «Origini sconosciute» attiva nelle impostazioni sviluppatore di Android Auto.
 
 ### Bundle `play` nella traccia di test interno
 
 1. Il commit è in fase di consuntivo; `versionCode` in `app/build.gradle` è maggiore di quello già caricato.
 2. `./gradlew bundlePlayRelease`: il bundle firmato è in `app/build/outputs/bundle/playRelease/`.
-3. Play Console → pianoB → Test interno → Crea nuova release → carica il bundle → note di rilascio dal `CHANGELOG.md` → revisione e avvio.
+3. Play Console → TrackTwo → Test interno → Crea nuova release → carica il bundle → note di rilascio dal `CHANGELOG.md` → revisione e avvio.
 4. Si annota il deploy in `docs/progetto/done.md` con il modello «Deploy» del processo, in un commit che contiene solo questa annotazione.
 
 ## Dopo il deploy

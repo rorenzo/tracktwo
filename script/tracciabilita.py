@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# pianoB - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
-"""Controllo dei collegamenti di pianoB: processo comune §6.2 e §6.3, formati dell'Appendice A.
+# TrackTwo - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
+"""Controllo dei collegamenti di TrackTwo: processo comune §6.2 e §6.3, formati dell'Appendice A.
 
 Usage, from the repository root (Python 3 standard library only):
     python3 -I script/tracciabilita.py                  report, exit code 0

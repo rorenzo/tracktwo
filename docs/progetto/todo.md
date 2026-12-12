@@ -36,7 +36,7 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 - [ ] Normalizzazione all'importazione: `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameNormalizer.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameCanonicalizer.java` (previsto), test in `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/` (previsto) · per PB-046 · chiusa quando: VER-007 passa
 - [ ] Interruttori e modelli dei servizi: `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/OnlineServices.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/LrclibModels.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/CommonsModels.java` (previsto) · per PB-041 · chiusa quando: SPEC-INFO-01 non ha più percorsi previsti
 - [ ] Test dei contratti delle API: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java` (previsto) · per PB-030 · chiusa quando: VER-005 passa
-- [ ] README per il repository pubblico, `.gitignore`, licenza, informativa sulla privacy di pianoB · per PB-050 · chiusa quando: VER-002 e VER-003 passano
+- [ ] README per il repository pubblico, `.gitignore`, licenza, informativa sulla privacy di TrackTwo · per PB-050 · chiusa quando: VER-002 e VER-003 passano
 - [ ] Testi e immagini per la scheda di Play Console, fuori da Git (`dist/play-console/`) · per PB-006 · chiusa quando: il file è consegnato al PO
 - [ ] Revisione indipendente dell'intervento (PROC-11) · per PB-016, PB-042, PB-043, PB-044, PB-045, PB-046, PB-048 · chiusa quando: i rilievi sono accolti o respinti con il motivo
 - [ ] Consuntivo con il rapporto · per VER-001…VER-009 · chiusa quando: il controllo passa in fase di consuntivo

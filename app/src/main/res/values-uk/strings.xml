@@ -171,7 +171,7 @@
     <string name="website">Веб-сайт</string>
     <string name="up_next">До наступного</string>
     <string name="intro_label">Знайомство</string>
-    <string name="welcome_to_vinyl_music_player">"Вітаємо вас у pianoB, красивому та легкому музичному програвачу на Android. "</string>
+    <string name="welcome_to_vinyl_music_player">"Вітаємо вас у TrackTwo, красивому та легкому музичному програвачу на Android. "</string>
     <string name="open_playing_queue_instruction">Свайпніть картку на екрані «Зараз грає» щоб відкрити всю чергу відтворення.</string>
     <string name="rearrange_playing_queue_instruction">Змініть чергу відтворення, перетягнувши пісню за її номер.</string>
     <string name="library">Бібліотека</string>
@@ -184,7 +184,7 @@
     <string name="could_not_scan_files">Не вдалося просканувати %d файлів.</string>
     <string name="listing_files">Лістинг файлів</string>
     <string name="new_start_directory">%s є новий каталог запуску.</string>
-    <string name="app_widget_big_name">pianoB - Великий</string>
-    <string name="app_widget_classic_name">pianoB - Класичний</string>
-    <string name="app_widget_small_name">pianoB - Малий</string>
+    <string name="app_widget_big_name">TrackTwo - Великий</string>
+    <string name="app_widget_classic_name">TrackTwo - Класичний</string>
+    <string name="app_widget_small_name">TrackTwo - Малий</string>
 </resources>

@@ -1,4 +1,4 @@
-# Versions of the build tools and libraries of pianoB, in one place.
+# Versions of the build tools and libraries of TrackTwo, in one place.
 # Updated to the latest stable releases on 12/12/2026 (Google Maven, Maven Central, Gradle plugin portal),
 # checked by `python3 -I script/verifica-repository.py dipendenze --rete` (VER-009, PB-047).
 
