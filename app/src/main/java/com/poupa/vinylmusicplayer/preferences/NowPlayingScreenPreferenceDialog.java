@@ -18,7 +18,8 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
-import com.heinrichreimersoftware.materialintro.view.InkPageIndicator;
+import com.kabouzeid.appthemehelper.util.ATHUtil;
+import com.poupa.vinylmusicplayer.views.PageDots;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.ui.fragments.player.NowPlayingScreen;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
@@ -28,6 +29,7 @@ import com.poupa.vinylmusicplayer.util.ViewUtil;
  * @author Karim Abou Zeid (kabouzeid)
  */
 public class NowPlayingScreenPreferenceDialog extends DialogFragment implements MaterialDialog.SingleButtonCallback, ViewPager.OnPageChangeListener {
+    private PageDots pageIndicator;
 
     private DialogAction whichButtonClicked;
     private int viewPagerPosition;
@@ -46,9 +48,10 @@ public class NowPlayingScreenPreferenceDialog extends DialogFragment implements 
         viewPager.setPageMargin((int) ViewUtil.convertDpToPixel(32, getResources()));
         viewPager.setCurrentItem(PreferenceUtil.getInstance().getNowPlayingScreen().ordinal());
 
-        InkPageIndicator pageIndicator = view.findViewById(R.id.page_indicator);
-        pageIndicator.setViewPager(viewPager);
-        pageIndicator.onPageSelected(viewPager.getCurrentItem());
+        pageIndicator = view.findViewById(R.id.page_indicator);
+        pageIndicator.setCount(NowPlayingScreen.values().length);
+        pageIndicator.setColor(ATHUtil.resolveColor(requireContext(), android.R.attr.textColorPrimary));
+        pageIndicator.setPosition(viewPager.getCurrentItem());
 
         return new MaterialDialog.Builder(getContext())
                 .title(R.string.pref_title_now_playing_screen_appearance)
@@ -74,7 +77,7 @@ public class NowPlayingScreenPreferenceDialog extends DialogFragment implements 
 
     @Override
     public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-
+        if (pageIndicator != null) {pageIndicator.setPosition(position + positionOffset);}
     }
 
     @Override

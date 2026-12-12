@@ -134,10 +134,10 @@
         <activity
             android:name="com.poupa.vinylmusicplayer.ui.activities.intro.AppIntroActivity"
             android:label="@string/intro_label"
-            android:theme="@style/Theme.Intro" />
+            android:theme="@style/Theme.TrackTwo.Slides" />
         <activity
             android:name=".ui.activities.saf.SAFGuideActivity"
-            android:theme="@style/Theme.Intro"/>
+            android:theme="@style/Theme.TrackTwo.Slides"/>
         <activity
             android:name="com.poupa.vinylmusicplayer.ui.activities.bugreport.BugReportActivity"
             android:label="@string/report_an_issue" />

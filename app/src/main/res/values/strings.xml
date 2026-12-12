@@ -454,4 +454,6 @@
     <string name="track_info_not_found">Recording not found on MusicBrainz.</string>
     <string name="pref_title_normalize_names">Normalize names</string>
     <string name="pref_summary_normalize_names">Cleans and unifies artists, albums and titles when the library is imported (spaces, \"feat.\", track numbers in titles, spellings of the same artist), without changing the files. Changing it reads the library again.</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_done">Done</string>
 </resources>

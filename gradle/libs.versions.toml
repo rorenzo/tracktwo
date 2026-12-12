@@ -28,6 +28,7 @@ palette = "1.1.0"
 preference = "1.2.1"
 recyclerview = "1.4.0"
 retrofit = "3.0.0"
+viewpager2 = "1.1.0"
 
 [libraries]
 androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
@@ -42,6 +43,7 @@ androidx-media = { module = "androidx.media:media", version.ref = "media" }
 androidx-palette-ktx = { module = "androidx.palette:palette-ktx", version.ref = "palette" }
 androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
@@ -63,7 +65,6 @@ fastscroll = { module = "com.github.kabouzeid:RecyclerView-FastScroll", version 
 sliding-up-panel = { module = "com.github.kabouzeid:AndroidSlidingUpPanel", version = "6" }
 observablescrollview = { module = "com.github.ksoichiro:android-observablescrollview", version = "1.6.0" }
 advrecyclerview = { module = "com.h6ah4i.android.widget.advrecyclerview:advrecyclerview", version = "0.11.0" }
-material-intro = { module = "com.heinrichreimersoftware:material-intro", version = "2.0.0" }
 jaudiotagger = { module = "com.github.VinylMusicPlayer:jaudiotagger", version = "v3.0.1o" }
 
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }

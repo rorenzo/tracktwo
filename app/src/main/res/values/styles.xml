@@ -56,4 +56,7 @@
         <item name="android:statusBarColor" tools:targetApi="lollipop">@color/splash_background</item>
     </style>
 
+    <!-- Introduction and folder guide (SlidesActivity, PB-048): each page paints its own colour -->
+    <style name="Theme.TrackTwo.Slides" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+
 </resources>

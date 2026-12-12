@@ -382,4 +382,6 @@
     <string name="track_info_not_found">Registrazione non trovata su MusicBrainz.</string>
     <string name="pref_title_normalize_names">Normalizza i nomi</string>
     <string name="pref_summary_normalize_names">Pulisce e uniforma artisti, album e titoli quando la libreria si importa (spazi, «feat.», numeri di traccia nei titoli, grafie dello stesso artista), senza modificare i file. Cambiarlo rilegge la libreria.</string>
+    <string name="intro_next">Avanti</string>
+    <string name="intro_done">Fatto</string>
 </resources>

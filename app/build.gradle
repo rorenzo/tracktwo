@@ -160,6 +160,7 @@ dependencies {
     implementation libs.androidx.palette.ktx
     implementation libs.androidx.preference.ktx
     implementation libs.androidx.recyclerview
+    implementation libs.androidx.viewpager2
 
     // TODO Upgrade to the Kotlin version - the Java one is not maintained
     implementation libs.material.dialogs.core
@@ -188,7 +189,6 @@ dependencies {
         transitive = true
     }
 
-    implementation libs.material.intro
 
     implementation libs.retrofit
     implementation libs.retrofit.gson

@@ -1,56 +1,20 @@
 package com.poupa.vinylmusicplayer.ui.activities.intro;
 
-import android.os.Bundle;
-
-import com.heinrichreimersoftware.materialintro.app.IntroActivity;
-import com.heinrichreimersoftware.materialintro.slide.SimpleSlide;
 import com.poupa.vinylmusicplayer.R;
 
 /**
+ * Introduction shown at the first start.
+ *
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class AppIntroActivity extends IntroActivity {
-
+public class AppIntroActivity extends SlidesActivity {
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        setButtonCtaVisible(true);
-        setButtonNextVisible(false);
-        setButtonBackVisible(false);
-
-        setButtonCtaTintMode(BUTTON_CTA_TINT_MODE_TEXT);
-
-        addSlide(new SimpleSlide.Builder()
-                .title(R.string.app_name)
-                .description(R.string.welcome_to_vinyl_music_player)
-                .image(R.drawable.icon_web)
-                .background(R.color.md_blue_grey_100)
-                .backgroundDark(R.color.md_blue_grey_200)
-                .layout(R.layout.fragment_simple_slide_large_image)
-                .build());
-        addSlide(new SimpleSlide.Builder()
-                .title(R.string.label_playing_queue)
-                .description(R.string.open_playing_queue_instruction)
-                .image(R.drawable.tutorial_queue_swipe_up)
-                .background(R.color.md_deep_purple_500)
-                .backgroundDark(R.color.md_deep_purple_600)
-                .layout(R.layout.fragment_simple_slide_large_image)
-                .build());
-        addSlide(new SimpleSlide.Builder()
-                .title(R.string.label_playing_queue)
-                .description(R.string.rearrange_playing_queue_instruction)
-                .image(R.drawable.tutorial_rearrange_queue)
-                .background(R.color.md_indigo_500)
-                .backgroundDark(R.color.md_indigo_600)
-                .layout(R.layout.fragment_simple_slide_large_image)
-                .build());
-    }
-
-    @Override
-    protected void onPostCreate(@androidx.annotation.Nullable Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-        // Edge to edge from Android 15: the buttons at the bottom stay above the navigation bar
-        com.poupa.vinylmusicplayer.util.SystemBarInsets.keepContentClearOfNavigationBar(this);
+    protected void addSlides() {
+        addSlide(new Slide(getText(R.string.app_name), getText(R.string.welcome_to_vinyl_music_player),
+                R.drawable.icon_web, R.color.md_blue_grey_100));
+        addSlide(new Slide(getText(R.string.label_playing_queue), getText(R.string.open_playing_queue_instruction),
+                R.drawable.tutorial_queue_swipe_up, R.color.md_deep_purple_500));
+        addSlide(new Slide(getText(R.string.label_playing_queue), getText(R.string.rearrange_playing_queue_instruction),
+                R.drawable.tutorial_rearrange_queue, R.color.md_indigo_500));
     }
 }
