@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableSwipeableItemViewHolder;
+import androidx.recyclerview.widget.RecyclerView;
 import com.poupa.vinylmusicplayer.databinding.ItemGridBinding;
 import com.poupa.vinylmusicplayer.databinding.ItemGridCardHorizontalBinding;
 import com.poupa.vinylmusicplayer.databinding.ItemListBinding;
@@ -22,7 +22,7 @@ import com.poupa.vinylmusicplayer.views.TouchInterceptHorizontalScrollView;
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class MediaEntryViewHolder extends AbstractDraggableSwipeableItemViewHolder implements View.OnClickListener, View.OnLongClickListener {
+public class MediaEntryViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener {
     @Nullable
     public final FrameLayout dummyContainer;
 
@@ -203,11 +203,6 @@ public class MediaEntryViewHolder extends AbstractDraggableSwipeableItemViewHold
         final View itemView = binding.getRoot();
         itemView.setOnClickListener(this);
         itemView.setOnLongClickListener(this);
-    }
-
-    @Override
-    public View getSwipeableContainerView() {
-        return null;
     }
 
     protected void setImageTransitionName(@NonNull String transitionName) {

@@ -64,7 +64,6 @@ app-theme-helper = { module = "com.github.kabouzeid:app-theme-helper", version =
 fastscroll = { module = "com.github.kabouzeid:RecyclerView-FastScroll", version = "1.0.16-kmod" }
 sliding-up-panel = { module = "com.github.kabouzeid:AndroidSlidingUpPanel", version = "6" }
 observablescrollview = { module = "com.github.ksoichiro:android-observablescrollview", version = "1.6.0" }
-advrecyclerview = { module = "com.h6ah4i.android.widget.advrecyclerview:advrecyclerview", version = "0.11.0" }
 jaudiotagger = { module = "com.github.VinylMusicPlayer:jaudiotagger", version = "v3.0.1o" }
 
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }

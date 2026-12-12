@@ -112,14 +112,6 @@ public class FlatPlayerFragment extends AbsPlayerFragment implements SlidingUpPa
     }
 
     @Override
-    public void onPause() {
-        if (recyclerViewDragDropManager != null) {
-            recyclerViewDragDropManager.cancelDrag();
-        }
-        super.onPause();
-    }
-
-    @Override
     public void onResume() {
         super.onResume();
         checkToggleToolbar(toolbarContainer);

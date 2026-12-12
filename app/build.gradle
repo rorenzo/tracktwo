@@ -182,13 +182,6 @@ dependencies {
     implementation libs.material
     implementation libs.gson
 
-    implementation(libs.advrecyclerview) {
-        artifact {
-            type = 'aar'
-        }
-        transitive = true
-    }
-
 
     implementation libs.retrofit
     implementation libs.retrofit.gson
@@ -196,7 +189,6 @@ dependencies {
     implementation libs.okio
 
     implementation libs.commonmark
-
 
     implementation libs.jaudiotagger
 

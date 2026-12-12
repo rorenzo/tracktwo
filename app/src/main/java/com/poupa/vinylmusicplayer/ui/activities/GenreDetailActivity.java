@@ -13,7 +13,6 @@ import androidx.loader.content.Loader;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.util.ColorUtil;
 import com.kabouzeid.appthemehelper.util.MaterialValueHelper;
@@ -48,7 +47,6 @@ public class GenreDetailActivity extends AbsSlidingMusicPanelActivity
 
     private SongAdapter adapter;
 
-    private RecyclerView.Adapter wrappedAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,10 +167,6 @@ public class GenreDetailActivity extends AbsSlidingMusicPanelActivity
     protected void onDestroy() {
         layoutBinding.recyclerView.setAdapter(null);
 
-        if (wrappedAdapter != null) {
-            WrapperAdapterUtils.releaseAll(wrappedAdapter);
-            wrappedAdapter = null;
-        }
         adapter = null;
 
         super.onDestroy();

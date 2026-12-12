@@ -23,12 +23,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator;
-import com.h6ah4i.android.widget.advrecyclerview.animator.GeneralItemAnimator;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.RecyclerViewSwipeManager;
-import com.h6ah4i.android.widget.advrecyclerview.touchguard.RecyclerViewTouchActionGuardManager;
-import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils;
 import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.adapter.song.PlayingQueueAdapter;
@@ -39,6 +33,7 @@ import com.poupa.vinylmusicplayer.dialogs.SleepTimerDialog;
 import com.poupa.vinylmusicplayer.dialogs.SongDetailDialog;
 import com.poupa.vinylmusicplayer.dialogs.SongShareDialog;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
+import com.poupa.vinylmusicplayer.helper.ReorderTouchHelper;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
@@ -61,9 +56,8 @@ public abstract class AbsPlayerFragment
     private Callbacks callbacks;
 
     protected PlayingQueueAdapter playingQueueAdapter;
-    private RecyclerView.Adapter wrappedAdapter;
-    protected RecyclerViewDragDropManager recyclerViewDragDropManager;
-    private RecyclerViewSwipeManager recyclerViewSwipeManager;
+    /** Drag to reorder and swipe to remove in the queue (PB-048) */
+    private ReorderTouchHelper queueTouchHelper;
     protected LinearLayoutManager layoutManager;
 
     @Override
@@ -83,46 +77,22 @@ public abstract class AbsPlayerFragment
     }
 
     protected void setUpRecyclerView(RecyclerView recyclerView, final SlidingUpPanelLayout slidingUpPanelLayout) {
-        RecyclerViewTouchActionGuardManager recyclerViewTouchActionGuardManager = new RecyclerViewTouchActionGuardManager();
-        recyclerViewSwipeManager = new RecyclerViewSwipeManager();
-        recyclerViewDragDropManager = new RecyclerViewDragDropManager();
-
-        final GeneralItemAnimator animator = new DraggableItemAnimator();
-
-        // Change animations are enabled by default since support-v7-recyclerview v22.
-        // Disable the change animation in order to make turning back animation of swiped item works properly.
-        animator.setSupportsChangeAnimations(false);
-
         playingQueueAdapter = new PlayingQueueAdapter(
                 ((AbsThemeActivity) requireActivity()),
                 MusicPlayerRemote.getPlayingQueue(),
                 MusicPlayerRemote.getPosition(),
                 false,
                 null);
-        wrappedAdapter = recyclerViewDragDropManager.createWrappedAdapter(playingQueueAdapter);
-        wrappedAdapter = recyclerViewSwipeManager.createWrappedAdapter(wrappedAdapter);
+        queueTouchHelper = new ReorderTouchHelper(playingQueueAdapter);
+        // Before the list builds its items: each item takes its drag handle from the adapter.
+        // While an item is swiped, the sliding panel must not take the finger
+        playingQueueAdapter.setTouchHelper(queueTouchHelper, swiping -> slidingUpPanelLayout.setTouchEnabled(!swiping));
 
         layoutManager = new LinearLayoutManager(getActivity());
 
         recyclerView.setLayoutManager(layoutManager);
-        recyclerView.setAdapter(wrappedAdapter);
-        recyclerView.setItemAnimator(animator);
-
-        recyclerViewTouchActionGuardManager.attachRecyclerView(recyclerView);
-        recyclerViewSwipeManager.attachRecyclerView(recyclerView);
-        recyclerViewDragDropManager.attachRecyclerView(recyclerView);
-
-        recyclerViewSwipeManager.setOnItemSwipeEventListener(new RecyclerViewSwipeManager.OnItemSwipeEventListener() {
-            @Override
-            public void onItemSwipeStarted(int i) {
-                slidingUpPanelLayout.setTouchEnabled(false);
-            }
-
-            @Override
-            public void onItemSwipeFinished(int i, int i1, int i2) {
-                slidingUpPanelLayout.setTouchEnabled(true);
-            }
-        });
+        recyclerView.setAdapter(playingQueueAdapter);
+        queueTouchHelper.attachToRecyclerView(recyclerView);
 
         layoutManager.scrollToPositionWithOffset(MusicPlayerRemote.getPosition() + 1, 0);
     }
@@ -231,29 +201,20 @@ public abstract class AbsPlayerFragment
     }
 
     public void onShow(){
-        recyclerViewDragDropManager.setCheckCanDropEnabled(true);
+        // Nothing to arm: the queue reacts to the finger only when it is on screen
     }
 
     public void onHide(){
-        recyclerViewDragDropManager.setCheckCanDropEnabled(false);
-        recyclerViewSwipeManager.cancelSwipe();
+        // A drag or swipe in progress ends with the finger; nothing to cancel by hand
     }
 
     @Override
     public void onDestroyView() {
-        if (recyclerViewDragDropManager != null) {
-            recyclerViewDragDropManager.release();
-            recyclerViewDragDropManager = null;
+        if (queueTouchHelper != null) {
+            queueTouchHelper.detach();
+            queueTouchHelper = null;
         }
-        if (recyclerViewSwipeManager != null) {
-            recyclerViewSwipeManager.release();
-            recyclerViewSwipeManager = null;
-        }
-
-        if (wrappedAdapter != null) {
-            WrapperAdapterUtils.releaseAll(wrappedAdapter);
-            wrappedAdapter = null;
-        }
+        if (playingQueueAdapter != null) {playingQueueAdapter.setTouchHelper(null, null);}
         playingQueueAdapter = null;
         layoutManager = null;
         super.onDestroyView();

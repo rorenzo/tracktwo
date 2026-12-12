@@ -14,10 +14,6 @@ import androidx.loader.content.Loader;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.h6ah4i.android.widget.advrecyclerview.animator.GeneralItemAnimator;
-import com.h6ah4i.android.widget.advrecyclerview.animator.RefactoredDefaultItemAnimator;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager;
-import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.util.ColorUtil;
 import com.kabouzeid.appthemehelper.util.MaterialValueHelper;
@@ -28,6 +24,7 @@ import com.poupa.vinylmusicplayer.adapter.song.SongAdapter;
 import com.poupa.vinylmusicplayer.databinding.ActivityPlaylistDetailBinding;
 import com.poupa.vinylmusicplayer.databinding.SlidingMusicPanelLayoutBinding;
 import com.poupa.vinylmusicplayer.helper.menu.MenuHelper;
+import com.poupa.vinylmusicplayer.helper.ReorderTouchHelper;
 import com.poupa.vinylmusicplayer.helper.menu.PlaylistMenuHelper;
 import com.poupa.vinylmusicplayer.interfaces.LoaderIds;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
@@ -64,8 +61,8 @@ public class PlaylistDetailActivity
 
     private SongAdapter adapter;
 
-    private RecyclerView.Adapter wrappedAdapter;
-    private RecyclerViewDragDropManager recyclerViewDragDropManager;
+    /** Drag to reorder the songs of a playlist (PB-048) */
+    private ReorderTouchHelper touchHelper;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -112,28 +109,23 @@ public class PlaylistDetailActivity
             adapter = new PlaylistSongAdapter(this, new ArrayList<>(), false, holder);
             layoutBinding.recyclerView.setAdapter(adapter);
         } else {
-            recyclerViewDragDropManager = new RecyclerViewDragDropManager();
-            final GeneralItemAnimator animator = new RefactoredDefaultItemAnimator();
-            adapter = new OrderablePlaylistSongAdapter(
+            final OrderablePlaylistSongAdapter orderable = new OrderablePlaylistSongAdapter(
                     this,
                     playlist.id,
                     new ArrayList<>(),
                     false,
                     holder,
                     (fromPosition, toPosition) -> {
-                        if (PlaylistsUtil.moveItem(playlist.id, fromPosition, toPosition)) {
-                            final List<Song> dataSet = (List<Song>)adapter.getDataSet();
-                            final Song song = dataSet.remove(fromPosition);
-                            dataSet.add(toPosition, song);
-                            adapter.notifyItemMoved(fromPosition, toPosition);
+                        // The list on screen is already in the new order: store it, or read the playlist again
+                        if (!PlaylistsUtil.moveItem(playlist.id, fromPosition, toPosition)) {
+                            LoaderManager.getInstance(this).restartLoader(LOADER_ID, null, this);
                         }
                     });
-            wrappedAdapter = recyclerViewDragDropManager.createWrappedAdapter(adapter);
-
-            layoutBinding.recyclerView.setAdapter(wrappedAdapter);
-            layoutBinding.recyclerView.setItemAnimator(animator);
-
-            recyclerViewDragDropManager.attachRecyclerView(layoutBinding.recyclerView);
+            adapter = orderable;
+            touchHelper = new ReorderTouchHelper(orderable);
+            orderable.setTouchHelper(touchHelper); // before the items are built: they take their drag handles
+            layoutBinding.recyclerView.setAdapter(adapter);
+            touchHelper.attachToRecyclerView(layoutBinding.recyclerView);
         }
 
         adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
@@ -243,26 +235,19 @@ public class PlaylistDetailActivity
 
     @Override
     public void onPause() {
-        if (recyclerViewDragDropManager != null) {
-            recyclerViewDragDropManager.cancelDrag();
-        }
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
-        if (recyclerViewDragDropManager != null) {
-            recyclerViewDragDropManager.release();
-            recyclerViewDragDropManager = null;
+        if (touchHelper != null) {
+            touchHelper.detach();
+            touchHelper = null;
         }
 
         layoutBinding.recyclerView.setItemAnimator(null);
         layoutBinding.recyclerView.setAdapter(null);
 
-        if (wrappedAdapter != null) {
-            WrapperAdapterUtils.releaseAll(wrappedAdapter);
-            wrappedAdapter = null;
-        }
         adapter = null;
 
         super.onDestroy();

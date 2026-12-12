@@ -6,14 +6,13 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.h6ah4i.android.widget.advrecyclerview.draggable.DraggableItemAdapter;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.ItemDraggableRange;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.annotation.DraggableItemStateFlags;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ItemGridBinding;
 import com.poupa.vinylmusicplayer.databinding.ItemListBinding;
 import com.poupa.vinylmusicplayer.dialogs.RemoveFromPlaylistDialog;
+import com.poupa.vinylmusicplayer.helper.ReorderTouchHelper;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.misc.queue.IndexedSong;
 import com.poupa.vinylmusicplayer.model.Song;
@@ -23,6 +22,7 @@ import com.poupa.vinylmusicplayer.util.ViewUtil;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -30,7 +30,7 @@ import java.util.Map;
  */
 public class OrderablePlaylistSongAdapter
         extends PlaylistSongAdapter
-        implements DraggableItemAdapter<AbsOffsetSongAdapter.ViewHolder>
+        implements ReorderTouchHelper.Host
 {
     final long playlistId;
     final OnMoveItemListener onMoveItemListener;
@@ -88,57 +88,65 @@ public class OrderablePlaylistSongAdapter
         super.onMultipleItemAction(menuItem, selection);
     }
 
+    /** Set by the playlist screen when it attaches the touch helper: drag handle and cover start a drag */
+    @Nullable
+    private ReorderTouchHelper touchHelper;
+
+    public void setTouchHelper(@Nullable final ReorderTouchHelper touchHelper) {
+        this.touchHelper = touchHelper;
+    }
+
+    // ---- ReorderTouchHelper.Host (PB-048); position 0 is the header (OFFSET_ITEM)
+
     @Override
-    public boolean onCheckCanStartDrag(AbsOffsetSongAdapter.ViewHolder holder, int position, int x, int y) {
-        if (holder instanceof ViewHolder) {
-            return onMoveItemListener != null && position > 0 &&
-                    (ViewUtil.hitTest(holder.dragView, x, y) || ViewUtil.hitTest(holder.image, x, y));
-        } else {
-            return false;
+    public boolean canDrag(@NonNull final RecyclerView.ViewHolder holder) {
+        return (holder instanceof ViewHolder) && (onMoveItemListener != null) && (holder.getBindingAdapterPosition() > 0);
+    }
+
+    @Override
+    public boolean canDropAt(final int position) {
+        return position > 0;
+    }
+
+    @Override
+    public boolean canSwipe(@NonNull final RecyclerView.ViewHolder holder, final float x, final float y) {
+        return false;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void onDragMove(final int from, final int to) {
+        final List<Song> songs = (List<Song>) dataSet;
+        songs.add(to - 1, songs.remove(from - 1));
+        notifyItemMoved(from, to);
+    }
+
+    @Override
+    public void onDragDone(final int from, final int to) {
+        if (onMoveItemListener != null) {
+            onMoveItemListener.onMoveItem(from - 1, to - 1);
         }
     }
 
     @Override
-    public ItemDraggableRange onGetItemDraggableRange(AbsOffsetSongAdapter.ViewHolder holder, int position) {
-        return new ItemDraggableRange(1, dataSet.size());
-    }
+    public void onSwiped(@NonNull final RecyclerView.ViewHolder holder, final int position) {}
 
-    @Override
-    public void onMoveItem(int fromPosition, int toPosition) {
-        if (onMoveItemListener != null && fromPosition != toPosition) {
-            onMoveItemListener.onMoveItem(fromPosition - 1, toPosition - 1);
-        }
-    }
-
-    @Override
-    public boolean onCheckCanDrop(int draggingPosition, int dropPosition) {
-        return dropPosition > 0;
-    }
-
-    @Override
-    public void onItemDragStarted(int position) {
-        notifyDataSetChanged();
-    }
-
-    @Override
-    public void onItemDragFinished(int fromPosition, int toPosition, boolean result) {
-        notifyDataSetChanged();
-    }
-
+    /** Called once when a dragged song is dropped, with positions in the playlist (the list on screen is already moved) */
     public interface OnMoveItemListener {
         void onMoveItem(int fromPosition, int toPosition);
     }
 
     public class ViewHolder extends PlaylistSongAdapter.ViewHolder {
-        @DraggableItemStateFlags
-        private int mDragStateFlags;
-
         public ViewHolder(@NonNull ItemListBinding binding) {
             super(binding);
             if (onMoveItemListener != null) {
                 dragView.setVisibility(View.VISIBLE);
 
                 ThemeStyleUtil.getInstance().setDragView((AppCompatImageView)dragView);
+                if (touchHelper != null) {
+                    touchHelper.setDragHandle(this, dragView);
+                    if (image != null) {touchHelper.setDragHandle(this, image);}
+                }
             } else {
                 dragView.setVisibility(View.GONE);
             }
@@ -165,15 +173,5 @@ public class OrderablePlaylistSongAdapter
             return super.onSongMenuItemClick(item);
         }
 
-        @Override
-        public void setDragStateFlags(@DraggableItemStateFlags int flags) {
-            mDragStateFlags = flags;
-        }
-
-        @Override
-        @DraggableItemStateFlags
-        public int getDragStateFlags() {
-            return mDragStateFlags;
-        }
     }
 }

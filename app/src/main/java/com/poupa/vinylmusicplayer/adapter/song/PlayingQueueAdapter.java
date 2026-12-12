@@ -12,23 +12,16 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.DraggableItemAdapter;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.ItemDraggableRange;
-import com.h6ah4i.android.widget.advrecyclerview.draggable.annotation.DraggableItemStateFlags;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.SwipeableItemAdapter;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.SwipeableItemConstants;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.action.SwipeResultAction;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.action.SwipeResultActionDefault;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.action.SwipeResultActionRemoveItem;
-import com.h6ah4i.android.widget.advrecyclerview.swipeable.annotation.SwipeableItemResults;
 import com.kabouzeid.appthemehelper.util.ATHUtil;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ItemGridBinding;
 import com.poupa.vinylmusicplayer.databinding.ItemListBinding;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
+import com.poupa.vinylmusicplayer.helper.ReorderTouchHelper;
 import com.poupa.vinylmusicplayer.interfaces.PaletteColorHolder;
 import com.poupa.vinylmusicplayer.misc.queue.IndexedSong;
 import com.poupa.vinylmusicplayer.model.Song;
@@ -36,13 +29,13 @@ import com.poupa.vinylmusicplayer.ui.activities.base.AbsThemeActivity;
 import com.poupa.vinylmusicplayer.util.PlayingSongDecorationUtil;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
  */
-public class PlayingQueueAdapter extends SongAdapter
-        implements DraggableItemAdapter<PlayingQueueAdapter.ViewHolder>, SwipeableItemAdapter<PlayingQueueAdapter.ViewHolder> {
+public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelper.Host {
 
     private static final int HISTORY = 0;
     private static final int CURRENT = 1;
@@ -54,8 +47,16 @@ public class PlayingQueueAdapter extends SongAdapter
 
     private int current;
 
+    /** Set by the player when it attaches the touch helper: the track number of each item is its drag handle */
+    @Nullable
+    private ReorderTouchHelper touchHelper;
+    /** Locks the sliding panel while an item is swiped */
+    @Nullable
+    private java.util.function.Consumer<Boolean> onSwipeStateChanged;
+
     public PlayingQueueAdapter(@NonNull final AbsThemeActivity activity, List<? extends Song> dataSet, int current, boolean usePalette, @Nullable PaletteColorHolder palette) {
-        super(activity, dataSet, R.layout.item_list, usePalette, palette);
+        // A copy: the queue of the service is its own list, and a drag moves items on screen before the drop
+        super(activity, new ArrayList<>(dataSet), R.layout.item_list, usePalette, palette);
         this.showAlbumImage = false; // We don't want to load it in this adapter
         this.current = current;
     }
@@ -103,7 +104,7 @@ public class PlayingQueueAdapter extends SongAdapter
     }
 
     public void swapDataSet(List<? extends Song> dataSet, int position) {
-        this.dataSet = dataSet;
+        this.dataSet = new ArrayList<>(dataSet); // see the constructor
         current = position;
         notifyDataSetChanged();
     }
@@ -132,96 +133,76 @@ public class PlayingQueueAdapter extends SongAdapter
         }
     }
 
+    public void setTouchHelper(@Nullable final ReorderTouchHelper touchHelper,
+                               @Nullable final java.util.function.Consumer<Boolean> onSwipeStateChanged) {
+        this.touchHelper = touchHelper;
+        this.onSwipeStateChanged = onSwipeStateChanged;
+    }
+
+    // ---- ReorderTouchHelper.Host (PB-048)
+
     @Override
-    public boolean onCheckCanStartDrag(ViewHolder holder, int position, int x, int y) {
-        return ViewUtil.hitTest(holder.imageText, x, y);
+    public boolean canDrag(@NonNull final RecyclerView.ViewHolder holder) {
+        return holder instanceof ViewHolder;
     }
 
     @Override
-    public ItemDraggableRange onGetItemDraggableRange(ViewHolder holder, int position) {
-        return null;
-    }
-
-    public void onItemDragStarted(int position) {
-        notifyDataSetChanged();
-    }
-
-    @Override
-    public void onItemDragFinished(int fromPosition, int toPosition, boolean result) {
-        notifyDataSetChanged();
-    }
-
-    @Override
-    public void onMoveItem(int fromPosition, int toPosition) {
-        MusicPlayerRemote.moveSong(fromPosition, toPosition);
-    }
-
-    @Override
-    public boolean onCheckCanDrop(int draggingPosition, int dropPosition) {
+    public boolean canDropAt(final int position) {
         return true;
     }
 
     @Override
-    public int onGetSwipeReactionType(ViewHolder holder, int position, int x, int y) {
-        // Get a Rect containing the coordinates of the titleScrollView that may be scrolled
-        Rect scrollViewRect = holder.titleScrollview.getScrollViewRect();
-
-        // Handle the 16dp margin top
-        float pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
+    public boolean canSwipe(@NonNull final RecyclerView.ViewHolder viewHolder, final float x, final float y) {
+        if (!(viewHolder instanceof ViewHolder)) {return false;}
+        final ViewHolder holder = (ViewHolder) viewHolder;
+        // Not from the drag handle (the track number on the left)
+        if ((holder.imageText != null) && ViewUtil.hitTest(holder.imageText, (int) x, (int) y)) {return false;}
+        // Not from a title long enough to scroll sideways: the finger scrolls it
+        final Rect scrollViewRect = holder.titleScrollview.getScrollViewRect();
+        final float margin = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
                 holder.titleScrollview.getContext().getResources().getDisplayMetrics());
-
-        // Was the titleScrollView touched?
-        boolean touchedScrollView =
-                x > scrollViewRect.left && x < scrollViewRect.right &&
-                        y < (scrollViewRect.bottom - scrollViewRect.top + pixels);
-
-        // Check if the left part of the song, that can be dragged to rearrange the songs,
-        // was touched: if yes, do not allow swiping
-        boolean onCheckCanStartDrag = onCheckCanStartDrag(holder, position, x, y);
-
-        // Is the current title horizontally scrollable?
-        boolean isScrollable = holder.titleScrollview.isScrollable();
-
-        // If the left part was touched, or the titleScrollView was touched: forbid swiping
-        if (onCheckCanStartDrag || isScrollable && touchedScrollView) {
-            return SwipeableItemConstants.REACTION_CAN_NOT_SWIPE_BOTH_H;
-        } else {
-            // Else, allow swiping
-            return SwipeableItemConstants.REACTION_CAN_SWIPE_BOTH_H;
-        }
+        final boolean touchedScrollView = (x > scrollViewRect.left) && (x < scrollViewRect.right)
+                && (y < (scrollViewRect.bottom - scrollViewRect.top + margin));
+        return !(holder.titleScrollview.isScrollable() && touchedScrollView);
     }
 
     @Override
-    public void onSwipeItemStarted(ViewHolder holder, int position) {
+    @SuppressWarnings("unchecked")
+    public void onDragMove(final int from, final int to) {
+        final List<Song> songs = (List<Song>) dataSet;
+        songs.add(to, songs.remove(from));
+        notifyItemMoved(from, to);
     }
 
     @Override
-    public void onSetSwipeBackground(ViewHolder holder, int i, int i1) {
-        Integer color = getBackgroundColor(activity);
-
-        if (color != null) {
-            holder.itemView.setBackgroundColor(color);
-        } else {
-            holder.itemView.setBackgroundColor(ATHUtil.resolveColor(activity, R.attr.cardBackgroundColor));
-        }
-        holder.dummyContainer.setBackgroundColor(ATHUtil.resolveColor(activity, R.attr.cardBackgroundColor));
+    public void onDragDone(final int from, final int to) {
+        // The service sends the new queue, which replaces the list on screen
+        MusicPlayerRemote.moveSong(from, to);
     }
 
     @Override
-    public SwipeResultAction onSwipeItem(ViewHolder holder, int position, @SwipeableItemResults int result) {
-        if (result == SwipeableItemConstants.RESULT_CANCELED) {
-            return new SwipeResultActionDefault();
-        } else {
-            return new SwipedResultActionRemoveItem(this, position, activity);
-        }
+    public void onSwipeStateChanged(final boolean swiping) {
+        if (onSwipeStateChanged != null) {onSwipeStateChanged.accept(swiping);}
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void onSwiped(@NonNull final RecyclerView.ViewHolder holder, final int position) {
+        final IndexedSong songToRemove = MusicPlayerRemote.getIndexedSongAt(position);
+        final boolean isPlayingSongToRemove = MusicPlayerRemote.isPlaying(songToRemove);
+        initializeSnackBar(this, position, activity, isPlayingSongToRemove);
+        setSongToRemove(songToRemove);
+        // Off the list on screen at once, then the service sends the queue without it
+        ((List<Song>) dataSet).remove(position);
+        notifyItemRemoved(position);
+        MusicPlayerRemote.removeFromQueue(position);
     }
 
     public class ViewHolder extends SongAdapter.ViewHolder {
-        @DraggableItemStateFlags
-        private int mDragStateFlags;
-
         public ViewHolder(@NonNull ItemListBinding binding) {
             super(binding);
+            // The track number on the left is the drag handle (PB-048)
+            if ((touchHelper != null) && (imageText != null)) {touchHelper.setDragHandle(this, imageText);}
         }
 
         public ViewHolder(@NonNull ItemGridBinding binding) {
@@ -244,48 +225,6 @@ public class PlayingQueueAdapter extends SongAdapter
             return super.onSongMenuItemClick(item);
         }
 
-        @Override
-        public void setDragStateFlags(int flags) {
-            mDragStateFlags = flags;
-        }
-
-        @Override
-        public int getDragStateFlags() {
-            return mDragStateFlags;
-        }
-
-        @Override
-        public View getSwipeableContainerView() {
-            return dummyContainer;
-        }
-    }
-
-    static class SwipedResultActionRemoveItem extends SwipeResultActionRemoveItem {
-        private final PlayingQueueAdapter adapter;
-        private final int position;
-        private final AppCompatActivity activity;
-
-        public SwipedResultActionRemoveItem(PlayingQueueAdapter adapter, int position, AppCompatActivity activity) {
-            this.adapter = adapter;
-            this.position = position;
-            this.activity = activity;
-        }
-
-        @Override
-        protected void onPerformAction() {
-            currentlyShownSnackbar = null;
-        }
-        @Override
-        protected void onSlideAnimationEnd() {
-            IndexedSong songToRemove = MusicPlayerRemote.getIndexedSongAt(position);
-            boolean isPlayingSongToRemove = MusicPlayerRemote.isPlaying(songToRemove);
-
-            initializeSnackBar(adapter, position, activity, isPlayingSongToRemove);
-
-            //Swipe animation is much smoother when we do the heavy lifting after it's completed
-            adapter.setSongToRemove(songToRemove);
-            MusicPlayerRemote.removeFromQueue(position);
-        }
     }
 
     private static Integer getBackgroundColor(AppCompatActivity activity){
