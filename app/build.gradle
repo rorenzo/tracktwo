@@ -195,10 +195,7 @@ dependencies {
     implementation libs.okhttp
     implementation libs.okio
 
-    implementation libs.markwon.core
-    implementation libs.markwon.html
-    implementation libs.markwon.image.glide
-    implementation libs.markwon.linkify
+    implementation libs.commonmark
 
 
     implementation libs.jaudiotagger
