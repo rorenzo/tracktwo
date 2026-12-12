@@ -72,6 +72,9 @@ public class ArtistDetailActivity
     private Artist artist;
     @Nullable
     String biography;
+    /** Credit of the image from Wikimedia Commons, shown under the biography (PB-045) */
+    @Nullable
+    private String imageCredit;
     MarkdownViewDialog biographyDialog;
     HorizontalAlbumAdapter albumAdapter;
     private ArtistSongAdapter songAdapter;
@@ -186,14 +189,32 @@ public class ArtistDetailActivity
             biography = result;
             if (!OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA) && (biographyDialog != null)) {
                 // Downloaded on demand: the dialog is open and waiting
-                if (biography != null) {
-                    biographyDialog.setMarkdownContent(this, biography);
+                if (biographyWithCredit() != null) {
+                    biographyDialog.setMarkdownContent(this, biographyWithCredit());
                 } else {
                     biographyDialog.dismiss();
                     SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
                 }
             }
         });
+    }
+
+    /** Credit of the image of the artist from Wikimedia Commons (PB-045): what the licences ask to show */
+    private void loadImageCredit() {
+        imageCredit = null;
+        final Artist requested = artist;
+        MusicInfoRepository.getInstance(this).loadArtistImageCredit(artist.getName(), getString(R.string.artist_image_credit_label), result -> {
+            if (isFinishing() || isDestroyed() || (requested != artist)) {return;}
+            imageCredit = result;
+        });
+    }
+
+    /** @return the biography followed by the credit of the image; either may be missing; null if both are */
+    @Nullable
+    private String biographyWithCredit() {
+        if (imageCredit == null) {return biography;}
+        if (biography == null) {return imageCredit;}
+        return biography + "\n\n" + imageCredit;
     }
 
     private void loadArtistImage() {
@@ -300,8 +321,8 @@ public class ArtistDetailActivity
                         .build();
             }
             if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) { // wiki should've been already downloaded
-                if (biography != null) {
-                    biographyDialog.setMarkdownContent(this, biography);
+                if (biographyWithCredit() != null) {
+                    biographyDialog.setMarkdownContent(this, biographyWithCredit());
                     biographyDialog.show();
                 } else {
                     SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
@@ -309,6 +330,9 @@ public class ArtistDetailActivity
             } else if (OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) { // force download
                 biographyDialog.show();
                 loadBiography();
+            } else if (imageCredit != null) { // biographies off (PB-041), but the image still needs its credit
+                biographyDialog.setMarkdownContent(this, imageCredit);
+                biographyDialog.show();
             } else { // switch off or network excluded (PB-041): no request
                 SafeToast.show(this, getResources().getString(R.string.biography_unavailable));
             }
@@ -347,6 +371,9 @@ public class ArtistDetailActivity
     private void setArtist(final Artist artist) {
         this.artist = artist;
         loadArtistImage();
+        if (OnlineServices.isAllowed(this, OnlineServices.Service.ARTIST_IMAGES)) {
+            loadImageCredit();
+        }
 
         if (OnlineServices.isAllowed(this, OnlineServices.Service.WIKIPEDIA)) {
             loadBiography();

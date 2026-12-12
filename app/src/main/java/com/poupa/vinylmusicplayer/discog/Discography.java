@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.discog;
 
+// SPEC-LIB-01: addSong normalizes the names of each imported song (PB-046)
+
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;

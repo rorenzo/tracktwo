@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.dialogs;
 
+// SPEC-INFO-01: song information from MusicBrainz (PB-044), below the data of the file
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;

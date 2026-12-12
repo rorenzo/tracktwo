@@ -60,7 +60,7 @@ Chi decide: sviluppo
 Descrizione: serve un servizio di testi aperto, senza chiave, con testi sincronizzati.
 Opzioni e impatti: (1) LRCLIB: aperto, gratuito, senza chiave né account, testi semplici e sincronizzati (LRC), ricerca per titolo, artista, album e durata, chiede solo di identificarsi; (2) servizi commerciali (Musixmatch, Genius): chiave, condizioni restrittive, niente sincronizzati senza contratto; raccomandazione: (1).
 Decisione e motivo: (1), l'unico servizio aperto con testi sincronizzati e senza chiave.
-Elementi toccati: PB-042, IF-08
+Elementi toccati: PB-042, IF-08, SPEC-INFO-01
 
 ### DEC-014 · Immagini degli artisti da Wikimedia Commons
 
@@ -69,7 +69,7 @@ Chi decide: PO
 Descrizione: Deezer non è un servizio aperto; il PO ha chiesto di sostituirlo «se possiamo».
 Opzioni e impatti: (1) Wikidata (P18) e Wikimedia Commons: aperti, con autore e licenza di ogni immagine, ma coprono meno artisti; (2) TheAudioDB o fanart.tv: più immagini, ma con chiave; (3) tenere Deezer; raccomandazione: (1).
 Decisione e motivo: (1), su indicazione del PO del 12/12/2026; la copertura minore è accettata e dichiarata in PB-045.
-Elementi toccati: PB-045, IF-07, IF-09
+Elementi toccati: PB-045, IF-07, IF-09, SPEC-INFO-01
 
 ### DEC-015 · Sostituti delle librerie abbandonate
 
@@ -123,7 +123,7 @@ Chi decide: PO
 Descrizione: Last.fm è diventato a pagamento; il PO ha chiesto se si potesse continuare con la chiave di Vinyl, poi ha deciso: «in pianoB sostituiamo last.fm con ListenBrainz».
 Opzioni e impatti: (1) chiave di Vinyl: intestata al progetto Vinyl, le condizioni d'uso di Last.fm non ammettono la chiave di un altro, una revoca colpirebbe entrambe le app; (2) ListenBrainz con MusicBrainz e Wikipedia: nessuna chiave, servizi aperti; (3) togliere biografie e copertine: perdita di funzioni; raccomandazione: (2).
 Decisione e motivo: (2). L'invio degli ascolti a ListenBrainz (scrobbling con il token dell'utente) è una funzione nuova, non chiesta: resta una proposta.
-Elementi toccati: PB-030
+Elementi toccati: PB-030, SPEC-INFO-01
 Applicata in: `36d0186f`
 
 ### DEC-010 · Lingue dell'interfaccia

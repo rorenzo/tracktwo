@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import okhttp3.Cache;
 import okhttp3.Interceptor;
@@ -33,7 +34,8 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Artist biographies, album descriptions and album covers, in place of Last.fm (PB-030).
+ * Artist biographies, album descriptions, artist images, album covers, lyrics and song information from open
+ * services, without keys (PB-030, PB-041…PB-045, SPEC-INFO-01).
  *
  * Sources, all open and without key: MusicBrainz (identifiers), ListenBrainz (artist metadata),
  * Wikidata and Wikipedia (texts, CC BY-SA, credited under the text), Cover Art Archive (covers).
@@ -55,7 +57,7 @@ public final class MusicInfoRepository {
 
     /** These informations change rarely: kept 30 days, also to stay within the limits of the services */
     private static final long CACHE_MAX_AGE_S = TimeUnit.DAYS.toSeconds(30);
-    private static final long CACHE_SIZE = 10L * 1024 * 1024;
+    private static final long CACHE_SIZE = 50L * 1024 * 1024;
 
     private static final String SOURCE_LABEL = "Wikipedia";
 
@@ -77,21 +79,43 @@ public final class MusicInfoRepository {
         return instance;
     }
 
+    /** Texts asked by the screens, one after the other */
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    /**
+     * Lookups for the image loaders (artist images, missing covers): kept apart so that scrolling a large library
+     * does not delay a biography, and never on the threads of Glide, which also decode the local covers
+     */
+    private final ExecutorService imageExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final OkHttpClient imageClient;
     private final MusicInfoServices.MusicBrainz musicBrainz;
     private final MusicInfoServices.ListenBrainz listenBrainz;
     private final MusicInfoServices.Wiki wiki;
+    private final MusicInfoServices.Wikidata wikidata;
+    private final MusicInfoServices.Commons commons;
 
     private final Object musicBrainzLock = new Object();
     private long lastMusicBrainzRequestAt = 0L; // guarded by musicBrainzLock
 
     private MusicInfoRepository(@NonNull final Context context) {
-        final OkHttpClient client = createClient(context);
+        final OkHttpClient base = createClient(context);
+        // The JSON services: answers kept in the cache. Images go to Glide, which keeps them in its own cache
+        final OkHttpClient client = base.newBuilder()
+                .addInterceptor(chain -> chain.proceed(chain.request().newBuilder().header("Accept", "application/json").build()))
+                .build();
+        imageClient = base.newBuilder().cache(null).build();
         musicBrainz = retrofit(client, MusicInfoServices.MUSICBRAINZ_URL).create(MusicInfoServices.MusicBrainz.class);
         listenBrainz = retrofit(client, MusicInfoServices.LISTENBRAINZ_URL).create(MusicInfoServices.ListenBrainz.class);
         // Base URL not used: the Wikimedia calls give their whole URL
-        wiki = retrofit(client, "https://www.wikidata.org/").create(MusicInfoServices.Wiki.class);
+        wiki = retrofit(client, MusicInfoServices.WIKIDATA_URL).create(MusicInfoServices.Wiki.class);
+        wikidata = retrofit(client, MusicInfoServices.WIKIDATA_URL).create(MusicInfoServices.Wikidata.class);
+        commons = retrofit(client, MusicInfoServices.COMMONS_URL).create(MusicInfoServices.Commons.class);
+    }
+
+    /** Client for downloading images: identifies the app like the other requests (Wikimedia refuses anonymous ones) */
+    @NonNull
+    public OkHttpClient imageClient() {
+        return imageClient;
     }
 
     @NonNull
@@ -110,7 +134,6 @@ public final class MusicInfoRepository {
                 .readTimeout(20, TimeUnit.SECONDS)
                 .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
                         .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/json")
                         .build()))
                 .addNetworkInterceptor(this::politeNetworkCall);
         final File cacheDir = new File(context.getCacheDir(), "okhttp-musicinfo");
@@ -183,6 +206,46 @@ public final class MusicInfoRepository {
         });
     }
 
+    /** Lets a caller of the image lookups give up: a lookup still in the queue is then skipped */
+    public interface Cancellable {
+        boolean isCancelled();
+    }
+
+    /**
+     * Image of an artist on Wikimedia Commons (PB-045), for the image loader: the result is delivered on the lookup
+     * thread, not on the main thread, and is null when there is none or the service is off.
+     */
+    public void findArtistImage(@NonNull final String artistName, @NonNull final Cancellable caller,
+                                @NonNull final Consumer<ArtistImageInfo> onResult) {
+        if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.ARTIST_IMAGES)) {onResult.accept(null); return;}
+        imageExecutor.execute(() -> onResult.accept(caller.isCancelled() ? null : artistImage(artistName)));
+    }
+
+    /** Credit of the image of an artist, as Markdown, on the main thread; null if there is no image (PB-045) */
+    public void loadArtistImageCredit(@NonNull final String artistName, @NonNull final String label,
+                                      @NonNull final Callback<String> callback) {
+        if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.ARTIST_IMAGES)) {deliver(callback, null); return;}
+        executor.execute(() -> {
+            final ArtistImageInfo image = artistImage(artistName);
+            deliver(callback, (image == null) ? null : MusicInfoLookup.imageCredit(image, label));
+        });
+    }
+
+    @WorkerThread
+    @Nullable
+    private ArtistImageInfo artistImage(@NonNull final String artistName) {
+        try {
+            final String wikidataId = artistWikidataId(artistName);
+            if (wikidataId == null) {return null;}
+            final String fileName = MusicInfoLookup.imageFileName(body(wikidata.getImageClaims(wikidataId)));
+            if (fileName == null) {return null;}
+            return MusicInfoLookup.artistImage(body(commons.getImageInfo("File:" + fileName)));
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Artist image not available: " + e);
+            return null;
+        }
+    }
+
     private <T> void deliver(@NonNull final Callback<T> callback, @Nullable final T result) {
         mainHandler.post(() -> callback.onResult(result));
     }
@@ -190,24 +253,29 @@ public final class MusicInfoRepository {
     @WorkerThread
     @Nullable
     private String artistBiography(@NonNull final String artistName, @NonNull final String lang) {
-        if (artistName.trim().isEmpty()) {return null;}
         try {
-            final MusicBrainzModels.ArtistSearch search = body(musicBrainz.searchArtists(
-                    MusicInfoLookup.artistQuery(artistName), MusicInfoLookup.SEARCH_LIMIT));
-            final MusicBrainzModels.Artist artist = MusicInfoLookup.bestArtist((search == null) ? null : search.artists, artistName);
-            if (artist == null) {return null;}
-
-            String wikidataId = wikidataIdFromListenBrainz(artist.id);
-            if (wikidataId == null) {
-                // ListenBrainz may lag behind MusicBrainz, or be unavailable: ask MusicBrainz itself
-                final MusicBrainzModels.Artist full = body(musicBrainz.getArtist(artist.id));
-                wikidataId = (full == null) ? null : MusicInfoLookup.wikidataIdFromRelations(full.relations);
-            }
-            return wikipediaText(wikidataId, lang);
+            return wikipediaText(artistWikidataId(artistName), lang);
         } catch (final IOException | RuntimeException e) {
             Log.w(TAG, "Biography not available: " + e);
             return null;
         }
+    }
+
+    /** @return the Wikidata item of an artist found by name on MusicBrainz, null if none is reliable */
+    @WorkerThread
+    @Nullable
+    private String artistWikidataId(@NonNull final String artistName) throws IOException {
+        if (artistName.trim().isEmpty()) {return null;}
+        final MusicBrainzModels.ArtistSearch search = body(musicBrainz.searchArtists(
+                MusicInfoLookup.artistQuery(artistName), MusicInfoLookup.SEARCH_LIMIT));
+        final MusicBrainzModels.Artist artist = MusicInfoLookup.bestArtist((search == null) ? null : search.artists, artistName);
+        if (artist == null) {return null;}
+
+        final String wikidataId = wikidataIdFromListenBrainz(artist.id);
+        if (wikidataId != null) {return wikidataId;}
+        // ListenBrainz may lag behind MusicBrainz, or be unavailable: ask MusicBrainz itself
+        final MusicBrainzModels.Artist full = body(musicBrainz.getArtist(artist.id));
+        return (full == null) ? null : MusicInfoLookup.wikidataIdFromRelations(full.relations);
     }
 
     @WorkerThread

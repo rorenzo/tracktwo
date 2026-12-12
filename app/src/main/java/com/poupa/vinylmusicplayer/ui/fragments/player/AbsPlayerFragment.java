@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.ui.fragments.player;
 
+// SPEC-INFO-01: lyrics of the current song, from the file or from LRCLIB (PB-042)
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;

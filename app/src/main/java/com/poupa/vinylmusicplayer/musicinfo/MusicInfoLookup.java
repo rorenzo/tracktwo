@@ -1,14 +1,19 @@
 package com.poupa.vinylmusicplayer.musicinfo;
 
+// SPEC-INFO-01: the choices of the online services, as pure functions tested by unit tests
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.JsonElement;
+import com.poupa.vinylmusicplayer.musicinfo.model.CommonsModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -234,5 +239,67 @@ final class MusicInfoLookup {
         } catch (final UnsupportedEncodingException e) {
             throw new IllegalStateException(e); // UTF-8 is always supported
         }
+    }
+
+    /** Width of the artist images asked to Commons, in pixels: enough for the header of the artist page */
+    static final int ARTIST_IMAGE_WIDTH = 1000;
+
+    /** @return the name of the file of the first image statement (P18) of a Wikidata item, null if none */
+    @Nullable
+    static String imageFileName(@Nullable final WikiModels.Claims claims) {
+        if ((claims == null) || (claims.claims == null)) {return null;}
+        final List<WikiModels.Claim> images = claims.claims.get("P18");
+        if (images == null) {return null;}
+        for (final WikiModels.Claim claim : images) {
+            if ((claim.mainsnak == null) || (claim.mainsnak.datavalue == null)) {continue;}
+            final JsonElement value = claim.mainsnak.datavalue.value;
+            if ((value != null) && value.isJsonPrimitive() && !value.getAsString().trim().isEmpty()) {
+                return value.getAsString().trim();
+            }
+        }
+        return null;
+    }
+
+    /** @return the image, its author and its licence from the answer of Commons; null if the file is missing */
+    @Nullable
+    static ArtistImageInfo artistImage(@Nullable final CommonsModels.Query answer) {
+        if ((answer == null) || (answer.query == null) || (answer.query.pages == null)) {return null;}
+        for (final CommonsModels.Page page : answer.query.pages) {
+            if (page.missing || (page.imageinfo == null) || page.imageinfo.isEmpty()) {continue;}
+            final CommonsModels.ImageInfo info = page.imageinfo.get(0);
+            final String url = ((info.thumburl != null) && !info.thumburl.isEmpty()) ? info.thumburl : info.url;
+            if ((url == null) || url.isEmpty()) {continue;}
+            return new ArtistImageInfo(url, metadata(info, "Artist"), metadata(info, "LicenseShortName"), info.descriptionurl);
+        }
+        return null;
+    }
+
+    @Nullable
+    private static String metadata(@NonNull final CommonsModels.ImageInfo info, @NonNull final String name) {
+        if ((info.extmetadata == null) || (info.extmetadata.get(name) == null)) {return null;}
+        final String text = plainText(info.extmetadata.get(name).value);
+        return text.isEmpty() ? null : text;
+    }
+
+    private static final Pattern HTML_TAG = Pattern.compile("<[^>]*>");
+
+    /** @return the text of a short piece of HTML (the author of a Commons file is often a link): tags removed, entities decoded */
+    @NonNull
+    static String plainText(@Nullable final String html) {
+        if (html == null) {return "";}
+        final String text = HTML_TAG.matcher(html).replaceAll("")
+                .replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&#039;", "'")
+                .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        return text.replaceAll("\\s+", " ").trim();
+    }
+
+    /** @return the credit of an artist image as Markdown, shown under the biography */
+    @NonNull
+    static String imageCredit(@NonNull final ArtistImageInfo image, @NonNull final String label) {
+        final List<String> parts = new ArrayList<>(3);
+        if (image.author != null) {parts.add(escapeMarkdown(image.author));}
+        if (image.license != null) {parts.add(escapeMarkdown(image.license));}
+        parts.add((image.pageUrl != null) ? "[Wikimedia Commons](" + image.pageUrl + ")" : "Wikimedia Commons");
+        return "*" + escapeMarkdown(label) + " " + String.join(", ", parts) + "*";
     }
 }

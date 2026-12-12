@@ -49,7 +49,7 @@ Requisiti: PB-020, PB-022, PB-040, PB-046
 
 Responsabilità: identificazione di artisti, album e brani su MusicBrainz; biografie e descrizioni da Wikipedia; immagini degli artisti; ricerca delle copertine mancanti; testi da LRCLIB; informazioni sui brani; cache delle risposte, limiti di frequenza, interruttori dei servizi.
 Dati: cache HTTP delle risposte (30 giorni), nessun dato dell'utente.
-Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/`, `app/src/main/java/com/poupa/vinylmusicplayer/deezer/`, `app/src/main/java/com/poupa/vinylmusicplayer/glide/artistimage/`
+Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/`, `app/src/main/java/com/poupa/vinylmusicplayer/glide/artistimage/`
 Requisiti: PB-030, PB-041, PB-042, PB-043, PB-044, PB-045
 
 ### CSCI-IMMAGINI · Immagini e copertine
@@ -135,6 +135,10 @@ Dati: ricerca di un artista per nome, URL della sua immagine
 Modo: asincrona
 Contratto: deezer; versione: 1.0.0-pianob.1; openapi: docs/progetto/interfacce/deezer.openapi.yaml; fonte: API pubblica di Deezer, `search/artist`
 Requisiti: PB-045
+Stato: ritirata
+Motivo: le immagini degli artisti vengono da Wikimedia Commons (PB-045, DEC-014); il codice di Deezer è tolto
+Commit di archiviazione: f36976b2 (ultimo commit con l'interfaccia attiva)
+Successore: IF-09
 
 ### IF-08 · LRCLIB
 

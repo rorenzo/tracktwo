@@ -4,6 +4,9 @@ import androidx.annotation.Nullable;
 
 import com.google.gson.annotations.SerializedName;
 
+import com.google.gson.JsonElement;
+
+import java.util.List;
 import java.util.Map;
 
 /** JSON of Wikidata (wbgetentities) and of the Wikipedia REST API (page summary), only the fields we use */
@@ -39,5 +42,23 @@ public final class WikiModels {
 
     public static class PageUrl {
         public String page;
+    }
+
+    /** wbgetclaims: the statements of one property, here P18 (image) */
+    public static class Claims {
+        @Nullable public Map<String, List<Claim>> claims;
+    }
+
+    public static class Claim {
+        @Nullable public Snak mainsnak;
+    }
+
+    public static class Snak {
+        @Nullable public DataValue datavalue;
+    }
+
+    public static class DataValue {
+        /** For P18, the name of the file on Wikimedia Commons, without "File:"; other properties have objects */
+        @Nullable public JsonElement value;
     }
 }

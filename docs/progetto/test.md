@@ -23,7 +23,7 @@ Ultimo esito: non eseguita
 
 Scopo: verifica
 Fase: sviluppo
-Metodo: ispezione; automatica e manuale
+Metodo: ispezione; manuale
 Requisiti: PB-002, PB-003, PB-004, PB-005, PB-050
 Come: `python3 -I script/verifica-repository.py nomi` (cerca «Vinyl» e gli URL di Vinyl nelle risorse e nel codice fuori dai crediti, dalle licenze e dalla storia delle versioni); poi lettura di README, `LICENSE.txt`, `PRIVACY.md`, schermata Informazioni e icone in `docs/grafica/`
 Dove: `script/verifica-repository.py`
@@ -58,7 +58,7 @@ Scopo: verifica
 Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-030, PB-042, PB-043, PB-044, PB-045
-Interfacce: IF-02, IF-03, IF-04, IF-05, IF-06, IF-07, IF-08, IF-09
+Interfacce: IF-02, IF-03, IF-04, IF-05, IF-06, IF-08, IF-09
 Come: `./gradlew testProvaDebugUnitTest --tests '*ApiContractTest'`
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java` (previsto)
 Criterio: ogni file OpenAPI è valido nel suo formato (versione 3.x, `info.version`, percorsi e parametri); ogni operazione delle interfacce Retrofit ha nel contratto lo stesso metodo, percorso e parametri di interrogazione; ogni URL costruito dal codice corrisponde a un'operazione del contratto

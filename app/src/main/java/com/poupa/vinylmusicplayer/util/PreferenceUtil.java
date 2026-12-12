@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.util;
 
+// SPEC-LIB-01: switch of the name normalization (PB-046)
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;

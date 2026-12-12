@@ -1,6 +1,7 @@
 package com.poupa.vinylmusicplayer.musicinfo;
 
 import com.poupa.vinylmusicplayer.musicinfo.model.ListenBrainzModels;
+import com.poupa.vinylmusicplayer.musicinfo.model.CommonsModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.MusicBrainzModels;
 import com.poupa.vinylmusicplayer.musicinfo.model.WikiModels;
 
@@ -12,7 +13,11 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
 
-/** Web services of the MetaBrainz ecosystem and of Wikimedia, used in place of Last.fm. None needs a key. */
+/**
+ * Web services of the MetaBrainz ecosystem, of Wikimedia and LRCLIB, all open. None needs a
+ * key. Only the operations of the contracts IF-02…IF-09 (docs/progetto/interfacce/), checked by ApiContractTest.
+ * SPEC-INFO-01
+ */
 final class MusicInfoServices {
     private MusicInfoServices() {}
 
@@ -38,6 +43,22 @@ final class MusicInfoServices {
     interface ListenBrainz {
         @GET("metadata/artist/?inc=artist")
         Call<List<ListenBrainzModels.Artist>> getArtists(@Query("artist_mbids") String mbids);
+    }
+
+    static final String WIKIDATA_URL = "https://www.wikidata.org/";
+    static final String COMMONS_URL = "https://commons.wikimedia.org/";
+
+    /** Wikidata: image of an item (property P18), the name of a file on Wikimedia Commons (PB-045) */
+    interface Wikidata {
+        @GET("w/api.php?action=wbgetclaims&format=json&property=P18")
+        Call<WikiModels.Claims> getImageClaims(@Query("entity") String wikidataId);
+    }
+
+    /** Wikimedia Commons: thumbnail, author and licence of a file (PB-045) */
+    interface Commons {
+        @GET("w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|extmetadata"
+                + "&iiurlwidth=" + MusicInfoLookup.ARTIST_IMAGE_WIDTH + "&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl")
+        Call<CommonsModels.Query> getImageInfo(@Query("titles") String fileTitle);
     }
 
     /** Wikidata and Wikipedia: their host depends on the language, so the URL is given whole */

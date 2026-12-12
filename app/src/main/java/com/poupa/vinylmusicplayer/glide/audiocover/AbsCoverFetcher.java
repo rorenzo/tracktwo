@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.glide.audiocover;
 
+// SPEC-INFO-01: last source of a cover, the Cover Art Archive (PB-043), after tags, MediaStore and folder
+
 import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
