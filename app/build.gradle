@@ -7,27 +7,23 @@ plugins {
 
 licenses {
     reports {
-        // Enable this JSON generation to get the full data structure
-        // json {
-        //    enabled = true
-        //    destination = file("$buildDir/reports/licenses/dependencies-licenses.json")
-        //}
+        html.enabled.set(false) // html is enabled by default
 
-        html.enabled = false // html is enabled by default
-
-        // Generate CSV format
+        // CSV read by script/build-licenses-page: name; description; licence name; licence URL
         custom {
-            enabled = true
-            destination = file("$buildDir/reports/licenses/dependencies-licenses.csv")
-            generate {
-                final Collection list -> list.collect{
+            enabled.set(true)
+            outputFile.set(layout.buildDirectory.file("reports/licenses/dependencies-licenses.csv"))
+            generator.set({ Map libraries ->
+                libraries.collect { coordinates, library ->
+                    final license = library.licenses.isEmpty() ? null : library.licenses.first()
                     [
-                        (it.mavenCoordinates.groupId + '.' + it.mavenCoordinates.artifactId) + (it.name != null ? ' - ' + it.name : ''),
-                        it.description != null ? it.description.replaceAll('[;\\n\\r]+', ' ') : '',
-                        it.licenses[0] != null ? it.licenses[0].name : '',
-                        it.licenses[0] != null ? it.licenses[0].url : '',
+                        (coordinates.groupId + '.' + coordinates.artifactId) + (library.name != null ? ' - ' + library.name : ''),
+                        library.description != null ? library.description.replaceAll('[;\\n\\r]+', ' ') : '',
+                        license != null ? license.name : '',
+                        license != null ? (license.url ?: '') : '',
                     ].join(';')
-                }.join('\n') }
+                }.join('\n')
+            } as com.cmgapps.license.reporter.CustomReportGenerator)
         }
     }
 }
@@ -191,6 +187,8 @@ dependencies {
 
     implementation libs.retrofit
     implementation libs.retrofit.gson
+    implementation libs.okhttp
+    implementation libs.okio
 
     implementation libs.markwon.core
     implementation libs.markwon.html
