@@ -2,42 +2,79 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE.txt)
 
-**pianoB** è il lettore musicale personale del PO: musica locale, anche in Android Auto. È una versione modificata di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer) (a sua volta derivato da [Phonograph](https://github.com/kabouzeid/Phonograph)), cambiata dall'08/12/2026 e distribuita con la stessa licenza, GNU GPL v3 ([LICENSE.txt](LICENSE.txt)). Gli autori e i collaboratori di Vinyl sono citati nella schermata Informazioni dell'app.
+**pianoB** è un lettore musicale per Android, libero e senza pubblicità, per la musica salvata sul telefono, anche in Android Auto.
 
-## Indice del progetto
+È nato l'08/12/2026 come fork di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), a sua volta derivato da [Phonograph](https://github.com/kabouzeid/Phonograph), e da lì evolve per conto proprio: Android 16, Android Auto più affidabile, solo servizi online aperti e senza chiavi (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), ognuno con il suo interruttore, testi dei brani, copertine mancanti, nomi della libreria normalizzati e librerie mantenute. Ringraziamo gli autori di Vinyl e di Phonograph, citati nella schermata Informazioni dell'app.
 
-- Piano, requisiti (PB-…), decisioni (DEC-…) e procedure di verifica (VER-…): [docs/piano-pianob.md](docs/piano-pianob.md)
-- Novità per versione: [CHANGELOG.md](CHANGELOG.md) (la stessa copia è in `app/src/main/assets/`, mostrata dall'app)
-- Logo e icone: [docs/grafica/](docs/grafica/), generate da [script/build-icons.py](script/build-icons.py)
-- Deploy: [docs/deploy.md](docs/deploy.md)
-- Processo comune del PO: `processo-sviluppo.md` (adozione per passi, ancora da fare: fase 0 del piano)
+## In English
 
-## Che cosa fa in più di Vinyl 1.11.0
+pianoB is a free, ad-free music player for Android for the music stored on the phone, Android Auto included. It started on 8 December 2026 as a fork of [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer) (itself derived from [Phonograph](https://github.com/kabouzeid/Phonograph)) and has been evolving on its own since then: Android 16 support, a more reliable Android Auto, only open online services without API keys (MusicBrainz, ListenBrainz, Wikipedia, Wikimedia Commons, Cover Art Archive, LRCLIB), each with its own switch, lyrics, missing covers, normalized library names and maintained libraries.
 
-- Android Auto anche con l'app mai aperta: libreria caricata dal servizio, playlist protette mentre la libreria si carica (PB-020, PB-022).
-- Fine del brano rilevata entro circa 1 s anche quando il lettore della piattaforma non la segnala (PB-021).
-- «Shuffle artist» in Android Auto (PB-023).
-- Biografie, descrizioni degli album e copertine da MusicBrainz, ListenBrainz, Wikipedia e Cover Art Archive, al posto di Last.fm (PB-030).
-- Android 16 (API 36), Android 8 come minimo (PB-010, PB-011).
+Build with `./gradlew assembleProvaDebug` (JDK 17 or later, Android SDK platform 37). Licence: GNU GPL v3 or later ([LICENSE.txt](LICENSE.txt)). The project documents are in Italian; issues and pull requests are welcome in English or Italian.
 
-## Build
+## Che cosa fa
 
-Strumenti: Gradle 9.9.3 (wrapper), Android Gradle Plugin 9.5.3, Kotlin 2.5.0, SDK 37 per la compilazione. Gradle gira con un JDK dal 17 in su (provato con il 25).
+- Libreria dalla musica del telefono, per album, artisti, generi, cartelle e playlist; code, cronologia, più ascoltati; editor dei tag; widget; temi e colori a scelta; esportazione delle impostazioni e delle playlist.
+- Android Auto anche con l'app mai aperta, con «Shuffle artist» nella pagina di un artista; fine dei brani rilevata anche quando il lettore di sistema non la segnala.
+- Biografie degli artisti e descrizioni degli album da Wikipedia, immagini degli artisti da Wikimedia Commons, copertine mancanti dal Cover Art Archive, testi da LRCLIB, informazioni sui brani da MusicBrainz. Nessuna chiave e nessun account; ogni servizio si spegne nelle impostazioni e la rete si limita al Wi-Fi o si esclude del tutto.
+- Nomi di artisti, album e titoli puliti e resi coerenti all'importazione, senza modificare i file.
+
+Che cosa va ai servizi online e perché: [PRIVACY.md](PRIVACY.md).
+
+## Compilare e provare
+
+Servono un JDK dal 17 in su (provato con il 25) e l'SDK Android con la piattaforma 37. Gradle si scarica da solo con il wrapper; le versioni di strumenti e librerie stanno in [gradle/libs.versions.toml](gradle/libs.versions.toml).
 
 | Variante | Comando | Uscita | Firma |
 |---|---|---|---|
-| `prova` (PB-008): `com.smallsnap.pianob.prova`, nome «pianoB prova», icona arancione | `./gradlew assembleProvaDebug` | `app/build/outputs/apk/prova/debug/pianoB-1.0.0-prova-debug.apk` | chiave di debug della macchina (`~/.android/debug.keystore`) |
+| `prova`: `com.smallsnap.pianob.prova`, nome «pianoB prova», icona arancione, si installa accanto a quella di Play | `./gradlew assembleProvaDebug` | `app/build/outputs/apk/prova/debug/` | chiave di debug della macchina |
 | `prova` ottimizzata (R8) | `./gradlew assembleProvaRelease` | `app/build/outputs/apk/prova/release/` | chiave di debug |
-| `play` (PB-006): `com.smallsnap.pianob`, per Google Play | `./gradlew bundlePlayRelease` | `app/build/outputs/bundle/playRelease/` | chiave di caricamento da `upload-keystore.properties` (mai nel repository); senza, il bundle non è firmato |
+| `play`: `com.smallsnap.pianob`, per Google Play | `./gradlew bundlePlayRelease` | `app/build/outputs/bundle/playRelease/` | chiave di caricamento da `upload-keystore.properties`, mai nel repository; senza, il bundle non è firmato |
 
-Test e controlli: `./gradlew testProvaDebugUnitTest lintProvaDebug`. Il lint confronta con [app/lint-baseline.xml](app/lint-baseline.xml): segnala solo i rilievi nuovi.
+Verifiche, le stesse del flusso CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)):
 
-Il file della chiave di caricamento ha quattro righe (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); il percorso predefinito è `upload-keystore.properties` alla radice, oppure `-Ppianob.uploadKeystore=<file>`.
+```
+./gradlew testProvaDebugUnitTest lintProvaDebug assembleProvaDebug assembleProvaRelease bundlePlayRelease
+python3 -I script/tracciabilita.py --check
+python3 -I script/verifica-repository.py tutto
+```
 
-Le icone si rigenerano dal logo con `python3 -I script/build-icons.py` (serve `rsvg-convert`).
+Il lint confronta con [app/lint-baseline.xml](app/lint-baseline.xml) e segnala solo i rilievi nuovi. Una versione si riproduce dal suo commit: il nome della variante `prova` contiene commit e ora della build. Le icone si rigenerano dal logo con `python3 -I script/build-icons.py` (serve `rsvg-convert`), crediti e licenze con `script/build-credits-page` e `script/build-licenses-page`.
 
-## Servizi esterni
+## Contribuire
 
-Nessuna chiave. L'app chiede biografie e descrizioni a MusicBrainz, ListenBrainz, Wikidata e Wikipedia, le copertine al Cover Art Archive e le immagini degli artisti a Deezer, inviando solo nomi di artisti e album. I testi di Wikipedia sono mostrati con fonte e licenza (CC BY-SA 4.0).
+Segnalazioni e proposte nelle [issue](https://github.com/rorenzo/pianoB/issues); le pull request sono benvenute. Ogni modifica porta i suoi test e passa le verifiche qui sopra; requisiti, decisioni e procedure di verifica stanno nei documenti del progetto (sotto). Il namespace Java resta `com.poupa.vinylmusicplayer`, così le correzioni di Vinyl si possono ancora riprendere (DEC-007).
 
-Immagine dell'album predefinita: [Virginia State Parks](https://www.flickr.com/photos/vastateparksstaff/38645226714/) (CC BY 2.0).
+## Licenza
+
+pianoB è software libero: GNU General Public License v3 o successiva ([LICENSE.txt](LICENSE.txt)). Copyright © 2026 rorenzo per le modifiche di pianoB; il codice di Vinyl Music Player e di Phonograph resta dei rispettivi autori, con i loro avvisi nei file. I componenti di terze parti hanno le proprie licenze, elencate nell'app (Informazioni → Licenze). L'immagine dell'album predefinita è di [Virginia State Parks](https://www.flickr.com/photos/vastateparksstaff/38645226714/) (CC BY 2.0); i testi di Wikipedia sono CC BY-SA 4.0; le immagini di Wikimedia Commons hanno la licenza indicata accanto a ciascuna.
+
+## Indice del progetto
+
+Il progetto segue il processo comune del PO (`processo-sviluppo.md`, v1.2 del 06/12/2026). Documenti in italiano (PROC-16).
+
+| Documento | Dove |
+|---|---|
+| Requisiti (`PB-nnn`) | [docs/progetto/requisiti.md](docs/progetto/requisiti.md) |
+| Architettura, interfacce (`IF-nn`), matrice di progetto | [docs/progetto/architettura.md](docs/progetto/architettura.md) |
+| Specifiche di dettaglio (`SPEC-…`) | [docs/progetto/specifiche/](docs/progetto/specifiche/) |
+| Contratti delle API (OpenAPI in sintassi JSON, specifiche di interfaccia) | [docs/progetto/interfacce/](docs/progetto/interfacce/) |
+| Verifica e validazione (`VER-nnn`) | [docs/progetto/test.md](docs/progetto/test.md) |
+| Evidenze (`RAP-…`) | [docs/progetto/evidenze/](docs/progetto/evidenze/) |
+| Decisioni (`DEC-nnn`) | [docs/progetto/decisioni.md](docs/progetto/decisioni.md) |
+| Lavoro da fare e fatto | [docs/progetto/todo.md](docs/progetto/todo.md), [docs/progetto/done.md](docs/progetto/done.md) |
+| Novità per versione | [CHANGELOG.md](CHANGELOG.md), la stessa copia mostrata dall'app |
+| Logo e icone | [docs/grafica/](docs/grafica/) |
+| Archivio | [docs/archivio/indice.md](docs/archivio/indice.md) |
+
+Deploy: docs/deploy.md
+
+**Scopo e confini.** Lettore della musica locale per il PO e per chi lo vuole usare; distribuito come sorgente su GitHub e, in privato, nella traccia di test interno di Google Play. Fuori dal perimetro: streaming, account, pubblicazione in produzione su Play, F-Droid.
+
+**Ruoli.** Il PO (rorenzo) approva requisiti, perimetro e decisioni di prodotto e fa il push; lo sviluppo, persone o agenti, propone e realizza e registra le scelte tecniche (PROC-15).
+
+**Rischi e ipotesi principali.** Nessun emulatore nell'ambiente di sviluppo: l'interfaccia la prova il PO sul telefono (VER-010) e in auto (VER-011). La sostituzione delle librerie abbandonate tocca molte schermate (PB-048, PB-017). I servizi aperti possono cambiare o limitare le richieste: i contratti sono verificati contro il codice (VER-005) e ogni errore dà solo un dato mancante. Le norme di Play su permessi e servizi in primo piano possono bloccare il caricamento (PB-016, VER-013).
+
+**Adattamenti.** I contratti OpenAPI sono scritti in sintassi JSON, che è YAML valido, con estensione `.openapi.yaml`: si leggono senza librerie esterne. Il controllo dei collegamenti è scritto per pianoB (DEC-018). Le cartelle degli strumenti si chiamano `script/` come in Vinyl.
+
+**Adozione del processo.** Baseline `ae0e930e`; passo 1 (registri e controllo) fatto il 12/12/2026; elenco delle lacune in [docs/progetto/lacune.json](docs/progetto/lacune.json). Identificativi già in uso e mantenuti: `PB-`, `DEC-`, `VER-` del piano archiviato.

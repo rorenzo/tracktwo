@@ -1,0 +1,72 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cover Art Archive API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Immagine del fronte di un gruppo di pubblicazioni MusicBrainz. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: Cover Art Archive API, https://musicbrainz.org/doc/Cover_Art_Archive/API.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://coverartarchive.org"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/release-group/{mbid}/{image}": {
+      "get": {
+        "operationId": "getReleaseGroupFront",
+        "summary": "fronte del gruppo di pubblicazioni",
+        "parameters": [
+          {
+            "name": "mbid",
+            "in": "path",
+            "required": true,
+            "description": "identificativo del gruppo di pubblicazioni",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "image",
+            "in": "path",
+            "required": true,
+            "description": "fronte alla larghezza indicata",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front-500",
+                "front-1200"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "rinvio all'immagine sull'archivio, da seguire"
+          },
+          "200": {
+            "description": "immagine",
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            }
+          },
+          "404": {
+            "description": "nessuna copertina"
+          },
+          "503": {
+            "description": "servizio occupato"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "securitySchemes": {}
+  }
+}

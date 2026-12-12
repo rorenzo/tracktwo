@@ -1,0 +1,91 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Deezer API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Ricerca di un artista per nome per l'URL della sua immagine. Da togliere secondo DEC-014. Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: API pubblica di Deezer, search/artist, https://developers.deezer.com/api/search.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.deezer.com"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/search/artist": {
+      "get": {
+        "operationId": "getArtistImage",
+        "summary": "artisti che corrispondono al nome",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "nome dell'artista",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "numero massimo di risultati",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "risultati",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "picture_medium": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}

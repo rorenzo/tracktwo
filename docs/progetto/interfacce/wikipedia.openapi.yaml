@@ -1,0 +1,100 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wikipedia REST API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Riassunto di una voce di Wikipedia, mostrato con fonte e licenza CC BY-SA 4.0. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: Wikimedia REST API v1, page/summary, https://en.wikipedia.org/api/rest_v1/.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://{lang}.wikipedia.org/api/rest_v1",
+      "variables": {
+        "lang": {
+          "default": "en",
+          "description": "lingua della voce (codice di Wikipedia)"
+        }
+      }
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/page/summary/{title}": {
+      "get": {
+        "operationId": "getSummary",
+        "summary": "riassunto della voce",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "path",
+            "required": true,
+            "description": "titolo della voce con _ al posto degli spazi, codificato come segmento di percorso",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "riassunto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "rinvio a un titolo normalizzato"
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "`disambiguation` per le pagine da scartare"
+          },
+          "title": {
+            "type": "string"
+          },
+          "extract": {
+            "type": "string"
+          },
+          "content_urls": {
+            "type": "object",
+            "properties": {
+              "desktop": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}

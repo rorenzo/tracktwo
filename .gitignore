@@ -16,13 +16,13 @@ target/
 # external libraries
 #libs/
 
-# gradle files
+# gradle and kotlin files
 .gradle/
+.kotlin/
 build/
 
 # Local configuration file (sdk path, etc)
 local.properties
-.gitattributes
 
 # Eclipse project files
 .classpath
@@ -54,3 +54,11 @@ upload-keystore.properties
 
 # Local builds handed out for tests
 dist/
+
+# Heap dumps and native build files
+*.hprof
+.cxx/
+
+# Python caches of the scripts
+__pycache__/
+*.pyc

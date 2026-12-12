@@ -1,0 +1,168 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LRCLIB API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Testi semplici e sincronizzati dei brani, senza chiave né account. Il servizio chiede di identificarsi. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: LRCLIB API, https://lrclib.net/docs.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://lrclib.net/api"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/get": {
+      "get": {
+        "operationId": "getLyrics",
+        "summary": "testo di un brano dato titolo, artista, album e durata (tolleranza del servizio ±2 s)",
+        "parameters": [
+          {
+            "name": "track_name",
+            "in": "query",
+            "required": true,
+            "description": "titolo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "artist_name",
+            "in": "query",
+            "required": true,
+            "description": "artista",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "album_name",
+            "in": "query",
+            "required": true,
+            "description": "album",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "duration",
+            "in": "query",
+            "required": true,
+            "description": "durata in secondi",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "testo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lyrics"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "brano non trovato"
+          },
+          "400": {
+            "description": "richiesta non valida"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "searchLyrics",
+        "summary": "ricerca per titolo e artista",
+        "parameters": [
+          {
+            "name": "track_name",
+            "in": "query",
+            "required": true,
+            "description": "titolo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "artist_name",
+            "in": "query",
+            "required": true,
+            "description": "artista",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "risultati, anche vuoti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Lyrics"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Lyrics": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "trackName": {
+            "type": "string"
+          },
+          "artistName": {
+            "type": "string"
+          },
+          "albumName": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number",
+            "description": "secondi"
+          },
+          "instrumental": {
+            "type": "boolean"
+          },
+          "plainLyrics": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "syncedLyrics": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "formato LRC"
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}

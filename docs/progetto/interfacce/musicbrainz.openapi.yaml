@@ -1,0 +1,613 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MusicBrainz API (operazioni usate da pianoB)",
+    "version": "2.0.0-pianob.1",
+    "description": "Identificazione di artisti, gruppi di pubblicazioni e registrazioni. Regole del servizio: al massimo una richiesta al secondo per client; 503 quando il limite è superato. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MusicBrainz API v2, https://musicbrainz.org/doc/MusicBrainz_API.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://musicbrainz.org/ws/2"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/artist/": {
+      "get": {
+        "operationId": "searchArtists",
+        "summary": "ricerca per nome (sintassi Lucene)",
+        "parameters": [
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "interrogazione",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "numero massimo di risultati",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "risultati con punteggio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    },
+    "/artist/{mbid}": {
+      "get": {
+        "operationId": "getArtist",
+        "summary": "dettagli di un'entità",
+        "parameters": [
+          {
+            "name": "mbid",
+            "in": "path",
+            "required": true,
+            "description": "identificativo MusicBrainz",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "inc",
+            "in": "query",
+            "required": true,
+            "description": "dati collegati da includere",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "url-rels"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "entità",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Artist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    },
+    "/release-group/": {
+      "get": {
+        "operationId": "searchReleaseGroups",
+        "summary": "ricerca per nome (sintassi Lucene)",
+        "parameters": [
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "interrogazione",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "numero massimo di risultati",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "risultati con punteggio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseGroupSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    },
+    "/release-group/{mbid}": {
+      "get": {
+        "operationId": "getReleaseGroup",
+        "summary": "dettagli di un'entità",
+        "parameters": [
+          {
+            "name": "mbid",
+            "in": "path",
+            "required": true,
+            "description": "identificativo MusicBrainz",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "inc",
+            "in": "query",
+            "required": true,
+            "description": "dati collegati da includere",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "url-rels"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "entità",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    },
+    "/recording/": {
+      "get": {
+        "operationId": "searchRecordings",
+        "summary": "ricerca per nome (sintassi Lucene)",
+        "parameters": [
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "interrogazione",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "numero massimo di risultati",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "risultati con punteggio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    },
+    "/recording/{mbid}": {
+      "get": {
+        "operationId": "getRecording",
+        "summary": "dettagli di un'entità",
+        "parameters": [
+          {
+            "name": "mbid",
+            "in": "path",
+            "required": true,
+            "description": "identificativo MusicBrainz",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": true,
+            "description": "formato della risposta",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "inc",
+            "in": "query",
+            "required": true,
+            "description": "dati collegati da includere",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "artist-credits+releases+isrcs+genres+artist-rels+work-rels+work-level-rels"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "entità",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArtistRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Relation": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "target-type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string"
+              }
+            }
+          },
+          "artist": {
+            "$ref": "#/components/schemas/ArtistRef"
+          },
+          "work": {
+            "$ref": "#/components/schemas/Work"
+          }
+        }
+      },
+      "Work": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            }
+          }
+        }
+      },
+      "Artist": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            }
+          }
+        }
+      },
+      "ArtistSearch": {
+        "type": "object",
+        "properties": {
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Artist"
+            }
+          }
+        }
+      },
+      "ReleaseGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            }
+          }
+        }
+      },
+      "ReleaseGroupSearch": {
+        "type": "object",
+        "properties": {
+          "release-groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseGroup"
+            }
+          }
+        }
+      },
+      "ArtistCredit": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "joinphrase": {
+            "type": "string"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/ArtistRef"
+          }
+        }
+      },
+      "Release": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        }
+      },
+      "Genre": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "Recording": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "durata in millisecondi"
+          },
+          "first-release-date": {
+            "type": "string"
+          },
+          "artist-credit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            }
+          },
+          "isrcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Genre"
+            }
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            }
+          }
+        }
+      },
+      "RecordingSearch": {
+        "type": "object",
+        "properties": {
+          "recordings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Recording"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}

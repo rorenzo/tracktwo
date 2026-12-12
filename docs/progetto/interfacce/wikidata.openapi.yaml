@@ -1,0 +1,193 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wikidata Action API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Collegamenti alle voci di Wikipedia (wbgetentities) e valori della proprietà immagine P18 (wbgetclaims) di una voce. Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MediaWiki Action API di Wikidata, https://www.wikidata.org/w/api.php.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.wikidata.org/w"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api.php": {
+      "get": {
+        "operationId": "action",
+        "summary": "wbgetentities con props=sitelinks, oppure wbgetclaims con property=P18",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "description": "operazione",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "wbgetentities",
+                "wbgetclaims"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "description": "formato",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "props",
+            "in": "query",
+            "required": false,
+            "description": "solo per wbgetentities",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sitelinks"
+              ]
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "solo per wbgetentities: identificativo della voce (Q…)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sitefilter",
+            "in": "query",
+            "required": false,
+            "description": "solo per wbgetentities: siti separati da | (es. itwiki|enwiki)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "description": "solo per wbgetclaims: identificativo della voce (Q…)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "description": "solo per wbgetclaims",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "P18"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "entità o affermazioni",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Entities"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Claims"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Entities": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "sitelinks": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "site": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Claims": {
+        "type": "object",
+        "properties": {
+          "claims": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mainsnak": {
+                    "type": "object",
+                    "properties": {
+                      "datavalue": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "description": "per P18 il nome del file su Commons, senza «File:»"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}

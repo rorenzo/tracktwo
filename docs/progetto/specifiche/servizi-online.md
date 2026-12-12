@@ -1,0 +1,46 @@
+# Specifiche dei servizi online
+
+Area `INFO`. Ultimo assegnato: SPEC-INFO-01
+
+### SPEC-INFO-01 · Informazioni online da servizi aperti
+
+Requisiti: PB-030, PB-041, PB-042, PB-043, PB-044, PB-045
+Baseline: ae0e930e (stato di partenza: biografie, descrizioni e copertina dell'editor dei tag già realizzate; il resto è previsto)
+Stato: proposta
+
+Scopo: dare biografie, descrizioni degli album, immagini degli artisti, copertine mancanti, testi e informazioni sui brani da servizi aperti e senza chiave, con un interruttore per servizio, senza bloccare l'interfaccia e rispettando le regole dei servizi.
+
+Struttura:
+- `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/MusicInfoRepository.java`: punto d'ingresso unico; client HTTP condiviso, cache, limiti di frequenza; metodi asincroni per le schermate (risultato sul thread principale) e metodi bloccanti per i caricatori di immagini di Glide, che girano già su thread propri;
+- `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/MusicInfoServices.java`: interfacce Retrofit di MusicBrainz, ListenBrainz, Wikidata, Wikipedia, LRCLIB e Commons, una per servizio, con le sole operazioni dei contratti IF-02…IF-09;
+- `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/MusicInfoLookup.java`: le scelte, in funzioni pure e provate da test di unità: quale risultato vale, quali URL, quale lingua, quale testo;
+- `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/OnlineServices.java` (previsto): gli interruttori (PB-041) e il criterio di rete;
+- `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/` : i modelli JSON delle risposte (`MusicBrainzModels`, `ListenBrainzModels`, `WikiModels`, `LrclibModels` previsto, `CommonsModels` previsto);
+- `app/src/main/java/com/poupa/vinylmusicplayer/glide/artistimage/ArtistImageFetcher.java`: immagine dell'artista per Glide;
+- `app/src/main/java/com/poupa/vinylmusicplayer/glide/audiocover/AbsCoverFetcher.java`: ultima fonte della copertina di un brano;
+- `app/src/main/java/com/poupa/vinylmusicplayer/ui/fragments/player/AbsPlayerFragment.java`: testi del brano corrente;
+- `app/src/main/java/com/poupa/vinylmusicplayer/dialogs/SongDetailDialog.java`: informazioni sul brano.
+
+Interfacce:
+- ingressi: nomi di artista, album e titolo come stanno nella libreria (già normalizzati, SPEC-LIB-01), durata del brano, lingua del telefono;
+- uscite: testo Markdown con fonte e licenza (biografie, descrizioni), URL e credito di un'immagine, flusso di byte della copertina, testo LRC o semplice con la fonte, informazioni del brano; `null` quando non c'è un risultato affidabile, quando il servizio è spento o quando la rete non è ammessa;
+- configurazione: interruttori `online_wikipedia`, `online_artist_images`, `online_covers`, `online_lyrics`, `online_track_info` (tutti accesi di predefinito, esportabili) e la scelta di rete esistente `auto_download_images_policy` (sempre, solo Wi-Fi, mai);
+- precondizione: nessuna chiamata dal thread principale (i metodi bloccanti lo controllano).
+
+Dipendenze: usa OkHttp, Retrofit e Gson; MusicBrainz (IF-02), ListenBrainz (IF-03), Wikidata (IF-04), Wikipedia (IF-05), Cover Art Archive (IF-06), LRCLIB (IF-08), Commons (IF-09). È usata da schede di artista e album, editor dei tag, lettore, dialogo delle informazioni sul brano, caricatori di Glide.
+
+Comportamento:
+- **Interruttori.** `OnlineServices.isAllowed(context, servizio)` vale vero solo se l'interruttore del servizio è acceso e la scelta di rete lo permette in quel momento. Ogni metodo pubblico lo controlla prima di qualunque richiesta: con il servizio spento non parte nulla, nemmeno l'identificazione su MusicBrainz. L'identificazione su MusicBrainz non ha un interruttore proprio: serve ai servizi che la usano e parte solo per loro.
+- **Identificazione.** Artista: ricerca per nome; vale il primo risultato con lo stesso nome normalizzato e punteggio da 80, altrimenti il primo con punteggio da 95. Album: ricerca del gruppo di pubblicazioni per titolo e artista, stesso criterio. Brano: ricerca della registrazione per titolo e artista; vale con lo stesso titolo e lo stesso artista normalizzati e, se la durata è nota da entrambe le parti, con una differenza entro 5 s; fra più candidati vince quello con la durata più vicina, poi il punteggio.
+- **Biografie e descrizioni (PB-030).** Voce di Wikidata dall'artista (ListenBrainz, poi relazioni di MusicBrainz) o dal gruppo di pubblicazioni; pagina di Wikipedia nella lingua del telefono, poi in inglese; scartate le disambiguazioni; Markdown con fonte e licenza CC BY-SA 4.0.
+- **Immagini degli artisti (PB-045).** Dalla voce di Wikidata dell'artista, la proprietà P18 (primo valore); dal nome del file, `imageinfo` di Commons con miniatura larga 1000 px, autore (`Artist`, ridotto a testo) e licenza (`LicenseShortName`). Glide scarica la miniatura e la conserva nella propria cache; il credito si mostra sotto la biografia. L'immagine scelta dall'utente resta prima, perché il caricatore personalizzato viene scelto prima di questo.
+- **Copertine mancanti (PB-043).** Dopo tag, MediaStore e cartella (PB-049), `AbsCoverFetcher` chiede l'URL del fronte del gruppo di pubblicazioni (`front-500`) e lo scarica. Il file scaricato e l'esito negativo si conservano in `cache/online-covers/`, con chiave l'impronta SHA-1 di artista e album: un esito negativo vale 30 giorni, poi si riprova. La copertina non si scrive nei file audio.
+- **Testi (PB-042).** Solo se il file non ha testo (tag, `.lrc`, `.txt`). Richiesta `get` di LRCLIB con titolo, artista, album e durata in secondi; se risponde 404, una `search` per titolo e artista e la scelta del risultato con la durata più vicina entro 3 s. Vince `syncedLyrics`, poi `plainLyrics`; `instrumental` vero dà nessun testo. La fonte («LRCLIB») viaggia con il testo e la finestra dei testi la mostra.
+- **Informazioni sul brano (PB-044).** Dopo l'identificazione, lettura della registrazione con le relazioni di artista e di opera (`inc=artist-credits+releases+isrcs+genres+artist-rels+work-rels+work-level-rels`): prima data di pubblicazione fra le pubblicazioni, compositori e autori del testo dalle relazioni dell'opera, produttori dalle relazioni della registrazione, generi, ISRC, URL della pagina.
+- **Cache e limiti.** Un solo client OkHttp con cache su disco di 50 MiB: le risposte riuscite e le 404 si conservano 30 giorni anche se il servizio dice altro, perché questi dati cambiano raramente e così si resta nei limiti dei servizi. Verso MusicBrainz al massimo una richiesta ogni 1,1 s, contata solo per le richieste che vanno in rete; su 503 un solo nuovo tentativo dopo 2 s. Ogni richiesta porta l'identificazione `pianoB/<versione> ( https://github.com/rorenzo/pianoB )`.
+- **Concorrenza.** I metodi asincroni girano su un solo thread di sfondo, in ordine; i metodi bloccanti girano sui thread di Glide. Il limite di MusicBrainz è un lucchetto condiviso, quindi vale per entrambi.
+
+Limiti ed errori: un errore di rete, una risposta non riuscita o un JSON inatteso danno `null` e una riga di avviso nel log `MusicInfo`, mai un'eccezione verso la schermata. Nessuna richiesta parte con nomi vuoti o con l'artista sconosciuto. I nomi molto comuni possono dare l'artista sbagliato solo se nome e punteggio coincidono: è il limite accettato dei criteri di PB-030.
+
+Verifica: VER-005, VER-006, VER-014
+Decisioni: DEC-011, DEC-013, DEC-014

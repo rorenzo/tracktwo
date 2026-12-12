@@ -1,0 +1,196 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wikimedia Commons Action API (operazioni usate da pianoB)",
+    "version": "1.0.0-pianob.1",
+    "description": "Miniatura, autore e licenza di un file di Commons (immagine di un artista da Wikidata P18). Ogni richiesta porta l'intestazione di identificazione pianoB/<versione> ( https://github.com/rorenzo/pianoB ). Contratto scritto da pianoB per le sole operazioni che usa (processo comune §5.2); fonte e versione del fornitore: MediaWiki Action API di Wikimedia Commons, prop=imageinfo, https://commons.wikimedia.org/w/api.php.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://commons.wikimedia.org/w"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api.php": {
+      "get": {
+        "operationId": "getImageInfo",
+        "summary": "imageinfo di un file",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "description": "operazione",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "description": "formato",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "formatversion",
+            "in": "query",
+            "required": true,
+            "description": "versione del formato",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2"
+              ]
+            }
+          },
+          {
+            "name": "prop",
+            "in": "query",
+            "required": true,
+            "description": "proprietà",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "imageinfo"
+              ]
+            }
+          },
+          {
+            "name": "iiprop",
+            "in": "query",
+            "required": true,
+            "description": "dati del file",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "url|extmetadata"
+              ]
+            }
+          },
+          {
+            "name": "iiurlwidth",
+            "in": "query",
+            "required": true,
+            "description": "larghezza della miniatura in px",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "iiextmetadatafilter",
+            "in": "query",
+            "required": true,
+            "description": "metadati richiesti",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Artist|LicenseShortName|LicenseUrl"
+              ]
+            }
+          },
+          {
+            "name": "titles",
+            "in": "query",
+            "required": true,
+            "description": "titolo del file, «File:<nome>»",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "informazioni del file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Query"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "richiesta non valida"
+          },
+          "404": {
+            "description": "non trovato"
+          },
+          "503": {
+            "description": "servizio occupato o limite di frequenza superato: un nuovo tentativo dopo 2 s"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Query": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "missing": {
+                      "type": "boolean"
+                    },
+                    "imageinfo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "thumburl": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "descriptionurl": {
+                            "type": "string"
+                          },
+                          "extmetadata": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}
