@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.SystemClock;
@@ -14,9 +15,9 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.DialogFragment;
 
 import com.afollestad.materialdialogs.DialogAction;
@@ -30,7 +31,7 @@ import com.poupa.vinylmusicplayer.service.MusicService;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
-import com.triggertrap.seekarc.SeekArc;
+import com.google.android.material.slider.Slider;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -38,7 +39,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author Karim Abou Zeid (kabouzeid)
  */
 public class SleepTimerDialog extends DialogFragment {
-    SeekArc seekArc;
+    /** Minutes, 0 to 120; the text field may ask for more (PB-048: Material slider in place of SeekArc) */
+    Slider seekArc;
     private EditText timerDisplay;
     private CheckBox shouldFinishLastSong;
 
@@ -110,22 +112,14 @@ public class SleepTimerDialog extends DialogFragment {
         boolean finishMusic = PreferenceUtil.getInstance().getSleepTimerFinishMusic();
         shouldFinishLastSong.setChecked(finishMusic);
 
-        seekArc.setProgressColor(ThemeSingleton.get().positiveColor.getDefaultColor());
-        seekArc.setThumbColor(ThemeSingleton.get().positiveColor.getDefaultColor());
-
-        seekArc.post(() -> {
-            int width = seekArc.getWidth();
-            int height = seekArc.getHeight();
-            int small = Math.min(width, height);
-
-            FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(seekArc.getLayoutParams());
-            layoutParams.height = small;
-            seekArc.setLayoutParams(layoutParams);
-        });
+        final ColorStateList positive = ThemeSingleton.get().positiveColor;
+        seekArc.setTrackActiveTintList(positive);
+        seekArc.setThumbTintList(positive);
+        seekArc.setTrackInactiveTintList(ColorStateList.valueOf(ColorUtils.setAlphaComponent(positive.getDefaultColor(), 0x40)));
 
         seekArcProgress = PreferenceUtil.getInstance().getLastSleepTimerValue();
         updateTimeDisplayTime();
-        seekArc.setProgress(seekArcProgress);
+        setSlider(seekArcProgress);
 
         timerDisplay.addTextChangedListener(new TextWatcher() {
             @Override
@@ -148,38 +142,36 @@ public class SleepTimerDialog extends DialogFragment {
                 if (val.isEmpty()) {
                     val = "0";
                 }
-                seekArc.setProgress(Integer.parseInt(val));
                 seekArcProgress = Integer.parseInt(val);
+                setSlider(seekArcProgress);
                 PreferenceUtil.getInstance().setLastSleepTimerValue(seekArcProgress);
                 changingText.set(false);
             }
         });
 
-        seekArc.setOnSeekArcChangeListener(new SeekArc.OnSeekArcChangeListener() {
-            @Override
-            public void onProgressChanged(@NonNull SeekArc seekArc, int i, boolean b) {
-                if (i < 1) {
-                    seekArc.setProgress(0);
-                    return;
-                }
-                seekArcProgress = i;
-                if (!changingText.get()) {
-                    updateTimeDisplayTime();
-                }
+        seekArc.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) {return;}
+            seekArcProgress = (int) value;
+            if (!changingText.get()) {
+                updateTimeDisplayTime();
             }
+        });
+        seekArc.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
+            @Override
+            public void onStartTrackingTouch(@NonNull Slider slider) {}
 
             @Override
-            public void onStartTrackingTouch(SeekArc seekArc) {
-
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekArc seekArc) {
+            public void onStopTrackingTouch(@NonNull Slider slider) {
                 PreferenceUtil.getInstance().setLastSleepTimerValue(seekArcProgress);
             }
         });
 
         return materialDialog;
+    }
+
+    /** The slider stops at 120 minutes and refuses values outside its range; the text field may ask for more */
+    private void setSlider(final int minutes) {
+        seekArc.setValue(Math.max(seekArc.getValueFrom(), Math.min(seekArc.getValueTo(), minutes)));
     }
 
     void updateTimeDisplayTime() {

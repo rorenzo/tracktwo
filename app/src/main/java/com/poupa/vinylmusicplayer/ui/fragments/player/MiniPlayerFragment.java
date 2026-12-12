@@ -1,7 +1,6 @@
 package com.poupa.vinylmusicplayer.ui.fragments.player;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.view.GestureDetector;
@@ -13,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.annotation.Nullable;
 
 import com.kabouzeid.appthemehelper.ThemeStore;
@@ -25,7 +25,7 @@ import com.poupa.vinylmusicplayer.helper.PlayPauseButtonOnClickHandler;
 import com.poupa.vinylmusicplayer.ui.fragments.AbsMusicServiceFragment;
 import com.poupa.vinylmusicplayer.views.PlayPauseDrawable;
 
-import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
@@ -33,7 +33,7 @@ import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 public class MiniPlayerFragment extends AbsMusicServiceFragment implements MusicProgressViewUpdateHelper.Callback {
     TextView miniPlayerTitle;
     ImageView miniPlayerPlayPauseButton;
-    MaterialProgressBar progressBar;
+    LinearProgressIndicator progressBar;
 
     private PlayPauseDrawable miniPlayerPlayPauseDrawable;
 
@@ -66,7 +66,9 @@ public class MiniPlayerFragment extends AbsMusicServiceFragment implements Music
 
     private void setUpMiniPlayer() {
         setUpPlayPauseButton();
-        progressBar.setSupportProgressTintList(ColorStateList.valueOf(ThemeStore.accentColor(getActivity())));
+        final int accent = ThemeStore.accentColor(getActivity());
+        progressBar.setIndicatorColor(accent);
+        progressBar.setTrackColor(ColorUtils.setAlphaComponent(accent, 0x40));
     }
 
     private void setUpPlayPauseButton() {

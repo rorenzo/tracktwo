@@ -50,13 +50,15 @@
 
     </LinearLayout>
 
-    <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+    <!-- Progress of the song (PB-048: Material indicator in place of the abandoned MaterialProgressBar) -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress_bar"
-        style="@style/Widget.MaterialProgressBar.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:mpb_progressStyle="horizontal"
-        app:mpb_useIntrinsicPadding="false" />
+        app:trackThickness="3dp"
+        app:trackCornerRadius="0dp"
+        app:indicatorTrackGapSize="0dp"
+        app:trackStopIndicatorSize="0dp" />
 
 </FrameLayout>

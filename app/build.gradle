@@ -158,7 +158,6 @@ dependencies {
     implementation libs.androidx.gridlayout
     implementation libs.androidx.media
     implementation libs.androidx.palette.ktx
-    implementation libs.androidx.percentlayout
     implementation libs.androidx.preference.ktx
     implementation libs.androidx.recyclerview
 
@@ -175,7 +174,6 @@ dependencies {
     // TODO Replace this library (not updated since years, no doc) by a modern alternative
     implementation libs.app.theme.helper
     implementation libs.fastscroll
-    implementation libs.seekarc
     implementation libs.sliding.up.panel
 
     implementation libs.observablescrollview
@@ -202,7 +200,6 @@ dependencies {
     implementation libs.markwon.image.glide
     implementation libs.markwon.linkify
 
-    implementation libs.materialprogressbar
 
     implementation libs.jaudiotagger
 

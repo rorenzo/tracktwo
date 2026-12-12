@@ -1,4 +1,5 @@
-<androidx.percentlayout.widget.PercentFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Square image of the current song: ConstraintLayout in place of the deprecated percent layout (PB-048) -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/header"
@@ -13,24 +14,32 @@
         android:id="@+id/image"
         android:scaleType="centerCrop"
         android:src="@drawable/default_album_art"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:transitionName="@string/transition_album_art"
-        app:layout_aspectRatio="100%"
-        app:layout_widthPercent="100%"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ContentDescription,UnusedAttribute" />
 
     <View
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="112dp"
-        android:layout_gravity="bottom"
-        android:background="@drawable/shadow_up_strong" />
+        android:background="@drawable/shadow_up_strong"
+        app:layout_constraintBottom_toBottomOf="@id/image"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="56dp"
-        android:layout_gravity="bottom"
         android:layout_marginBottom="8dp"
         android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="@id/image"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <TextView
             android:id="@+id/title"
@@ -58,4 +67,4 @@
 
     </LinearLayout>
 
-</androidx.percentlayout.widget.PercentFrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
