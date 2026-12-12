@@ -212,8 +212,15 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
         }
     }
 
+    /** Keeps a stream opened by a subclass, to close it in cleanup() */
+    @NonNull
+    InputStream keep(@NonNull final InputStream input) {
+        stream = input;
+        return input;
+    }
+
     @Override
     public void cancel() {
-        // cannot cancel
+        // the local reads cannot be cancelled; the online lookup of SongCoverFetcher can
     }
 }

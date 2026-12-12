@@ -28,6 +28,7 @@ import java.util.function.Consumer;
 import okhttp3.Cache;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import okhttp3.Response;
 import retrofit2.Call;
 import retrofit2.Retrofit;
@@ -97,7 +98,10 @@ public final class MusicInfoRepository {
     private final Object musicBrainzLock = new Object();
     private long lastMusicBrainzRequestAt = 0L; // guarded by musicBrainzLock
 
+    private final Context appContext;
+
     private MusicInfoRepository(@NonNull final Context context) {
+        appContext = context.getApplicationContext();
         final OkHttpClient base = createClient(context);
         // The JSON services: answers kept in the cache. Images go to Glide, which keeps them in its own cache
         final OkHttpClient client = base.newBuilder()
@@ -219,6 +223,61 @@ public final class MusicInfoRepository {
                                 @NonNull final Consumer<ArtistImageInfo> onResult) {
         if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.ARTIST_IMAGES)) {onResult.accept(null); return;}
         imageExecutor.execute(() -> onResult.accept(caller.isCancelled() ? null : artistImage(artistName)));
+    }
+
+    /**
+     * Downloaded cover of an album without a local one, already on the phone: no network, any thread (PB-043)
+     */
+    @Nullable
+    public File cachedAlbumCover(@NonNull final String albumTitle, @NonNull final String artistName) {
+        if (albumTitle.trim().isEmpty() || artistName.trim().isEmpty()) {return null;}
+        return OnlineCovers.cover(appContext, OnlineCovers.key(albumTitle, artistName));
+    }
+
+    /**
+     * Cover of an album from the Cover Art Archive (PB-043), for the image loaders: looked up on the image thread,
+     * kept on the phone (OnlineCovers) and delivered from there; null when the album is unknown, has no cover, the
+     * network failed or the service is off. An album without cover is not asked again for 30 days.
+     */
+    public void findAlbumCover(@NonNull final String albumTitle, @NonNull final String artistName,
+                               @NonNull final Cancellable caller, @NonNull final Consumer<File> onResult) {
+        final File cached = cachedAlbumCover(albumTitle, artistName);
+        if (cached != null) {onResult.accept(cached); return;}
+        if (albumTitle.trim().isEmpty() || artistName.trim().isEmpty()
+                || !OnlineServices.isAllowedOnDemand(OnlineServices.Service.COVERS)) {
+            onResult.accept(null);
+            return;
+        }
+        imageExecutor.execute(() -> onResult.accept(caller.isCancelled() ? null : albumCover(albumTitle, artistName)));
+    }
+
+    @WorkerThread
+    @Nullable
+    private File albumCover(@NonNull final String albumTitle, @NonNull final String artistName) {
+        final String key = OnlineCovers.key(albumTitle, artistName);
+        // Asked again while queued: another request of the same album may have fetched it meanwhile
+        final File cached = OnlineCovers.cover(appContext, key);
+        if (cached != null) {return cached;}
+        if (OnlineCovers.recentlyMissing(appContext, key, System.currentTimeMillis())) {return null;}
+        try {
+            final MusicBrainzModels.ReleaseGroup releaseGroup = findReleaseGroup(albumTitle, artistName);
+            if (releaseGroup == null) {
+                OnlineCovers.markMissing(appContext, key);
+                return null;
+            }
+            final Request request = new Request.Builder().url(MusicInfoLookup.coverArtUrl(releaseGroup.id)).build();
+            try (Response response = imageClient.newCall(request).execute()) {
+                if (response.code() == 404) {
+                    OnlineCovers.markMissing(appContext, key); // known album, no cover in the archive
+                    return null;
+                }
+                if (!response.isSuccessful()) {return null;} // temporary: asked again next time
+                return OnlineCovers.store(appContext, key, response.body().bytes());
+            }
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Album cover not available: " + e);
+            return null;
+        }
     }
 
     /** Credit of the image of an artist, as Markdown, on the main thread; null if there is no image (PB-045) */

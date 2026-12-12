@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.service;
 
+// SPEC-INFO-01: the media session shows a cover downloaded from the Cover Art Archive once it arrives (PB-043)
+
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.BroadcastReceiver;
@@ -55,6 +57,8 @@ import com.poupa.vinylmusicplayer.misc.queue.IndexedSong;
 import com.poupa.vinylmusicplayer.misc.queue.StaticPlayingQueue;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Playlist;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.provider.HistoryStore;
 import com.poupa.vinylmusicplayer.provider.MusicPlaybackQueueStore;
@@ -823,10 +827,30 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         if (data != null) {
             final Bitmap bitmap = BitmapFactory.decodeStream(data);
             metaData.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, bitmap);
+        } else {
+            requestOnlineCover(song);
         }
+        fetcher.cleanup();
 
         mediaSession.setMetadata(metaData.build());
    }
+
+    /**
+     * Without a local cover, the Cover Art Archive (PB-043): once downloaded, the metadata of the session (Android
+     * Auto, lock screen, notification of Android 13+) is updated again, if the song is still the current one
+     */
+    private void requestOnlineCover(@NonNull final Song song) {
+        final String album = SongCoverFetcher.albumOf(song);
+        final String artist = SongCoverFetcher.artistOf(song);
+        if ((album == null) || (artist == null) || !OnlineServices.isAllowed(this, OnlineServices.Service.COVERS)) {return;}
+        MusicInfoRepository.getInstance(this).findAlbumCover(album, artist, () -> false, file -> {
+            if (file != null) {
+                runOnUiThread(() -> {
+                    if (getCurrentSong().id == song.id) {updateMediaSessionMetaData();}
+                });
+            }
+        });
+    }
 
     public void runOnUiThread(Runnable runnable) {
         uiThreadHandler.post(runnable);
