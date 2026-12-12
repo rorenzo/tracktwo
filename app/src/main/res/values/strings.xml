@@ -445,4 +445,11 @@
     <string name="pref_summary_online_track_info">From MusicBrainz: release date, songwriters, producers, genres. Sends title, artist and duration.</string>
     <string name="artist_image_credit_label">Image:</string>
     <string name="lyrics_source">Source: %s</string>
+    <string name="label_first_release">First release</string>
+    <string name="label_composers">Composition</string>
+    <string name="label_lyricists">Lyrics by</string>
+    <string name="label_producers">Production</string>
+    <string name="label_isrc">ISRC</string>
+    <string name="track_info_searching">Searching MusicBrainz…</string>
+    <string name="track_info_not_found">Recording not found on MusicBrainz.</string>
 </resources>

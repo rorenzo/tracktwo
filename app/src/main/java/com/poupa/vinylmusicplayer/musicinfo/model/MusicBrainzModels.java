@@ -41,8 +41,44 @@ public final class MusicBrainzModels {
     }
 
     public static class Relation {
+        /** e.g. "wikidata" for a URL, "composer", "lyricist", "writer", "producer", "performance" */
         public String type;
+        @SerializedName("target-type")
+        @Nullable public String targetType;
         @Nullable public Url url;
+        @Nullable public Artist artist;
+        @Nullable public Work work;
+    }
+
+    /** The composition a recording is a performance of, with its writers (work-level-rels) */
+    public static class Work {
+        public String id;
+        public String title;
+        @Nullable public List<Relation> relations;
+    }
+
+    public static class RecordingSearch {
+        @Nullable public List<Recording> recordings;
+    }
+
+    public static class Recording {
+        public String id;
+        public String title;
+        public int score;
+        /** Milliseconds; null when MusicBrainz does not know it */
+        @Nullable public Long length;
+        @SerializedName("first-release-date")
+        @Nullable public String firstReleaseDate;
+        @SerializedName("artist-credit")
+        @Nullable public List<ArtistCredit> artistCredit;
+        @Nullable public List<String> isrcs;
+        @Nullable public List<Genre> genres;
+        @Nullable public List<Relation> relations;
+    }
+
+    public static class Genre {
+        public String name;
+        public int count;
     }
 
     public static class Url {

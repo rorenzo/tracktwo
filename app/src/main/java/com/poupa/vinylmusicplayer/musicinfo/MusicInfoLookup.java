@@ -15,9 +15,11 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,6 +48,9 @@ final class MusicInfoLookup {
 
     static final String FALLBACK_LANGUAGE = "en";
 
+    /** A song has many recordings (live, remasters, compilations): more results than for an artist */
+    static final int RECORDING_SEARCH_LIMIT = 25;
+
     private static final Pattern WIKIDATA_ID = Pattern.compile("/(Q[0-9]+)/?$");
 
     /** @return the Lucene query matching an artist name exactly (MusicBrainz search syntax) */
@@ -59,6 +64,12 @@ final class MusicInfoLookup {
     static String releaseGroupQuery(@NonNull final String albumTitle, @NonNull final String artistName) {
         final String album = "releasegroup:\"" + escapePhrase(albumTitle) + "\"";
         return artistName.trim().isEmpty() ? album : album + " AND artist:\"" + escapePhrase(artistName) + "\"";
+    }
+
+    /** @return the Lucene query matching a recording of an artist */
+    @NonNull
+    static String recordingQuery(@NonNull final String title, @NonNull final String artistName) {
+        return "recording:\"" + escapePhrase(title) + "\" AND artist:\"" + escapePhrase(artistName) + "\"";
     }
 
     /** Inside a quoted Lucene phrase, only the backslash and the quote are special */
@@ -340,5 +351,83 @@ final class MusicInfoLookup {
 
     private static boolean hasText(@Nullable final String text) {
         return (text != null) && !text.trim().isEmpty();
+    }
+
+    /** A recording matches a song only within this difference of duration, when both are known */
+    static final long RECORDING_DURATION_TOLERANCE_MS = 5000;
+
+    /**
+     * @return the recording of the song among the search results: same title and same artist (one of the credited
+     * ones) once normalized, and duration within 5 s when both are known; the closest duration wins, then the
+     * score. Null if none matches
+     */
+    @Nullable
+    static MusicBrainzModels.Recording bestRecording(@Nullable final List<MusicBrainzModels.Recording> results,
+                                                     @NonNull final String title, @NonNull final String artistName,
+                                                     final long durationMs) {
+        if (results == null) {return null;}
+        final String wantedTitle = normalize(title);
+        final String wantedArtist = normalize(artistName);
+        MusicBrainzModels.Recording best = null;
+        long bestGap = Long.MAX_VALUE;
+        for (final MusicBrainzModels.Recording recording : results) {
+            if (!wantedTitle.equals(normalize(recording.title)) || !creditsArtist(recording, wantedArtist)) {continue;}
+            long gap = 0;
+            if ((recording.length != null) && (durationMs > 0)) {
+                gap = Math.abs(recording.length - durationMs);
+                if (gap > RECORDING_DURATION_TOLERANCE_MS) {continue;}
+            }
+            if ((best == null) || (gap < bestGap) || ((gap == bestGap) && (recording.score > best.score))) {
+                best = recording;
+                bestGap = gap;
+            }
+        }
+        return best;
+    }
+
+    private static boolean creditsArtist(@NonNull final MusicBrainzModels.Recording recording, @NonNull final String wantedArtist) {
+        if (recording.artistCredit == null) {return false;}
+        for (final MusicBrainzModels.ArtistCredit credit : recording.artistCredit) {
+            if (wantedArtist.equals(normalize(credit.name))
+                    || ((credit.artist != null) && wantedArtist.equals(normalize(credit.artist.name)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Genres shown at most */
+    static final int MAX_GENRES = 5;
+
+    /** @return the information to show from a recording read with its artist and work relations */
+    @NonNull
+    static TrackInfo trackInfo(@NonNull final MusicBrainzModels.Recording recording) {
+        final Set<String> composers = new LinkedHashSet<>();
+        final Set<String> lyricists = new LinkedHashSet<>();
+        final Set<String> producers = new LinkedHashSet<>();
+        if (recording.relations != null) {
+            for (final MusicBrainzModels.Relation relation : recording.relations) {
+                if ("producer".equals(relation.type) && (relation.artist != null)) {producers.add(relation.artist.name);}
+                if ((relation.work == null) || (relation.work.relations == null)) {continue;}
+                for (final MusicBrainzModels.Relation writer : relation.work.relations) {
+                    if (writer.artist == null) {continue;}
+                    if ("composer".equals(writer.type) || "writer".equals(writer.type)) {composers.add(writer.artist.name);}
+                    if ("lyricist".equals(writer.type) || "writer".equals(writer.type)) {lyricists.add(writer.artist.name);}
+                }
+            }
+        }
+        final List<String> genres = new ArrayList<>();
+        if (recording.genres != null) {
+            final List<MusicBrainzModels.Genre> sorted = new ArrayList<>(recording.genres);
+            sorted.sort((a, b) -> Integer.compare(b.count, a.count));
+            for (final MusicBrainzModels.Genre genre : sorted) {
+                if (genres.size() == MAX_GENRES) {break;}
+                genres.add(genre.name);
+            }
+        }
+        final String date = ((recording.firstReleaseDate == null) || recording.firstReleaseDate.isEmpty()) ? null : recording.firstReleaseDate;
+        return new TrackInfo(date, new ArrayList<>(composers), new ArrayList<>(lyricists), new ArrayList<>(producers), genres,
+                (recording.isrcs == null) ? new ArrayList<>() : new ArrayList<>(recording.isrcs),
+                "https://musicbrainz.org/recording/" + recording.id);
     }
 }

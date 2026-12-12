@@ -314,6 +314,37 @@ public final class MusicInfoRepository {
         }
     }
 
+    /**
+     * Information on a song from its recording on MusicBrainz (PB-044), on the main thread; null when the recording
+     * is not found reliably, the network failed or the service is off
+     */
+    public void loadTrackInfo(@NonNull final String title, @NonNull final String artistName, final long durationMs,
+                              @NonNull final Callback<TrackInfo> callback) {
+        if (title.trim().isEmpty() || artistName.trim().isEmpty()
+                || !OnlineServices.isAllowedOnDemand(OnlineServices.Service.TRACK_INFO)) {
+            deliver(callback, null);
+            return;
+        }
+        executor.execute(() -> deliver(callback, trackInfo(title, artistName, durationMs)));
+    }
+
+    @WorkerThread
+    @Nullable
+    private TrackInfo trackInfo(@NonNull final String title, @NonNull final String artistName, final long durationMs) {
+        try {
+            final MusicBrainzModels.RecordingSearch search = body(musicBrainz.searchRecordings(
+                    MusicInfoLookup.recordingQuery(title, artistName), MusicInfoLookup.RECORDING_SEARCH_LIMIT));
+            final MusicBrainzModels.Recording found = MusicInfoLookup.bestRecording(
+                    (search == null) ? null : search.recordings, title, artistName, durationMs);
+            if (found == null) {return null;}
+            final MusicBrainzModels.Recording full = body(musicBrainz.getRecording(found.id));
+            return MusicInfoLookup.trackInfo((full == null) ? found : full);
+        } catch (final IOException | RuntimeException e) {
+            Log.w(TAG, "Song information not available: " + e);
+            return null;
+        }
+    }
+
     /** Credit of the image of an artist, as Markdown, on the main thread; null if there is no image (PB-045) */
     public void loadArtistImageCredit(@NonNull final String artistName, @NonNull final String label,
                                       @NonNull final Callback<String> callback) {

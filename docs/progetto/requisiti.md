@@ -275,7 +275,7 @@ Fonte: richiesta del PO del 12/12/2026 («informazioni sul brano»)
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-005, VER-006, VER-014
 
-Il menu di un brano ha «Informazioni sul brano». Oltre ai dati del file, se l'interruttore è acceso, mostra dalla registrazione corrispondente su MusicBrainz: data della prima pubblicazione, autori (composizione e testo), produttori, generi, codici ISRC e il collegamento alla pagina della registrazione. La registrazione vale solo con stesso titolo e stesso artista, e durata entro 5 s quando è nota; altrimenti la finestra dice che non è stata trovata. Accettazione: un brano noto mostra almeno data e autori; un brano sconosciuto mostra i soli dati del file.
+La finestra «Dettagli» di un brano (dal menu del brano) mostra, oltre ai dati del file e se l'interruttore è acceso, dalla registrazione corrispondente su MusicBrainz: data della prima pubblicazione, autori (composizione e testo), produttori, generi, codici ISRC e il collegamento alla pagina della registrazione. La registrazione vale solo con stesso titolo e stesso artista, e durata entro 5 s quando è nota; altrimenti la finestra dice che non è stata trovata. Accettazione: un brano noto mostra almeno data e autori; un brano sconosciuto mostra i soli dati del file.
 
 #### PB-045 · Immagini degli artisti da Wikimedia Commons, senza Deezer
 

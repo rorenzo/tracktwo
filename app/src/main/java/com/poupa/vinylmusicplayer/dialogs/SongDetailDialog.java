@@ -7,6 +7,8 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.Html;
+import android.text.method.LinkMovementMethod;
+import android.text.TextUtils;
 import android.text.Spanned;
 import android.view.View;
 import android.widget.TextView;
@@ -21,6 +23,9 @@ import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
+import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
+import com.poupa.vinylmusicplayer.musicinfo.OnlineServices;
+import com.poupa.vinylmusicplayer.musicinfo.TrackInfo;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.SAFUtil;
 
@@ -159,6 +164,32 @@ public class SongDetailDialog extends DialogFragment {
         htmlBuilder.appendLine(R.string.label_replay_gain_peak, rgPeakTrack, rgPeakAlbum);
         discographyInfo.setText(htmlBuilder.build());
 
+        // ---- Information from MusicBrainz (PB-044): asked when the dialog opens, if the service is on
+        final TextView onlineInfo = dialogView.findViewById(R.id.online_info);
+        final String artist = song.artistNames.isEmpty() ? "" : song.artistNames.get(0);
+        if (OnlineServices.isAllowedOnDemand(OnlineServices.Service.TRACK_INFO) && !MusicUtil.isArtistNameUnknown(artist)) {
+            onlineInfo.setVisibility(View.VISIBLE);
+            onlineInfo.setText(R.string.track_info_searching);
+            MusicInfoRepository.getInstance(context).loadTrackInfo(song.title, artist, song.duration, info -> {
+                if (!isAdded()) {return;}
+                onlineInfo.setMovementMethod(LinkMovementMethod.getInstance());
+                onlineInfo.setText((info == null) ? new HtmlBuilder(context).append(R.string.track_info_not_found).build()
+                        : trackInfoText(context, info));
+            });
+        }
+
         return dialog;
+    }
+
+    @NonNull
+    private static Spanned trackInfoText(@NonNull final Context context, @NonNull final TrackInfo info) {
+        final HtmlBuilder html = new HtmlBuilder(context);
+        if (info.firstReleaseDate != null) {html.appendLine(R.string.label_first_release, info.firstReleaseDate);}
+        if (!info.composers.isEmpty()) {html.appendLine(R.string.label_composers, TextUtils.htmlEncode(String.join(", ", info.composers)));}
+        if (!info.lyricists.isEmpty()) {html.appendLine(R.string.label_lyricists, TextUtils.htmlEncode(String.join(", ", info.lyricists)));}
+        if (!info.producers.isEmpty()) {html.appendLine(R.string.label_producers, TextUtils.htmlEncode(String.join(", ", info.producers)));}
+        if (!info.genres.isEmpty()) {html.appendLine(R.string.genre, TextUtils.htmlEncode(String.join(", ", info.genres)));}
+        if (!info.isrcs.isEmpty()) {html.appendLine(R.string.label_isrc, String.join(", ", info.isrcs));}
+        return html.append("<a href=\"").append(info.url).append("\">MusicBrainz</a>").build();
     }
 }

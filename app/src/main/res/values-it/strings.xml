@@ -373,4 +373,11 @@
     <string name="pref_summary_online_track_info">Da MusicBrainz: data di pubblicazione, autori, produttori, generi. Invia titolo, artista e durata.</string>
     <string name="artist_image_credit_label">Immagine:</string>
     <string name="lyrics_source">Fonte: %s</string>
+    <string name="label_first_release">Prima pubblicazione</string>
+    <string name="label_composers">Composizione</string>
+    <string name="label_lyricists">Testo</string>
+    <string name="label_producers">Produzione</string>
+    <string name="label_isrc">ISRC</string>
+    <string name="track_info_searching">Ricerca su MusicBrainz…</string>
+    <string name="track_info_not_found">Registrazione non trovata su MusicBrainz.</string>
 </resources>

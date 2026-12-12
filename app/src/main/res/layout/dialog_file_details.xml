@@ -22,4 +22,16 @@
         android:textSize="16sp"
         android:textIsSelectable="true" />
 
+    <!-- Song information from MusicBrainz (PB-044), filled when the answer arrives -->
+    <TextView
+        android:id="@+id/online_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif"
+        android:textAppearance="?android:textAppearanceMedium"
+        android:textSize="16sp"
+        android:textIsSelectable="true"
+        android:visibility="gone" />
+
 </LinearLayout>

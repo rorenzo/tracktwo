@@ -38,6 +38,12 @@ final class MusicInfoServices {
 
         @GET("release-group/{mbid}?fmt=json&inc=url-rels")
         Call<MusicBrainzModels.ReleaseGroup> getReleaseGroup(@Path("mbid") String mbid);
+
+        @GET("recording/?fmt=json")
+        Call<MusicBrainzModels.RecordingSearch> searchRecordings(@Query("query") String query, @Query("limit") int limit);
+
+        @GET("recording/{mbid}?fmt=json&inc=artist-credits+releases+isrcs+genres+artist-rels+work-rels+work-level-rels")
+        Call<MusicBrainzModels.Recording> getRecording(@Path("mbid") String mbid);
     }
 
     /** ListenBrainz: metadata of an artist, among which its Wikidata item */
