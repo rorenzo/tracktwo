@@ -113,6 +113,9 @@ public final class PreferenceUtil {
 
     public static final String AUTO_DOWNLOAD_IMAGES_POLICY = PrefKey.exportableKey("auto_download_images_policy");
 
+    // Name normalization at import (PB-046, SPEC-LIB-01): on by default, exported with the settings
+    public static final String NORMALIZE_NAMES = PrefKey.exportableKey("normalize_names");
+
     // A switch per online service (PB-041); all on by default, exported with the settings
     public static final String ONLINE_WIKIPEDIA = PrefKey.exportableKey("online_wikipedia");
     public static final String ONLINE_ARTIST_IMAGES = PrefKey.exportableKey("online_artist_images");
@@ -699,6 +702,10 @@ public final class PreferenceUtil {
 
     public boolean introShown() {
         return mPreferences.getBoolean(INTRO_SHOWN, false);
+    }
+
+    public boolean normalizeNames() {
+        return mPreferences.getBoolean(NORMALIZE_NAMES, true);
     }
 
     public boolean isOnlineServiceEnabled(@NonNull final String key) {

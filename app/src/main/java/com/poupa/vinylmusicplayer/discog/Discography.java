@@ -17,6 +17,8 @@ import androidx.core.content.ContextCompat;
 
 import com.poupa.vinylmusicplayer.App;
 import com.poupa.vinylmusicplayer.discog.tagging.TagExtractor;
+import com.poupa.vinylmusicplayer.discog.tagging.NameNormalizer;
+import com.poupa.vinylmusicplayer.discog.tagging.NameCanonicalizer;
 import com.poupa.vinylmusicplayer.interfaces.MusicServiceEventListener;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Artist;
@@ -54,6 +56,8 @@ public class Discography implements MusicServiceEventListener {
     // TODO wrap this inside the MemCache class
     private final DB database = new DB();
     private final MemCache cache = new MemCache();
+    /** Spellings of artists and albums already in the library (PB-046); guarded by the lock of the cache */
+    private final NameCanonicalizer canonicalNames = new NameCanonicalizer();
 
     // The library must be usable without any activity: the app can be started by Android Auto,
     // a media button or a widget, in which case only the MusicService is running.
@@ -358,6 +362,10 @@ public class Discography implements MusicServiceEventListener {
             song.title = StringUtil.unicodeNormalize(song.title);
             normNames.accept(song.genres);
 
+            if (PreferenceUtil.getInstance().normalizeNames()) {
+                normalizeNames(song, cacheOnly);
+            }
+
             // Replace genre numerical ID3v1 values by textual ones
             List<String> normalizedGenres = new ArrayList<>(song.genres.size());
             for (String genre : song.genres) {
@@ -381,6 +389,32 @@ public class Discography implements MusicServiceEventListener {
 
             notifyDiscographyChanged();
         }
+    }
+
+    /**
+     * Normalization of the names at import (PB-046, SPEC-LIB-01), in the library only: the files keep their tags.
+     * A song read from a file goes through every rule; a song loaded from the database was normalized when it was
+     * imported, and only registers (or takes) the spellings already in the library, so that later imports align.
+     */
+    private void normalizeNames(@NonNull final Song song, final boolean cacheOnly) {
+        if (!cacheOnly) {
+            song.title = NameNormalizer.stripTrackNumber(NameNormalizer.unifyFeaturing(NameNormalizer.clean(song.title)), song.trackNumber);
+            song.albumName = NameNormalizer.clean(song.albumName);
+            final List<String> artists = new ArrayList<>(song.artistNames.size());
+            for (final String artist : song.artistNames) {artists.add(NameNormalizer.unifyFeaturing(NameNormalizer.clean(artist)));}
+            song.artistNames = NameNormalizer.splitFeaturedArtists(artists);
+            final List<String> cleanedAlbumArtists = new ArrayList<>(song.albumArtistNames.size());
+            for (final String artist : song.albumArtistNames) {cleanedAlbumArtists.add(NameNormalizer.unifyFeaturing(NameNormalizer.clean(artist)));}
+            song.albumArtistNames = cleanedAlbumArtists;
+        }
+        // New lists: those of a song may be unmodifiable (singletons from the database or MediaStore)
+        final List<String> artists = new ArrayList<>(song.artistNames.size());
+        for (final String artist : song.artistNames) {artists.add(canonicalNames.artist(artist));}
+        song.artistNames = artists;
+        final List<String> albumArtists = new ArrayList<>(song.albumArtistNames.size());
+        for (final String artist : song.albumArtistNames) {albumArtists.add(canonicalNames.artist(artist));}
+        song.albumArtistNames = albumArtists;
+        if (song.albumName != null) {song.albumName = canonicalNames.album(song.albumId, song.albumName);}
     }
 
     public void triggerSyncWithMediaStore(boolean reset) {
@@ -550,6 +584,7 @@ public class Discography implements MusicServiceEventListener {
     void clear() {
         database.clear();
         cache.clear();
+        synchronized (cache) {canonicalNames.clear();}
     }
 
     private void fetchAllSongs() {

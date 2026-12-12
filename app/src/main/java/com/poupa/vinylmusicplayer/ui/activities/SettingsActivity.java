@@ -62,6 +62,7 @@ import com.poupa.vinylmusicplayer.util.FileUtil;
 import com.poupa.vinylmusicplayer.util.ImageTheme.ThemeStyleUtil;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
+import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
 import com.poupa.vinylmusicplayer.util.MusicFolderAccess;
@@ -641,6 +642,9 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
                 }
             } else if (TextUtils.equals(key, PreferenceUtil.WHITELIST_ENABLED)) {
                 InternalBroadcast.send(getContext(), MusicService.MEDIA_STORE_CHANGED);
+            } else if (TextUtils.equals(key, PreferenceUtil.NORMALIZE_NAMES)) {
+                // The names are stored normalized (or not) at import: read the library again from the files (PB-046, SPEC-LIB-01)
+                Discography.getInstance().triggerSyncWithMediaStore(true);
             } else if (TextUtils.equals(key, PreferenceUtil.RECENTLY_PLAYED_CUTOFF_V2)
                     || TextUtils.equals(key, PreferenceUtil.NOT_RECENTLY_PLAYED_CUTOFF_V2)
                     || TextUtils.equals(key, PreferenceUtil.LAST_ADDED_CUTOFF_V2)

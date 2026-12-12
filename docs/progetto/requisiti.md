@@ -300,7 +300,7 @@ Con l'interruttore «Normalizza i nomi» acceso (predefinito), quando la libreri
 - forma Unicode composta, spazi ai bordi tolti e spazi ripetuti ridotti, caratteri invisibili e di controllo tolti;
 - grafie diverse dello stesso artista (maiuscole, accenti, spazi, apostrofi tipografici) riunite sotto la grafia già presente nella libreria, cioè la prima importata; lo stesso per il nome dell'album dentro lo stesso album;
 - «feat.», «ft.», «featuring» uniformati; gli artisti ospiti indicati nel campo artista di un brano diventano artisti aggiuntivi del brano, senza toccare l'artista dell'album;
-- un numero di traccia ripetuto in testa al titolo («03 - Titolo», «03. Titolo») tolto quando coincide con il numero di traccia del brano.
+- un numero di traccia ripetuto in testa al titolo («03 - Titolo», «03. Titolo», «03_Titolo») tolto quando coincide con il numero di traccia del brano e resta un titolo con almeno una lettera («7 Seconds» e «2.0» restano).
 
 La normalizzazione non cambia l'ordine né il numero dei brani di un album e non riunisce album diversi: il raggruppamento degli album resta quello della libreria di sistema. Spegnendo l'interruttore e risincronizzando la libreria tornano i valori dei file. L'editor dei tag mostra sempre i valori del file. Il costo è misurato: la normalizzazione di 10.000 brani richiede meno di un secondo su un telefono recente. Accettazione: due grafie dello stesso artista compaiono come un solo artista; «Titolo (feat. X)» e «Titolo (ft. X)» sono uniformati; i test di VER-007 passano.
 

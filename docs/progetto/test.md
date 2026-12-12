@@ -82,7 +82,7 @@ Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-046
 Come: `./gradlew testProvaDebugUnitTest --tests 'com.poupa.vinylmusicplayer.discog.tagging.*'`
-Dove: `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/` (previsto)
+Dove: `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/NameNormalizerTest.java`
 Criterio: tutti i test superati; coprono le regole di SPEC-LIB-01, i casi da non toccare («Aftermath», «Simon & Garfunkel») e il tempo per 10.000 brani sotto il secondo sulla macchina di build
 Ultimo esito: non eseguita
 

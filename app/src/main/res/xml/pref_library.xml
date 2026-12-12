@@ -9,6 +9,14 @@
             android:summary="@string/pref_summary_library_categories"
             android:title="@string/library_categories" />
 
+        <!-- Name normalization at import (PB-046, SPEC-LIB-01): changing it reads the library again -->
+        <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="normalize_names"
+            android:summary="@string/pref_summary_normalize_names"
+            android:title="@string/pref_title_normalize_names" />
+
         <com.kabouzeid.appthemehelper.common.prefs.supportv7.ATESwitchPreference
             app:iconSpaceReserved="false"
             android:defaultValue="true"
