@@ -29,14 +29,14 @@ import com.poupa.vinylmusicplayer.ui.activities.base.AbsThemeActivity;
 import com.poupa.vinylmusicplayer.util.ImageTheme.ThemeStyleUtil;
 import com.poupa.vinylmusicplayer.util.ImageUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
+import me.zhanghai.android.fastscroll.PopupTextProvider;
 
 import java.io.File;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Map;
 
-public class SongFileAdapter extends AbsMultiSelectAdapter<SongFileAdapter.ViewHolder, File> implements FastScrollRecyclerView.SectionedAdapter {
+public class SongFileAdapter extends AbsMultiSelectAdapter<SongFileAdapter.ViewHolder, File> implements PopupTextProvider {
 
     private static final int FILE = 0;
     private static final int FOLDER = 1;
@@ -161,8 +161,14 @@ public class SongFileAdapter extends AbsMultiSelectAdapter<SongFileAdapter.ViewH
         callbacks.onMultipleItemAction(menuItem, selection);
     }
 
+    /** Letter shown by the fast scroller (PB-048: zhanghai fastscroll in place of RecyclerView-FastScroll) */
     @NonNull
     @Override
+    public CharSequence getPopupText(@NonNull final View view, final int position) {
+        return getSectionName(position);
+    }
+
+    @NonNull
     public String getSectionName(int position) {
         final SortOrder<File> sortOrder = FileSortOrder.fromPreference(PreferenceUtil.getInstance().getFileSortOrder());
         return sortOrder.sectionNameBuilder.apply(dataSet.get(position));

@@ -13,11 +13,11 @@ import com.poupa.vinylmusicplayer.databinding.ItemListNoImageBinding;
 import com.poupa.vinylmusicplayer.model.Genre;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
+import me.zhanghai.android.fastscroll.PopupTextProvider;
 
 import java.util.ArrayList;
 
-public class GenreAdapter extends RecyclerView.Adapter<GenreAdapter.ViewHolder> implements FastScrollRecyclerView.SectionedAdapter {
+public class GenreAdapter extends RecyclerView.Adapter<GenreAdapter.ViewHolder> implements PopupTextProvider {
 
     @NonNull
     final AppCompatActivity activity;
@@ -81,8 +81,14 @@ public class GenreAdapter extends RecyclerView.Adapter<GenreAdapter.ViewHolder> 
         return dataSet.size();
     }
 
+    /** Letter shown by the fast scroller (PB-048: zhanghai fastscroll in place of RecyclerView-FastScroll) */
     @NonNull
     @Override
+    public CharSequence getPopupText(@NonNull final View view, final int position) {
+        return getSectionName(position);
+    }
+
+    @NonNull
     public String getSectionName(int position) {
         final Genre genre = dataSet.get(position);
         final String name = genre.id == -1 ? Genre.UNKNOWN_GENRE_DISPLAY_NAME : dataSet.get(position).getName();

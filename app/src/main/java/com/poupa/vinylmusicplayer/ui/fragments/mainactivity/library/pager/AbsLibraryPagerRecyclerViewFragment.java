@@ -20,7 +20,6 @@ import com.poupa.vinylmusicplayer.databinding.FragmentMainActivityRecyclerViewBi
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.helper.WeakMethodReference;
 import com.poupa.vinylmusicplayer.util.ViewUtil;
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
@@ -69,14 +68,8 @@ public abstract class AbsLibraryPagerRecyclerViewFragment<A extends RecyclerView
     }
 
     private void setUpRecyclerView() {
-        if (recyclerView instanceof FastScrollRecyclerView) {
-            @NonNull final Activity activity = requireActivity();
-            ViewUtil.setUpFastScrollRecyclerViewColor(
-                    activity,
-                    ((FastScrollRecyclerView) recyclerView),
-                    ThemeStore.accentColor(activity)
-            );
-        }
+        @NonNull final Activity activity = requireActivity();
+        ViewUtil.setUpFastScrollRecyclerViewColor(activity, recyclerView, ThemeStore.accentColor(activity));
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setAdapter(adapter);
     }

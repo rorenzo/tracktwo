@@ -33,7 +33,7 @@ import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
 import com.poupa.vinylmusicplayer.util.PlayingSongDecorationUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
+import me.zhanghai.android.fastscroll.PopupTextProvider;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -45,7 +45,7 @@ import java.util.Map;
  */
 public class SongAdapter
         extends AbsMultiSelectAdapter<SongAdapter.ViewHolder, Song>
-        implements FastScrollRecyclerView.SectionedAdapter
+        implements PopupTextProvider
 {
 
     protected final AppCompatActivity activity;
@@ -199,8 +199,14 @@ public class SongAdapter
         SongsMenuHelper.handleMenuClick(activity, songs, menuItem.getItemId());
     }
 
+    /** Letter shown by the fast scroller (PB-048: zhanghai fastscroll in place of RecyclerView-FastScroll) */
     @NonNull
     @Override
+    public CharSequence getPopupText(@NonNull final View view, final int position) {
+        return getSectionName(position);
+    }
+
+    @NonNull
     public String getSectionName(int position) {
         if (!showSectionName) {
             return "";

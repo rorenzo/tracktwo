@@ -4,7 +4,9 @@ import android.animation.Animator;
 import android.animation.ArgbEvaluator;
 import android.animation.ObjectAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.view.View;
@@ -13,12 +15,18 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.kabouzeid.appthemehelper.util.ATHUtil;
 import com.kabouzeid.appthemehelper.util.ColorUtil;
 import com.kabouzeid.appthemehelper.util.MaterialValueHelper;
 import com.poupa.vinylmusicplayer.R;
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
+
+import me.zhanghai.android.fastscroll.FastScrollerBuilder;
+import me.zhanghai.android.fastscroll.PopupStyles;
 
 /**
  * @author Karim Abou Zeid (kabouzeid)
@@ -63,11 +71,26 @@ public class ViewUtil {
         return (x >= left) && (x <= right) && (y >= top) && (y <= bottom);
     }
 
-    public static void setUpFastScrollRecyclerViewColor(Context context, FastScrollRecyclerView recyclerView, int accentColor) {
-        recyclerView.setPopupBgColor(accentColor);
-        recyclerView.setPopupTextColor(MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(accentColor)));
-        recyclerView.setThumbColor(accentColor);
-        recyclerView.setTrackColor(ColorUtil.withAlpha(ATHUtil.resolveColor(context, R.attr.colorControlNormal), 0.12f));
+    /**
+     * Adds the fast scroller to a list, in the accent colour, with the letter of the adapter in the popup when it
+     * provides one (PB-048: zhanghai fastscroll in place of the abandoned RecyclerView-FastScroll). Called once per list
+     */
+    public static void setUpFastScrollRecyclerViewColor(@NonNull Context context, @NonNull RecyclerView recyclerView, int accentColor) {
+        final Drawable thumb = DrawableCompat.wrap(ContextCompat.getDrawable(context, me.zhanghai.android.fastscroll.R.drawable.afs_md2_thumb).mutate());
+        DrawableCompat.setTint(thumb, accentColor);
+        final Drawable track = DrawableCompat.wrap(ContextCompat.getDrawable(context, me.zhanghai.android.fastscroll.R.drawable.afs_md2_track).mutate());
+        DrawableCompat.setTint(track, ColorUtil.withAlpha(ATHUtil.resolveColor(context, R.attr.colorControlNormal), 0.12f));
+        final int popupText = MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(accentColor));
+        new FastScrollerBuilder(recyclerView)
+                .useMd2Style()
+                .setThumbDrawable(thumb)
+                .setTrackDrawable(track)
+                .setPopupStyle(popup -> {
+                    PopupStyles.MD2.accept(popup);
+                    popup.setBackgroundTintList(ColorStateList.valueOf(accentColor));
+                    popup.setTextColor(popupText);
+                })
+                .build();
     }
 
     public static float convertDpToPixel(float dp, Resources resources) {
