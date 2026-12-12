@@ -2,13 +2,22 @@
 
 ## [TrackTwo 1.0.0] - not released yet
 
-TrackTwo is a modified version of Vinyl Music Player 1.11.0 (GNU GPL v3). Changes since Vinyl 1.11.1:
+*Your music. Nothing less!*
+
+TrackTwo started as a fork of Vinyl Music Player 1.11.0 (GNU GPL v3) and evolves on its own; it was called pianoB in its first days. Changes since Vinyl 1.11.1:
 
 ### Features
 
 * New name, icon and identifier (com.smallsnap.tracktwo): TrackTwo can be installed next to Vinyl. A test variant, "TrackTwo prova", has its own identifier and an orange icon.
 * Artist biographies and album descriptions come from Wikipedia, found through MusicBrainz and ListenBrainz, in the language of the device or in English, with their source and licence. Album covers in the tag editor come from the Cover Art Archive. Last.fm is no longer used, and no API key is needed.
 * Android 16 support: edge to edge display, predictive back, media playback service declared as such.
+* Settings › Online services: the network to use (always, only Wi-Fi, never) and a switch for each service; each names the service and what it receives. With a switch off, or with "never", that service gets no request.
+* Lyrics from LRCLIB for songs without lyrics in the file, synchronized when available; the lyrics dialog names the source.
+* Missing album covers from the Cover Art Archive, in lists, player, notification and Android Auto; kept on the phone, audio files untouched.
+* Song details show information from MusicBrainz: first release, songwriters, producers, genres, ISRC, link to the recording.
+* Artist images from Wikimedia Commons, with author and licence shown under the biography. Deezer is no longer used.
+* Names normalized when the library is imported (spaces, invisible characters, "feat.", guest artists, track numbers repeated in titles, spellings of the same artist), in the library only: files are never changed. A setting turns it off.
+* Covers in the album folders (cover.jpg, folder.jpg, album.jpg) read through a music folder chosen once in the settings, now that the app asks no permission on images.
 
 ### Fixes
 
@@ -19,6 +28,9 @@ TrackTwo is a modified version of Vinyl Music Player 1.11.0 (GNU GPL v3). Change
 ### Changes
 
 * Requires Android 8.0 or later.
+* Permissions: only music and audio are required; notifications are asked once and can be refused; no permission on images. A refused permission is explained, with a link to the app settings once Android stops asking.
+* Abandoned libraries replaced with maintained components (material-dialogs, app-theme-helper, AndroidSlidingUpPanel, advrecyclerview, RecyclerView-FastScroll, android-observablescrollview, material-intro, materialprogressbar, SeekArc, Markwon, percentlayout): dialogs, player panel, queue drag and swipe, fast scroller, introduction and colour chooser look slightly different. Tools and libraries at their current versions (Gradle 9.9.4, OkHttp 5.5.1).
+* Exported settings are saved as tracktwo-settings_<date>.
 * "Rate on Google Play" is removed; the About screen links to the source of TrackTwo and credits Vinyl Music Player.
 * About screen: the author of TrackTwo comes first, and the maintainers and contributors of Vinyl Music Player are credited as those of the original project. The licence list names TrackTwo and the libraries it uses today.
 
