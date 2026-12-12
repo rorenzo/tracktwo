@@ -63,6 +63,6 @@ public class ExportSettingsPreferenceDialog extends DialogFragment {
 
     @NonNull
     private static String getExportSettingsFilename() {
-        return "vinylmusicplayer-settings_"+ getCurrentFormattedDateTime();
+        return "pianob-settings_" + getCurrentFormattedDateTime(); // PB-002: the file is named after pianoB
     }
 }
