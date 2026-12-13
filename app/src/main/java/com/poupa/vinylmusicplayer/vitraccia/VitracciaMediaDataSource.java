@@ -30,7 +30,7 @@ public final class VitracciaMediaDataSource extends MediaDataSource {
      */
     public void allowNetwork() {cacheOnly = false;}
     @Override public int readAt(long position, byte[] buffer, int offset, int size) throws IOException {
-        if (closed || session.closed) {throw new IOException("Collegamento Vitraccia chiuso.");}
+        if (closed || session.closed) {throw new IOException("Collegamento Vi-Traccia chiuso.");}
         try {return session.cache.read(reference, position, buffer, offset, size, !cacheOnly, call -> {
             activeCall = call;
             if (closed) {call.cancel();}

@@ -11,7 +11,7 @@
     <string name="about_browser_unavailable">Nessuna app disponibile per aprire il collegamento.</string>
     <string name="vito_vitraccia_summary">Per Vi-Traccia, il servizio di streaming a cui TrackTwo si collega per la tua musica online.</string>
     <string-array name="credits_vinyl_improvements">
-        <item>Streaming Vitraccia e Subsonic, con il brano successivo già in cache.</item>
+        <item>Streaming Vi-Traccia e Subsonic, con il brano successivo già in cache.</item>
         <item>Ricerca e avvio vocale dei brani, anche in Android Auto.</item>
         <item>Testi, copertine mancanti e informazioni da servizi aperti, con controlli separati.</item>
         <item>Nomi della libreria più coerenti, senza riscrivere i file audio.</item>

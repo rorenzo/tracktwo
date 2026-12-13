@@ -5,7 +5,7 @@ Generates every icon of TrackTwo from the logo SVGs in docs/grafica (PB-003):
 
 - adaptive launcher icon: foreground (drawing reduced into the safe zone), background, monochrome
   layer for the themed icons, for each density;
-- the same background in another colour for the test variant `prova` (PB-008);
+- the same background in another colour for the variant installed by hand, `dev` (PB-008);
 - the 512x512 icon for Google Play;
 - the notification icon, a simplified single-colour drawing that stays readable at 24 dp;
 - the round logo shown in the app (splash screen, intro, About).
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / "docs/grafica/tracktwo-logo.svg"
 MONO = ROOT / "docs/grafica/tracktwo-logo-monocromatico.svg"
 MAIN_RES = ROOT / "app/src/main/res"
-PROVA_RES = ROOT / "app/src/prova/res"
+DEV_RES = ROOT / "app/src/dev/res"
 PLAY_ICON = ROOT / "app/src/main/ic_launcher-playstore.png"
 # Logo shown in the app (splash screen, intro, About): round, 128 dp drawn at xxxhdpi
 APP_LOGO = MAIN_RES / "drawable-xxxhdpi/icon_web.png"
@@ -121,7 +121,7 @@ def main():
             render(foreground, MAIN_RES / f"mipmap-{density}/ic_launcher_foreground.png", size, tmp)
             render(background, MAIN_RES / f"mipmap-{density}/ic_launcher_background.png", size, tmp)
             render(monochrome, MAIN_RES / f"mipmap-{density}/ic_launcher_monochrome.png", size, tmp)
-            render(background_prova, PROVA_RES / f"mipmap-{density}/ic_launcher_background.png", size, tmp)
+            render(background_prova, DEV_RES / f"mipmap-{density}/ic_launcher_background.png", size, tmp)
             render(NOTIFICATION_SVG, MAIN_RES / f"drawable-{density}/ic_notification.png",
                    round(NOTIFICATION_DP * factor), tmp)
         render(LOGO.read_text(encoding="utf-8"), PLAY_ICON, 512, tmp)

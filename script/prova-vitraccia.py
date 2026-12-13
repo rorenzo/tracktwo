@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # TrackTwo - Copyright (C) 2026 rorenzo. Free software under the GNU GPL v3 or later: see LICENSE.txt.
-"""VER-017: read-only Vitraccia probe; report contains no credentials, tokens or library titles.
+"""VER-017: read-only Vi-Traccia probe; report contains no credentials, tokens or library titles.
 
 python3 -I script/prova-vitraccia.py --base-url https://server.example --credentials docs/vittraccia.secret
 The local credential file has two non-empty lines: username/email, then password.

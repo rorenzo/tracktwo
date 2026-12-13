@@ -43,7 +43,7 @@ public class SongCoverFetcher extends AbsCoverFetcher {
             if (VitracciaSong.isRemote(model.song)) {
                 InputStream remote = VitracciaManager.get(App.getStaticContext()).cover(model.song);
                 if (remote != null && !isCancelled) {callback.onDataReady(keep(remote));}
-                else {if (remote != null) {remote.close();} callback.onLoadFailed(new IOException("Copertina Vitraccia non disponibile."));}
+                else {if (remote != null) {remote.close();} callback.onLoadFailed(new IOException("Copertina Vi-Traccia non disponibile."));}
                 return;
             }
             final InputStream input = loadData();

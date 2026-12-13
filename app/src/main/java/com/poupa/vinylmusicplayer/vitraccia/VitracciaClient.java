@@ -35,8 +35,8 @@ public final class VitracciaClient implements StreamingClient {
                     : status == 403 ? "Accesso non consentito per questo account."
                     : status == 404 ? "Contenuto non disponibile."
                     : status == 429 ? "Troppe richieste: riprova fra poco."
-                    : status >= 500 ? "Il servizio Vitraccia non è disponibile (HTTP " + status + ")."
-                    : "Richiesta Vitraccia non riuscita (HTTP " + status + ").");
+                    : status >= 500 ? "Il servizio Vi-Traccia non è disponibile (HTTP " + status + ")."
+                    : "Richiesta Vi-Traccia non riuscita (HTTP " + status + ").");
         }
     }
 
@@ -66,18 +66,18 @@ public final class VitracciaClient implements StreamingClient {
     }
 
     private Request.Builder request(HttpUrl url) throws IOException {
-        if (closed) {throw new IOException("Collegamento Vitraccia chiuso.");}
+        if (closed) {throw new IOException("Collegamento Vi-Traccia chiuso.");}
         return new Request.Builder().url(url).header("User-Agent", USER_AGENT)
                 .header("Accept-Encoding", "identity");
     }
 
     private static JsonObject json(Response response) throws IOException {
         if (!response.isSuccessful()) {throw new ApiException(response.code());}
-        if (response.body() == null) {throw new IOException("Risposta Vitraccia vuota.");}
+        if (response.body() == null) {throw new IOException("Risposta Vi-Traccia vuota.");}
         byte[] bytes = VitracciaAudioCache.readAtMost(response.body().byteStream(), 4 * 1024 * 1024 + 1);
-        if (bytes.length > 4 * 1024 * 1024) {throw new IOException("Risposta Vitraccia troppo grande.");}
+        if (bytes.length > 4 * 1024 * 1024) {throw new IOException("Risposta Vi-Traccia troppo grande.");}
         try {return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();}
-        catch (RuntimeException invalid) {throw new IOException("Risposta Vitraccia non valida.");}
+        catch (RuntimeException invalid) {throw new IOException("Risposta Vi-Traccia non valida.");}
     }
     // Login and refresh run under the token lock on behalf of an audio read or a prediction: they report their call
     // to the same observer, so cancelling playback or the prediction also cancels a stalled authentication.
@@ -161,7 +161,7 @@ public final class VitracciaClient implements StreamingClient {
             }
             target = next;
         }
-        throw new IOException("Troppi reindirizzamenti dal servizio Vitraccia.");
+        throw new IOException("Troppi reindirizzamenti dal servizio Vi-Traccia.");
     }
 
     private JsonObject get(HttpUrl url) throws IOException {

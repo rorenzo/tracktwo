@@ -2,7 +2,7 @@
 // Free software under the GNU GPL v3 or later: see LICENSE.txt.
 package com.poupa.vinylmusicplayer.vitraccia;
 
-// SPEC-VIT-01: identify without credentials first; failed Vitraccia authentication is never a Subsonic fallback.
+// SPEC-VIT-01: identify without credentials first; failed Vi-Traccia authentication is never a Subsonic fallback.
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -14,7 +14,7 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public enum StreamingProvider {
-    VITRACCIA("Vitraccia"), SUBSONIC("Subsonic");
+    VITRACCIA("Vi-Traccia"), SUBSONIC("Subsonic");
     public final String label;
     StreamingProvider(String label) {this.label = label;}
     public static StreamingProvider saved(String type) {return "subsonic".equals(type) ? SUBSONIC : VITRACCIA;}

@@ -12,7 +12,7 @@
     <string name="vito_vitraccia" translatable="false">Vito, Vi-Traccia</string>
     <string name="vito_vitraccia_summary">For Vi-Traccia, the streaming service TrackTwo connects to for your online music.</string>
     <string-array name="credits_vinyl_improvements">
-        <item>Vitraccia and Subsonic streaming, with the next track cached in advance.</item>
+        <item>Vi-Traccia and Subsonic streaming, with the next track cached in advance.</item>
         <item>Library search and voice playback, including Android Auto.</item>
         <item>Lyrics, missing covers and music information from open services, with separate controls.</item>
         <item>Consistent library names without rewriting your audio files.</item>

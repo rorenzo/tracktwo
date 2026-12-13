@@ -92,7 +92,7 @@ android {
         }
         // Test variant installed by hand next to the Play one (PB-008): own identifier, name and icon,
         // signed with the debug key of the build machine
-        prova {
+        dev {
             dimension = 'distribution'
 
             final String gitSha1 = providers.exec {
@@ -101,8 +101,8 @@ android {
             }.standardOutput.asText.get().trim()
             final String buildTime = new Date().format('yyMMdd-HHmm')
 
-            applicationIdSuffix = '.prova'
-            versionNameSuffix = '-prova+' + (gitSha1.isEmpty() ? 'nogit' : gitSha1) + '.' + buildTime
+            applicationIdSuffix = '.dev'
+            versionNameSuffix = '+' + (gitSha1.isEmpty() ? 'nogit' : gitSha1) + '.' + buildTime
             signingConfig = signingConfigs.debug
         }
     }
@@ -139,7 +139,7 @@ android {
 // after a change of an API contract (ApiContractTest, VER-005) or of the settings (OnlineServicesTest)
 tasks.withType(Test).configureEach {
     inputs.dir(rootProject.file('docs/progetto/interfacce')).withPathSensitivity(PathSensitivity.RELATIVE)
-    // Supplier contract is local-only; changing it reruns the optional Vitraccia contract comparison.
+    // Supplier contract is local-only; changing it reruns the optional Vi-Traccia contract comparison.
     inputs.files(rootProject.fileTree('docs') { include 'openapi.json' }).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(file('src/main/res/xml')).withPathSensitivity(PathSensitivity.RELATIVE)
 }

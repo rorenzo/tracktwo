@@ -20,13 +20,13 @@ jobs:
       uses: gradle/actions/setup-gradle@v5
 
     - name: Unit tests
-      run: ./gradlew testProvaDebugUnitTest
+      run: ./gradlew testDevDebugUnitTest
 
     - name: Build the test variant and the unsigned Play bundle
-      run: ./gradlew assembleProvaDebug assembleProvaRelease bundlePlayRelease
+      run: ./gradlew assembleDevDebug assembleDevRelease bundlePlayRelease
 
     - name: Lint
-      run: ./gradlew lintProvaDebug
+      run: ./gradlew lintDevDebug
 
     - name: Archive APKs and bundle
       uses: actions/upload-artifact@v5

@@ -43,7 +43,7 @@ public final class VitracciaSong {
     }
     public static Song from(JsonObject track, String profile) {
         String remoteId = text(track, "id");
-        if (remoteId.isEmpty()) {throw new IllegalArgumentException("Brano Vitraccia senza identificativo.");}
+        if (remoteId.isEmpty()) {throw new IllegalArgumentException("Brano Vi-Traccia senza identificativo.");}
         HttpUrl.Builder reference = new HttpUrl.Builder().scheme("https").host(profile).addPathSegment(remoteId);
         String cover = text(track, "cover_art");
         if (!cover.isEmpty()) {reference.addQueryParameter("cover", cover);}
