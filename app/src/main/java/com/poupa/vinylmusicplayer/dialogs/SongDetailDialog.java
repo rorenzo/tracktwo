@@ -33,6 +33,7 @@ import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.SAFUtil;
 
 import java.io.File;
+import java.text.DateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
@@ -136,10 +137,10 @@ public class SongDetailDialog extends DialogFragment {
         filesystemInfo.setText(htmlBuilder.build());
 
         // ---- Information from the mediastore / discography
-        Function<Long, String> formatDate = seconds -> {
-            final Date date = new Date(1000 * seconds);
-            return date.toString();
-        };
+        // Date and time in the format of the user's locale, not Date.toString() ("Sun Dec 13 10:27:04 UTC 2026")
+        final DateFormat dateFormat = DateFormat.getDateTimeInstance(
+                DateFormat.MEDIUM, DateFormat.SHORT);
+        Function<Long, String> formatDate = seconds -> dateFormat.format(new Date(1000 * seconds));
         htmlBuilder.appendLine(R.string.label_date_added, formatDate.apply(song.dateAdded));
         htmlBuilder.appendLine(R.string.label_date_modified, formatDate.apply(song.dateModified));
         htmlBuilder.appendLine(R.string.track_number, String.valueOf(song.trackNumber));

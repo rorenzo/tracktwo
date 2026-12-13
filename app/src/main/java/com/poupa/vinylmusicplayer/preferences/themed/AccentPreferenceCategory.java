@@ -14,6 +14,9 @@ import com.poupa.vinylmusicplayer.theme.ThemeStore;
 public class AccentPreferenceCategory extends PreferenceCategory {
     public AccentPreferenceCategory(@NonNull final Context context, final AttributeSet attrs) {
         super(context, attrs);
+        // The settings have no icons and none of them reserves the space for one: the title of the category
+        // aligned with an icon that is not there stood out from its entries (ATEPreferenceCategory did the same)
+        setIconSpaceReserved(false);
     }
 
     @Override
