@@ -43,7 +43,7 @@ Contesto. Le correzioni per Android Auto sono state proposte al progetto origina
 | Punti sensibili per API 34–36 | 13 file usano `onBackPressed`. 17 punti impostano i colori delle barre di sistema o gli inset. 2 `registerReceiver` senza flag di esportazione (errori del lint). C'è un `BootReceiver` per i widget |
 | Librerie poco o non più mantenute | `material-dialogs 0.9.6`, `AndroidSlidingUpPanel`, `app-theme-helper`, `RecyclerView-FastScroll`, `SeekArc` (da JitPack), `android-observablescrollview`, `advrecyclerview 0.11`, `material-intro`, `materialprogressbar`. Il progetto originale ha i rami `remove-material-dialogs` e `sliding-panel` (pannello del lettore con BottomSheet, incompleto) |
 | Codice nativo | Nessuna libreria `.so` nell'APK: il requisito di Play sulle pagine da 16 KB non si applica |
-| Ambiente di sviluppo | Nessun emulatore (manca l'accelerazione hardware). Qui girano test di unità, lint e build; le prove sul telefono e in auto le fa il PO |
+| Ambiente di sviluppo | Indicazione originaria superata da DEC-024: dal 13/12 si eseguono anche prove su emulatore (VER-019), oltre a test, lint, build e collaudo del PO |
 
 ### 2.1 Stato al 09/12/2026
 
@@ -660,7 +660,7 @@ Le stime della fase 2 sono le più incerte. Dipendono da quante librerie si romp
 | Norme di Play su permessi e servizi in primo piano | Caricamento bloccato o avvisi | PB-016, dichiarazioni in fase 4 |
 | Perdita della chiave di caricamento o della chiave di debug | Nessun aggiornamento della variante interessata | Copie di riserva; per Play, sostituzione tramite il supporto |
 | Verifica degli sviluppatori per le app installate fuori da Play (mondo intero dal 2027) | La variante `prova` richiederà `adb` o la procedura avanzata | Nessuna per Play; la variante `prova` si installa con `adb` |
-| Nessun emulatore | Prove dell'interfaccia solo sul telefono del PO | Elenco di controllo VER-010 preciso; un passo alla volta |
+| Indicazione storica superata da DEC-024 | Verifica anche su emulatore locale (VER-019) | Telefono e auto completano il collaudo |
 | Codice dell'interfaccia non coperto da test automatici | Regressioni scoperte tardi | Confronto con Vinyl DEBUG in VER-010; nessuna funzione tolta senza decisione |
 
 ## 11. Cosa serve dal PO, in ordine
@@ -670,3 +670,5 @@ Le stime della fase 2 sono le più incerte. Dipendono da quante librerie si romp
 3. ~~Aprire l'account API di Last.fm~~: non serve più (DEC-011).
 4. Creare l'app nella Play Console e generare la chiave di caricamento (fase 0, punti 5–6).
 5. Fare le prove sul telefono e in auto previste a ogni fase: ora la variante `prova` di fasi 1 e 2 (docs/deploy.md).
+
+Nota del 13/12/2026: le due indicazioni storiche di esclusione dell’emulatore sono superate da DEC-024 e VER-019 in `docs/progetto/`: le prove su emulatore fanno ora parte dello sviluppo.

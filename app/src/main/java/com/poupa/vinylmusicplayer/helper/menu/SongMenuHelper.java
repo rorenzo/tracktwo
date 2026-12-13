@@ -1,5 +1,8 @@
 package com.poupa.vinylmusicplayer.helper.menu;
 
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+import com.poupa.vinylmusicplayer.util.SafeToast;
+
 import android.content.Intent;
 import android.view.MenuItem;
 import android.view.View;
@@ -26,9 +29,24 @@ import com.poupa.vinylmusicplayer.util.RingtoneManager;
  * @author Karim Abou Zeid (kabouzeid)
  */
 public class SongMenuHelper {
+    // SPEC-VIT-01: remote references are not device files and must never reach tag/delete/share/playlist code.
+    public static boolean localOnly(int id) {
+        return id == R.id.action_set_as_ringtone || id == R.id.action_share || id == R.id.action_delete_from_device
+                || id == R.id.action_tag_editor || id == R.id.action_add_to_playlist || id == R.id.action_details
+                || id == R.id.action_go_to_album || id == R.id.action_go_to_artist || id == R.id.action_toggle_favorite;
+    }
+    public static void restrictRemote(android.view.Menu menu, Song song) {
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (localOnly(item.getItemId())) {item.setVisible(!VitracciaSong.isRemote(song));}
+        }
+    }
     public static final int MENU_RES = R.menu.menu_item_song;
 
     public static boolean handleMenuClick(@NonNull FragmentActivity activity, @NonNull Song song, int menuItemId) {
+        if (VitracciaSong.isRemote(song) && localOnly(menuItemId)) {
+            SafeToast.show(activity, R.string.vitraccia_local_only); return true;
+        }
         if (menuItemId == R.id.action_set_as_ringtone) {
             if (RingtoneManager.requiresDialog(activity)) {
                 RingtoneManager.showDialog(activity);
@@ -87,6 +105,7 @@ public class SongMenuHelper {
         public void onClick(View v) {
             PopupMenu popupMenu = new PopupMenu(activity, v);
             popupMenu.inflate(getMenuRes());
+            restrictRemote(popupMenu.getMenu(), getSong());
             popupMenu.setOnMenuItemClickListener(this);
 
             MenuHelper.decorateDestructiveItems(popupMenu.getMenu(), v.getContext());

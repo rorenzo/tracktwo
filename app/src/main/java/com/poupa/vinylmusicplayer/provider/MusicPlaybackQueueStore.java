@@ -29,6 +29,8 @@ import androidx.annotation.Nullable;
 import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.misc.queue.IndexedSong;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +49,8 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "music_playback_state.db";
     private static final String PLAYING_QUEUE_TABLE_NAME = "playing_queue";
     private static final String ORIGINAL_PLAYING_QUEUE_TABLE_NAME = "original_playing_queue";
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
+    private static final String REMOTE_SONG = "remote_song";
 
     /**
      * Constructor of <code>MusicPlaybackState</code>
@@ -69,7 +72,7 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
                 tableName +
                 " (" +
                 BaseColumns._ID + " LONG NOT NULL, " +
-                MusicPlaybackColumns.INDEX_IN_QUEUE + " INT NOT NULL " +
+                MusicPlaybackColumns.INDEX_IN_QUEUE + " INT NOT NULL, " + REMOTE_SONG + " TEXT " +
                 ");");
     }
 
@@ -98,8 +101,8 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
                 // Cannot use 'ALTER TABLE ... DROP COLUMN ...' due to SQLite limitation
                 final String tempName = tableName + "_V7";
                 createTable(db, tempName);
-                dbase.execSQL(String.format("INSERT INTO %s SELECT %s, %s FROM %s;",
-                        tempName, BaseColumns._ID, MusicPlaybackColumns.INDEX_IN_QUEUE, tableName));
+                dbase.execSQL(String.format("INSERT INTO %s (%s, %s) SELECT %s, %s FROM %s;",
+                        tempName, BaseColumns._ID, MusicPlaybackColumns.INDEX_IN_QUEUE, BaseColumns._ID, MusicPlaybackColumns.INDEX_IN_QUEUE, tableName));
                 dbase.execSQL(String.format("DROP TABLE %s;", tableName));
                 dbase.execSQL(String.format("ALTER TABLE %s RENAME TO %s", tempName, tableName));
             }
@@ -122,8 +125,12 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
                     break;
 
                 case 6:
-                case VERSION: // At target. This case is here for consistency check
                     migrateFromV6ToV7.accept(dbase);
+                    break;
+
+                case 7:
+                    // SPEC-VIT-01: preserve every existing queue row; remote metadata is optional for local songs.
+                    for (String table : tableNames) {dbase.execSQL("ALTER TABLE " + table + " ADD COLUMN " + REMOTE_SONG + " TEXT");}
                     break;
 
                 default:
@@ -182,6 +189,7 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
 
                     values.put(BaseColumns._ID, song.id);
                     values.put(MusicPlaybackColumns.INDEX_IN_QUEUE, indexInQueue);
+                    if (VitracciaSong.isRemote(song)) {values.put(REMOTE_SONG, new Gson().toJson(new Song(song)));}
 
                     database.insert(tableName, null, values);
                 }
@@ -223,7 +231,14 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
                 long songId = cursor.getLong(idColumn);
                 int songIndex = cursor.getInt(indexColumn);
 
-                final Song song = songsById.get(songId);
+                Song song = songsById.get(songId);
+                int remoteColumn = cursor.getColumnIndex(REMOTE_SONG);
+                if (remoteColumn >= 0 && !cursor.isNull(remoteColumn)) {
+                    try {
+                        Song remote = new Gson().fromJson(cursor.getString(remoteColumn), Song.class);
+                        if (remote != null && remote.id == songId && VitracciaSong.isRemote(remote)) {song = remote;}
+                    } catch (RuntimeException invalid) { /* A damaged remote row becomes the same placeholder as a missing local song. */ }
+                }
                 if (song == null) {
                     // Add a place holder song here, to be removed after by the caller
                     // This is done to maintain consistent queue and playing position
@@ -239,9 +254,10 @@ public class MusicPlaybackQueueStore extends SQLiteOpenHelper {
 
     @NonNull
     private ArrayList<IndexedSong> getQueue(@NonNull final String tableName) {
-        try (Cursor cursor = getReadableDatabase().query(tableName, new String[]{BaseColumns._ID, MusicPlaybackColumns.INDEX_IN_QUEUE},
+        try (Cursor cursor = getReadableDatabase().query(tableName, new String[]{BaseColumns._ID, MusicPlaybackColumns.INDEX_IN_QUEUE, REMOTE_SONG},
                 null, null, null, null, null)) {
             ArrayList<Long> songIds = StoreLoader.getIdsFromCursor(cursor, BaseColumns._ID);
+            songIds.removeIf(id -> id < 0); // Remote IDs are resolved from their saved metadata, never through MediaStore.
 
             Discography discography = Discography.getInstance();
             ArrayList<Song> songs = discography.getSongsFromIdsAndCleanupOrphans(songIds, null);

@@ -1,5 +1,7 @@
 package com.poupa.vinylmusicplayer.service.playback;
 
+// SPEC-VIT-01: remote sources use the common queue and remain separate from local-file operations.
+
 import androidx.annotation.Nullable;
 
 /**
@@ -14,6 +16,7 @@ public interface Playback {
     void setCallbacks(PlaybackCallbacks callbacks);
 
     boolean isInitialized();
+    default boolean isPreparing() {return false;}
 
     void start();
 
@@ -40,6 +43,7 @@ public interface Playback {
     void setDuckingFactor(float duckingFactor);
 
     interface PlaybackCallbacks {
+        default void onPlaybackPrepared() {}
         void onTrackWentToNext();
 
         void onTrackEnded();

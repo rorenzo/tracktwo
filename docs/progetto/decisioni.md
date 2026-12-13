@@ -2,7 +2,7 @@
 
 Registro unico delle decisioni (processo comune §5.6): prima le aperte, poi le prese, superate o annullate. Nessuna si cancella. DEC-001…DEC-011 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
-Ultimo assegnato: DEC-020
+Ultimo assegnato: DEC-024
 
 ## Aperte
 
@@ -43,6 +43,16 @@ Prossimo passo: confermare con la revisione indipendente.
 Elementi toccati: PB-001
 
 ## Prese
+
+### DEC-021 · Vitraccia in streaming con cache del successivo e ricerca
+
+Stato: presa il 12/12/2026
+Chi decide: PO
+Descrizione: il PO richiede l'accesso alla libreria Vitraccia tramite API, ampliando il precedente perimetro solo locale di TrackTwo.
+Opzioni e impatti: (1) streaming con precaricamento temporaneo; (2) download permanenti nella libreria locale; (3) entrambi. La prima richiede una sorgente remota nel lettore e una cache privata, senza modificare i file musicali dell'utente.
+Decisione e motivo: (1), «streaming con accesso predittivo (scarica in cache la successiva)»; «ovviamente anche la ricerca». URL e credenziali configurabili nelle impostazioni. Il PO chiede di ricavare le informazioni mancanti provando l'istanza e poi implementare end to end. Le prove esterne impedite dai 502 del servizio restano distinte da quelle controllate del client. Il passaggio a Media3 non è implicito nella richiesta e rimane DEC-016.
+Elementi toccati: PB-052, PB-053, PB-054, SPEC-VIT-01
+
 
 ### DEC-020 · Nome TrackTwo e identificativo com.smallsnap.tracktwo
 
@@ -197,3 +207,30 @@ Chi decide: sviluppo
 Descrizione: alcune librerie erano ferme da anni e arrivavano da JitPack; il 09/12/2026 era stata applicata la seconda opzione (sostituire solo quelle che si rompono).
 Opzioni e impatti: (1) sostituirle tutte; (2) sostituire solo quelle che si rompono con API 36 e includere nel repository quelle a rischio di sparire da JitPack; raccomandazione di allora: (2).
 Elementi toccati: PB-048
+
+### DEC-022 · Servizio streaming generico e due protocolli
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: il collegamento inizialmente dedicato a Vitraccia diventa un collegamento streaming configurabile con Vitraccia o Subsonic.
+Opzioni e impatti: rilevamento dalla risposta di autenticazione può confondere credenziali errate con protocollo errato; il riconoscimento non autenticato della superficie Vitraccia evita questo errore.
+Decisione e motivo: riconoscere Vitraccia dalle tre route caratteristiche in OpenAPI; altrimenti verificare Subsonic con ping e catalogo. Non salvare una configurazione fallita. Subsonic usa token/salt; solo errore 41 abilita p=enc: su HTTPS, solo errore 30 riduce la versione a 1.13.0. Gli errori di password non cambiano protocollo. Classe, scheme dei riferimenti e archivio Vitraccia conservano i nomi interni per compatibilità; UX e client condiviso sono generici.
+Elementi toccati: PB-052, PB-053, PB-054, PB-055, PB-056, SPEC-VIT-01, IF-14, IF-15
+
+### DEC-023 · Android Auto e ricerca vocale per entrambe le librerie
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: catalogo esterno e azioni dell'assistente disponibili tramite il servizio multimediale anche con UI chiusa.
+Opzioni e impatti: una richiesta generica può identificare contenuti in entrambe le librerie; serve una precedenza ripetibile.
+Decisione e motivo: sorgente corrente per prima, poi altra sorgente se non trova risultati; senza sorgente corrente si parte dal locale. Vincoli strutturati artista/album/titolo combinati con AND; richieste generiche provano titolo esatto, artista, album, termini. L'artista remoto produce una coda degli album, deduplicata e senza altri artisti delle compilation. Pausa o nuova scelta invalida e annulla solo le chiamate della selezione precedente, senza interrompere richieste audio estranee. Le firme dei chiamanti del browser restano controllate. Il nome visibile è TrackTwo; flavor prova, applicationId e firma restano compatibili.
+Elementi toccati: PB-008, PB-020, PB-058, SPEC-VIT-01, SPEC-UI-03, IF-01
+
+### DEC-024 · Layout verificati anche su emulatore; sostegno nell'app e su GitHub
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: richiesta di collaudo locale dei layout e documentazione sempre allineata; PayPal anche in README/GitHub.
+Opzioni e impatti: l'assenza di KVM rallenta l'emulatore ma non esclude questa prova; il collaudo con l'assistente e un'auto resta distinto.
+Decisione e motivo: eliminata l'esclusione dei test su emulatore. VER-019 prevede catture, gerarchia e controlli su schermo stretto, rotazione e caratteri grandi; si registrano configurazione, risultati e impedimenti effettivi. Informazioni con titolo/motto adattivi, testo breve, miglioramenti e crediti. Buy me a beer apre un link PayPal senza importo e senza transazione nell'app; stesso destinatario nel badge README e in .github/FUNDING.yml.
+Elementi toccati: PB-002, PB-004, PB-057, SPEC-UI-03, VER-019

@@ -1,5 +1,9 @@
 package com.poupa.vinylmusicplayer.util;
 
+// SPEC-VIT-01: remote sources use the common queue and remain separate from local-file operations.
+
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.ContentUris;
@@ -48,6 +52,7 @@ import java.util.regex.Pattern;
  */
 public class MusicUtil {
     public static @Nullable Bitmap getMediaStoreAlbumCover(@NonNull final Song song) {
+        if (VitracciaSong.isRemote(song)) {return null;}
         final Context context = App.getStaticContext();
         try (AutoCloseAudioFile audio = SAFUtil.loadReadOnlyAudioFile(context, song)) {
             return getMediaStoreAlbumCover(audio);
@@ -299,12 +304,14 @@ public class MusicUtil {
     }
 
     public static boolean isFavorite(@NonNull final Context context, @NonNull final Song song) {
+        if (VitracciaSong.isRemote(song)) {return false;}
         Playlist playlist = getFavoritesPlaylist(context);
         if (playlist == null) {return false;}
         return PlaylistsUtil.doesPlaylistContain(playlist.id, song.id);
     }
 
     public static void toggleFavorite(@NonNull final Context context, @NonNull final Song song) {
+        if (VitracciaSong.isRemote(song)) {SafeToast.show(context, R.string.vitraccia_local_only); return;}
         if (isFavorite(context, song)) {
             PlaylistsUtil.removeFromPlaylist(context, song, getFavoritesPlaylist(context).id);
         } else {
@@ -370,6 +377,7 @@ public class MusicUtil {
 
     @Nullable
     public static String getLyrics(@NonNull final Context context, @NonNull final Song song) {
+        if (VitracciaSong.isRemote(song)) {return null;}
         if (song.id == Song.EMPTY_SONG.id) {return null;}
 
         String lyrics = null;

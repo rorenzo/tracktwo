@@ -125,6 +125,8 @@
             android:name="com.poupa.vinylmusicplayer.ui.activities.tageditor.AlbumTagEditorActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name="com.poupa.vinylmusicplayer.ui.activities.SearchActivity" />
+        <activity android:name=".ui.activities.VitracciaActivity" android:exported="false" android:label="@string/streaming_online" />
+        <activity android:name=".ui.activities.VitracciaSettingsActivity" android:exported="false" android:label="@string/vitraccia_settings" />
         <activity
             android:name="com.poupa.vinylmusicplayer.ui.activities.SettingsActivity"
             android:label="@string/action_settings" />

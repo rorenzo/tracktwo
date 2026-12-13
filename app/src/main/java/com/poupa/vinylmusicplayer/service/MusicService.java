@@ -1,5 +1,10 @@
 package com.poupa.vinylmusicplayer.service;
 
+// SPEC-VIT-01: remote sources use the common queue and remain separate from local-file operations.
+
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaManager;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+
 // SPEC-INFO-01: the media session shows a cover downloaded from the Cover Art Archive once it arrives (PB-043)
 
 import android.app.PendingIntent;
@@ -234,6 +239,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     private PackageValidator mPackageValidator;
     private BrowsableMusicProvider mBrowsableMusicProvider;
+    private final OnlineMediaController onlineMedia = new OnlineMediaController(this);
 
     // Nodes of the media browser tree loaded by the clients (Android Auto...), to be refreshed when the library changes
     private final Set<String> browsedParentIds = new HashSet<>(); // accessed on the main thread only
@@ -246,7 +252,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     };
 
     private static String getTrackUri(@NonNull Song song) {
-        return MusicUtil.getSongFileUri(song.id).toString();
+        return VitracciaSong.isRemote(song) ? song.data : MusicUtil.getSongFileUri(song.id).toString();
     }
 
     @Override
@@ -293,6 +299,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
         InternalBroadcast.register(this, widgetIntentReceiver, new IntentFilter(APP_WIDGET_UPDATE));
         InternalBroadcast.register(this, updateFavoriteReceiver, new IntentFilter(FAVORITE_STATE_CHANGED));
+        InternalBroadcast.register(this, vitracciaReceiver, new IntentFilter(VitracciaManager.CONFIG_CHANGED));
 
         initNotification();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -357,6 +364,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                 String action = intent.getAction();
                 switch (action) {
                     case ACTION_TOGGLE_PAUSE:
+                        onlineMedia.invalidate();
                         if (isPlaying()) {
                             pause();
                         } else {
@@ -367,7 +375,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                         pause();
                         break;
                     case ACTION_PLAY:
-                        play();
+                        onlineMedia.invalidate(); play();
                         break;
                     case ACTION_PLAY_PLAYLIST:
                         Playlist playlist = intent.getParcelableExtra(INTENT_EXTRA_PLAYLIST);
@@ -386,10 +394,10 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                         }
                         break;
                     case ACTION_REWIND:
-                        back(true);
+                        onlineMedia.invalidate(); back(true);
                         break;
                     case ACTION_SKIP:
-                        playNextSong(true);
+                        onlineMedia.invalidate(); playNextSong(true);
                         break;
                     case TOGGLE_FAVORITE:
                         MusicUtil.toggleFavorite(this, getCurrentSong());
@@ -416,6 +424,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
     @Override
     public void onDestroy() {
+        onlineMedia.close();
         super.onDestroy();
 
         Discography.getInstance().removeChangedListener(onDiscographyChanged);
@@ -423,6 +432,8 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
 
         unregisterReceiver(widgetIntentReceiver);
         unregisterReceiver(updateFavoriteReceiver);
+        unregisterReceiver(vitracciaReceiver);
+        VitracciaManager.get(this).predict(null);
 
         synchronized (this) {
             if (becomingNoisyReceiverRegistered) {
@@ -648,10 +659,21 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         synchronized (this) {
             try {
                 int nextPosition = playingQueue.getNextPosition(false);
+                if (playback.isPreparing()) {
+                    VitracciaManager.get(this).predict(null);
+                    playingQueue.setNextPosition(nextPosition);
+                    return;
+                }
                 if (getRepeatMode() == REPEAT_MODE_NONE && playingQueue.isLastTrack()) {
                     playback.setNextDataSource(null);
+                    VitracciaManager.get(this).predict(null);
                 } else {
-                    playback.setNextDataSource(getTrackUri(getSongAt(nextPosition)));
+                    Song next = getSongAt(nextPosition);
+                    VitracciaManager manager = VitracciaManager.get(this);
+                    manager.predict(next);
+                    // Prediction is independent of the gapless setting; never block current startup downloading next.
+                    playback.setNextDataSource(!VitracciaSong.isRemote(next) || manager.complete(next.data)
+                            ? getTrackUri(next) : null);
                 }
                 playingQueue.setNextPosition(nextPosition);
             } catch (Exception e) {
@@ -755,10 +777,25 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         }
     };
 
+    private final BroadcastReceiver vitracciaReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            onlineMedia.invalidate();
+            if (VitracciaSong.isRemote(getCurrentSong())) {pause();}
+            java.util.List<Song> obsolete = new java.util.ArrayList<>();
+            for (Song song : getPlayingQueue()) {
+                if (VitracciaSong.isRemote(song)) {obsolete.add(song);}
+            }
+            if (!obsolete.isEmpty()) {removeSongs(obsolete);}
+            scheduleBrowserRefresh();
+        }
+    };
+
     void updateMediaSessionPlaybackState() {
+        boolean buffering;
+        synchronized (this) {buffering = playback != null && playback.isPreparing() && isPlaybackIntended();}
         PlaybackStateCompat.Builder stateBuilder = new PlaybackStateCompat.Builder()
                 .setActions(MEDIA_SESSION_ACTIONS)
-                .setState(isPlaying() ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED,
+                .setState(buffering ? PlaybackStateCompat.STATE_BUFFERING : isPlaying() ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED,
                         getSongProgressMillis(), 1);
 
         setCustomAction(stateBuilder);
@@ -840,6 +877,12 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
      * Auto, lock screen, notification of Android 13+) is updated again, if the song is still the current one
      */
     private void requestOnlineCover(@NonNull final Song song) {
+        if (VitracciaSong.isRemote(song)) {
+            VitracciaManager.get(this).requestCover(song, available -> {
+                if (playback != null && available && getCurrentSong().id == song.id) {updateMediaSessionMetaData();}
+            });
+            return;
+        }
         final String album = SongCoverFetcher.albumOf(song);
         final String artist = SongCoverFetcher.artistOf(song);
         if ((album == null) || (artist == null) || !OnlineServices.isAllowed(this, OnlineServices.Service.COVERS)) {return;}
@@ -944,6 +987,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     }
 
     public void openQueue(@Nullable final Collection<? extends Song> queue, final int startPosition, final boolean startPlaying, final int shuffleMode) {
+        onlineMedia.invalidate();
         int position;
         if (queue != null && shuffleMode != SHUFFLE_MODE_NONE && startPosition == RANDOM_START_POSITION_ON_SHUFFLE) {
             position = new Random().nextInt(queue.size());
@@ -1035,6 +1079,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
     }
 
     public void clearQueue() {
+        onlineMedia.invalidate();
         synchronized (this) {
             playingQueue.clear();
             setPosition(-1);
@@ -1057,6 +1102,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                     && (songDurationMs - songProgressMs > SKIP_THRESHOLD_MS) // not about to end
             ) {
                 // Mark the current song as skipped
+                if (VitracciaSong.isRemote(song)) {playSongAt(position, false); return;}
                 final long playlistId = MusicUtil.getOrCreateSkippedPlaylist(this).id;
                 if (!PlaylistsUtil.doesPlaylistContain(playlistId, song.id)) {
                     PlaylistsUtil.addToPlaylist(this, song, playlistId, true);
@@ -1091,18 +1137,20 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         if (openTrackAndPrepareNextAt(position)) {
             play();
         } else {
-            SafeToast.show(this, getResources().getString(R.string.unplayable_file));
+            if (!VitracciaSong.isRemote(getCurrentSong())) {SafeToast.show(this, getResources().getString(R.string.unplayable_file));}
         }
     }
 
     public void pause() {
+        onlineMedia.invalidate();
         synchronized (this) {
             pausedByTransientLossOfFocus = false;
             setPlaybackIntended(false);
             if (playback.isPlaying()) {
                 playback.pause();
-                notifyChange(PLAY_STATE_CHANGED);
             }
+            // Publish Paused even when cancelling a voice lookup before native audio starts.
+            notifyChange(PLAY_STATE_CHANGED);
         }
     }
 
@@ -1111,6 +1159,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             ensureForegroundForAudioFocus();
             if (requestFocus()) {
                 setPlaybackIntended(true);
+                if (playback.isPreparing()) {notifyChange(PLAY_STATE_CHANGED); return;}
                 if (!playback.isPlaying()) {
                     if (!playback.isInitialized()) {
                         playSongAt(getPosition(), false);
@@ -1265,7 +1314,9 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         appWidgetCard.notifyChange(this, what);
     }
 
-    private static final long MEDIA_SESSION_ACTIONS = PlaybackStateCompat.ACTION_PLAY
+    private static final long MEDIA_SESSION_ACTIONS = PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH
+            | PlaybackStateCompat.ACTION_PREPARE_FROM_SEARCH | PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID
+            | PlaybackStateCompat.ACTION_PREPARE_FROM_MEDIA_ID | PlaybackStateCompat.ACTION_PLAY
             | PlaybackStateCompat.ACTION_PAUSE
             | PlaybackStateCompat.ACTION_PLAY_PAUSE
             | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
@@ -1321,6 +1372,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
                 if (queueSize > 0) {
                     prepareNext();
                 } else {
+                    VitracciaManager.get(this).predict(null);
                     updateNotification();
                 }
                 break;
@@ -1374,6 +1426,18 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         ) {
             applyReplayGain();
         }
+    }
+
+    @Override
+    public void onPlaybackPrepared() {
+        playbackHandler.post(() -> {
+            synchronized (MusicService.this) {
+                if (playback == null || !playback.isInitialized()) {return;}
+                if (isPlaybackIntended()) {play();}
+                prepareNextImpl();
+                notifyChange(PLAY_STATE_CHANGED);
+            }
+        });
     }
 
     @Override
@@ -1549,13 +1613,35 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             return null;
         }
 
-        return new BrowserRoot(BrowsableMediaIDHelper.MEDIA_ID_ROOT, null);
+        Bundle supported = new Bundle();
+        supported.putBoolean(androidx.media.utils.MediaConstants.BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED, true);
+        return new BrowserRoot(BrowsableMediaIDHelper.MEDIA_ID_ROOT, supported);
     }
 
     @Override
     public void onLoadChildren(@NonNull final String parentId, @NonNull final Result<List<MediaBrowserCompat.MediaItem>> result) {
         browsedParentIds.add(parentId);
-        result.sendResult(mBrowsableMusicProvider.getChildren(parentId, getResources()));
+        result.detach();
+        onlineMedia.browse(parentId, result::sendResult, () -> result.sendError(null));
+    }
+
+    List<MediaBrowserCompat.MediaItem> localBrowserChildren(String parent) {return mBrowsableMusicProvider.getChildren(parent, getResources());}
+    @Override public void onSearch(@NonNull String query, Bundle extras, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
+        result.detach(); onlineMedia.search(query, extras, result::sendResult, () -> result.sendError(null));
+    }
+    public void playFromSearch(String query, Bundle extras, boolean start) {onlineMedia.voice(query, extras == null ? null : new Bundle(extras), start);}
+    void playOnlineMedia(String id, boolean start) {onlineMedia.playMediaId(id, start);}
+    public void cancelPendingSearch() {onlineMedia.invalidate();}
+    void searchConnecting() {
+        mediaSession.setPlaybackState(new PlaybackStateCompat.Builder().setActions(MEDIA_SESSION_ACTIONS)
+                .setState(PlaybackStateCompat.STATE_CONNECTING, getSongProgressMillis(), 1).build());
+    }
+    void searchFailed(String message) {
+        pause();
+        mediaSession.setPlaybackState(new PlaybackStateCompat.Builder().setActions(MEDIA_SESSION_ACTIONS)
+                .setState(PlaybackStateCompat.STATE_ERROR, getSongProgressMillis(), 1)
+                .setErrorMessage(PlaybackStateCompat.ERROR_CODE_UNKNOWN_ERROR, message).build());
+        SafeToast.show(this, message);
     }
 
     private void scheduleBrowserRefresh() {

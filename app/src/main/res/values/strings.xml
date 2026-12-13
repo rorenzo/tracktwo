@@ -425,7 +425,7 @@
 
     <string name="write_permission">Always ask for write permission</string>
     <string name="pref_summary_write_permission">To revoke already granted permission, go to android settings for this app, then &quot;Storage &amp; cache&quot; and revoke external storage</string>
-    <string name="about_origin">TrackTwo is a modified version of Vinyl Music Player (https://github.com/VinylMusicPlayer/VinylMusicPlayer), changed since 08/12/2026. Free software under the GNU GPL v3: source at https://github.com/rorenzo/TrackTwo</string>
+    <string name="about_origin">Based on Vinyl Music Player and Phonograph, TrackTwo evolves with its own features. Free software under the GNU GPL v3.</string>
     <string name="credits_author_summary">Author and maintainer of TrackTwo, a modified version of Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Maintainers of Vinyl Music Player, the original project</string>
     <string name="credits_vinyl_contributors">Contributors to Vinyl Music Player</string>

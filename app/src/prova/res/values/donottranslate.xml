@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Test variant (PB-008): its own name, to be told apart from the Play one, in Android Auto too -->
+<!-- PO 13/12/2026: same visible name; package and orange icon still distinguish the test variant. -->
 <resources>
-    <string name="app_name" translatable="false">TrackTwo prova</string>
-    <string name="app_short_name" translatable="false">TrackTwo prova</string>
+    <string name="app_name" translatable="false">TrackTwo</string>
+    <string name="app_short_name" translatable="false">TrackTwo</string>
 </resources>

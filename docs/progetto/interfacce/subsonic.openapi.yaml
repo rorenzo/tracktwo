@@ -1,0 +1,1159 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Subsonic REST subset used by TrackTwo",
+    "version": "1.0.0",
+    "description": "Project contract for the ID3 catalog, token authentication and original media in Subsonic REST 1.16.1, with 1.13.0 fallback for protocol version errors. Servers may be mounted under a URL prefix, including /subsonic. Sources: https://www.subsonic.org/pages/api.jsp and https://opensubsonic.github.io/docs/ . No supplier credentials in this document. Error 41 alone permits p=enc:UTF8-hex over HTTPS; the stateless client negotiates on restored catalog/media requests as well as ping. Encoding is not encryption."
+  },
+  "servers": [
+    {
+      "url": "https://streaming.example.invalid"
+    }
+  ],
+  "security": [
+    {
+      "SubsonicUser": [],
+      "SubsonicToken": [],
+      "SubsonicSalt": []
+    },
+    {
+      "SubsonicUser": [],
+      "SubsonicPassword": []
+    }
+  ],
+  "paths": {
+    "/rest/ping.view": {
+      "get": {
+        "summary": "ping",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getArtists.view": {
+      "get": {
+        "summary": "getArtists",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getAlbumList2.view": {
+      "get": {
+        "summary": "getAlbumList2",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "alphabeticalByName"
+              ]
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getArtist.view": {
+      "get": {
+        "summary": "getArtist",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getAlbum.view": {
+      "get": {
+        "summary": "getAlbum",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getSong.view": {
+      "get": {
+        "summary": "getSong",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/search3.view": {
+      "get": {
+        "summary": "search3",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "artistCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "artistOffset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "albumCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "albumOffset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "songCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "songOffset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/stream.view": {
+      "get": {
+        "summary": "stream",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "raw"
+              ]
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/flac": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string",
+                  "description": "Subsonic failed envelope; inspect the error code, never store as media."
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Requested byte range.",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/flac": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Requested byte range unavailable."
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    },
+    "/rest/getCoverArt.view": {
+      "get": {
+        "summary": "getCoverArt",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1.16.1",
+                "1.13.0"
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON envelope (status ok or failed) or original binary media; inspect status even on HTTP 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string",
+                  "description": "Subsonic failed envelope; inspect the error code, never store as media."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "403": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "404": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "429": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "500": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "502": {
+            "description": "HTTP error; no body is treated as media."
+          },
+          "503": {
+            "description": "HTTP error; no body is treated as media."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SubsonicUser": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "u"
+      },
+      "SubsonicToken": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "t"
+      },
+      "SubsonicSalt": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "s"
+      },
+      "SubsonicPassword": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "p",
+        "description": "enc: followed by UTF-8 password hexadecimal. Used only over HTTPS after server error 41 rejects token authentication."
+      }
+    },
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "subsonic-response"
+        ],
+        "properties": {
+          "subsonic-response": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              },
+              "version": {
+                "type": "string"
+              },
+              "error": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              },
+              "artists": {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "artist": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Artist"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "albumList2": {
+                "type": "object",
+                "properties": {
+                  "album": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Album"
+                    }
+                  }
+                }
+              },
+              "artist": {
+                "$ref": "#/components/schemas/Artist"
+              },
+              "album": {
+                "$ref": "#/components/schemas/Album"
+              },
+              "song": {
+                "$ref": "#/components/schemas/Song"
+              },
+              "searchResult3": {
+                "type": "object",
+                "properties": {
+                  "artist": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Artist"
+                    }
+                  },
+                  "album": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Album"
+                    }
+                  },
+                  "song": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Song"
+                    }
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "Artist": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "coverArt": {
+            "type": "string"
+          },
+          "albumCount": {
+            "type": "integer"
+          },
+          "album": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Album"
+            }
+          }
+        }
+      },
+      "Album": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "artistId": {
+            "type": "string"
+          },
+          "coverArt": {
+            "type": "string"
+          },
+          "songCount": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "song": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Song"
+            }
+          }
+        }
+      },
+      "Song": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "artistId": {
+            "type": "string"
+          },
+          "album": {
+            "type": "string"
+          },
+          "albumId": {
+            "type": "string"
+          },
+          "coverArt": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "suffix": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "track": {
+            "type": "integer"
+          },
+          "discNumber": {
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,11 @@
 package com.poupa.vinylmusicplayer.ui.fragments.player;
 
+// SPEC-VIT-01: remote sources use the common queue and remain separate from local-file operations.
+
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+import com.poupa.vinylmusicplayer.helper.menu.SongMenuHelper;
+import com.poupa.vinylmusicplayer.util.SafeToast;
+
 // SPEC-INFO-01: lyrics of the current song, from the file or from LRCLIB (PB-042)
 
 import android.app.Activity;
@@ -101,6 +107,12 @@ public abstract class AbsPlayerFragment
     public boolean onMenuItemClick(MenuItem item) {
         final @NonNull Song song = MusicPlayerRemote.getCurrentSong();
         int itemId = item.getItemId();
+        if ((VitracciaSong.isRemote(song)
+                && SongMenuHelper.localOnly(itemId))
+                || itemId == R.id.action_save_playing_queue && MusicPlayerRemote.getPlayingQueue().stream()
+                .anyMatch(VitracciaSong::isRemote)) {
+            SafeToast.show(requireContext(), R.string.vitraccia_local_only); return true;
+        }
         if (itemId == R.id.action_sleep_timer) {
             new SleepTimerDialog().show(getParentFragmentManager(), "SET_SLEEP_TIMER");
             return true;
@@ -262,6 +274,10 @@ public abstract class AbsPlayerFragment
     }
 
     protected void updateIsFavorite() {
+        SongMenuHelper.restrictRemote(toolbar.getMenu(), MusicPlayerRemote.getCurrentSong());
+        MenuItem saveQueue = toolbar.getMenu().findItem(R.id.action_save_playing_queue);
+        if (saveQueue != null) {saveQueue.setVisible(MusicPlayerRemote.getPlayingQueue().stream()
+                .noneMatch(VitracciaSong::isRemote));}
         if (updateIsFavoriteTask != null) {updateIsFavoriteTask.cancel(false);}
         updateIsFavoriteTask = new AsyncTask<Song, Void, Boolean>() {
             @Override

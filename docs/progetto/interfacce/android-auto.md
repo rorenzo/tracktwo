@@ -1,6 +1,6 @@
 # Specifica dell'interfaccia IF-01 · Navigazione e comandi per Android Auto e altre app
 
-Versione: 1.0.0
+Versione: 1.1.0
 Baseline: ae0e930e
 Stato: recuperata il 12/12/2026
 
@@ -8,7 +8,11 @@ Operazioni o messaggi: offerte da `MusicService` (`MediaBrowserServiceCompat`) e
 Dati: identificativi dei nodi formati da categorie separate da `__/__` e da una foglia separata da `__|__` (`BrowsableMediaIDHelper`): radice `__ROOT__`; categorie `__BY_LAST_ADDED__`, `__BY_HISTORY__`, `__BY_NOT_RECENTLY_PLAYED__`, `__BY_TOP_TRACKS__`, `__BY_PLAYLIST__`, `__BY_ALBUM__`, `__BY_ARTIST__`, `__BY_SHUFFLE__`, `__BY_QUEUE__`; voce `__ARTIST_SHUFFLE__` in testa alla pagina di un artista (PB-023). Ogni elemento è un `MediaBrowserCompat.MediaItem` con titolo, sottotitolo e copertina; la sessione pubblica metadati (`MediaMetadataCompat`) e stato (`PlaybackStateCompat`) del brano corrente.
 Trasporto: Binder di Android, servizio esportato con l'azione `android.media.browse.MediaBrowserService` dichiarato in `app/src/main/AndroidManifest.xml`.
 Sequenze e stati: il client si collega, chiede la radice, scorre i nodi e invia comandi; se l'app non è aperta il servizio carica la libreria dal database e la sincronizza prima di rispondere (PB-020); un comando di riproduzione porta il servizio in primo piano (PB-012).
-Concorrenza, tempi e limiti: le risposte di `onLoadChildren` si inviano dopo il caricamento della libreria (`result.detach()`); nessun limite al numero di elementi oltre a quelli imposti da Android Auto.
-Sicurezza: solo i chiamanti ammessi dall'elenco e dalle firme ricevono la radice; gli altri ricevono `null`.
-Versioni e compatibilità: cambiare la forma degli identificativi dei nodi o togliere un comando aumenta la versione maggiore; le categorie nuove la minore.
-Verifica: VER-008
+Concorrenza, tempi e limiti: browse e ricerca usano result.detach(); la rete è eseguita fuori dai callback Binder. Le selezioni hanno un esecutore separato e una generazione che rende inerti le risposte superate. Nessun limite locale ulteriore rispetto a quelli dell'host; catalogo remoto paginato.
+Sicurezza: solo i chiamanti ammessi dall'elenco e dalle firme ricevono la radice; gli altri ricevono null. I riferimenti portano solo profilo e identificativo, senza credenziali.
+Versioni e compatibilità: cambiare forma degli identificativi esistenti o togliere comandi aumenta la versione maggiore; categorie e comandi aggiunti aumentano la minore. L'estensione 1.1 conserva le categorie locali e aggiunge il fornitore configurato alla radice, artisti/album, album dell'artista e tracce, con pagine successive come nodi. ID online:https://<profilo>/<tipo>/<ID>?album=<ID>&offset=<n>, segmenti con escape; controllo del profilo prima di lettura e selezione. onSearch restituisce locali riproducibili (local-search:ID) e remoti e la radice espone BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED.
+
+onPlayFromSearch e onPrepareFromSearch usano QUERY e MEDIA_FOCUS/ARTIST/ALBUM/TITLE; extras assenti ammessi. onPrepareFromMediaId prepara locale o remoto senza avviare l'audio. Pubblicate le azioni PLAY/PREPARE_FROM_SEARCH e PLAY/PREPARE_FROM_MEDIA_ID. Una query artista U2 trova il locale o costruisce la coda degli album remoti; la sorgente corrente precede l'altra, locale per prima senza corrente. Le richieste superate sono cancellate e non avviano code dopo Pausa. Gli errori diventano stato ERROR leggibile; cancellazione torna allo stato del lettore. Non è richiesto il permesso MediaStore per il solo servizio esterno. Trust e firme invariati.
+
+Fonti consultate nelle specifiche Android: https://developer.android.com/training/cars/media/voice-actions e https://developer.android.com/training/cars/media/create-media-browser/browsable-search . La frase effettiva riconosciuta da Google e l'host Android Auto richiedono VER-011.
+Verifica: VER-008, VER-018, VER-011

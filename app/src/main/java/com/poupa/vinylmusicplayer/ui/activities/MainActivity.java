@@ -117,6 +117,13 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
         }
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        com.poupa.vinylmusicplayer.vitraccia.VitracciaManager.get(this).label(label -> {
+            if (!isDestroyed() && navigationView != null) {navigationView.getMenu().findItem(R.id.nav_vitraccia).setTitle(label);}
+        });
+    }
+
     private void setCurrentFragment(Fragment fragment) {
         getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, fragment, null).commit();
         currentFragment = (MainActivityFragmentCallbacks) fragment;
@@ -184,6 +191,8 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
                         .setPositiveButton(R.string.reset_discography, (dialog, which) -> Discography.getInstance().triggerSyncWithMediaStore(true))
                         .setNegativeButton(android.R.string.cancel, null)
                         .create()).show();
+            } else if (itemId == R.id.nav_vitraccia) {
+                startActivity(new Intent(this, VitracciaActivity.class));
             } else if (itemId == R.id.nav_settings) {
                 new Handler().postDelayed(() -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)), 200);
             } else if (itemId == R.id.nav_about) {
@@ -270,18 +279,8 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
         boolean handled = false;
 
         if (intent.getAction() != null && intent.getAction().equals(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)) {
-            final String focus = intent.getStringExtra(MediaStore.EXTRA_MEDIA_FOCUS);
-            final List<? extends Song> songs =
-                    SearchQueryHelper.getSongs(focus, intent.getExtras());
-            // Guards against no songs found. Will cause a crash otherwise
-            if (songs.size() > 0) {
-                if (MusicPlayerRemote.getShuffleMode() == MusicService.SHUFFLE_MODE_SHUFFLE) {
-                    MusicPlayerRemote.openAndShuffleQueue(songs, true);
-                } else {
-                    MusicPlayerRemote.openQueue(songs, 0, true);
-                }
-                handled = true;
-            }
+            MusicPlayerRemote.playFromSearch(intent.getStringExtra(android.app.SearchManager.QUERY), intent.getExtras());
+            handled = true;
         }
 
         if (uri != null && uri.toString().length() > 0) {

@@ -1,12 +1,14 @@
 # Architettura di TrackTwo
 
-Documento di architettura (processo comune §5.2). Allineato al codice il 12/12/2026. Il codice Java sta sotto `app/src/main/java/com/poupa/vinylmusicplayer/` (namespace invariato, DEC-007).
+Documento di architettura (processo comune §5.2). Allineato al codice il 13/12/2026. Il codice Java sta sotto `app/src/main/java/com/poupa/vinylmusicplayer/` (namespace invariato, DEC-007).
 
-Ultimo assegnato: IF-13
+Ultimo assegnato: IF-15
 
 ## Contesto
 
-TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che riproduce la musica salvata sul telefono, anche da Android Auto. Non ha server propri né account: legge la libreria dal sistema (MediaStore) e dai file, e per biografie, immagini, copertine mancanti, testi e informazioni sui brani interroga servizi web aperti, senza chiavi, inviando solo nomi di artisti, album e brani e la durata. Ogni servizio si spegne con il suo interruttore (PB-041).
+TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che riproduce la musica salvata sul telefono, anche da Android Auto. Non ha server propri: legge la libreria dal sistema (MediaStore) e dai file, e per biografie, immagini, copertine mancanti, testi e informazioni sui brani interroga servizi web aperti, senza chiavi, inviando solo nomi di artisti, album e brani e la durata. Ogni servizio si spegne con il suo interruttore (PB-041).
+
+Dal 12/12/2026 il PO richiede anche il collegamento facoltativo a un account Vitraccia: libreria remota, ricerca e streaming con cache del successivo (PB-052…PB-054). Dal 13/12 il medesimo collegamento supporta anche Subsonic, navigazione gerarchica e Android Auto/voce (PB-055…PB-058, DEC-022/023). Questo collegamento ha credenziali proprie, configurate dall'utente, e usa la rete disponibile anche per il precaricamento; le restrizioni Wi-Fi dei metadati aperti restano di CSCI-INFO.
 
 ```
                  ┌──────────────── telefono ────────────────┐
@@ -29,14 +31,14 @@ TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che ripro
 Responsabilità: schermate, elenchi, dialoghi, impostazioni, temi e colori scelti dall'utente (pacchetto `theme`, al posto di app-theme-helper), pannello del lettore e della coda (SPEC-UI-02), widget, scorciatoie, permessi, introduzione.
 Dati: preferenze dell'utente (SharedPreferences), risorse e testi in tutte le lingue.
 Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/ui/`, `app/src/main/java/com/poupa/vinylmusicplayer/theme/`, `app/src/main/java/com/poupa/vinylmusicplayer/adapter/`, `app/src/main/java/com/poupa/vinylmusicplayer/dialogs/`, `app/src/main/java/com/poupa/vinylmusicplayer/preferences/`, `app/src/main/java/com/poupa/vinylmusicplayer/views/`, `app/src/main/java/com/poupa/vinylmusicplayer/appshortcuts/`, `app/src/main/java/com/poupa/vinylmusicplayer/appwidgets/`, `app/src/main/java/com/poupa/vinylmusicplayer/misc/`, `app/src/main/java/com/poupa/vinylmusicplayer/interfaces/`, `app/src/main/res/`, `app/src/main/assets/`, `app/src/main/AndroidManifest.xml`
-Requisiti: PB-002, PB-003, PB-004, PB-005, PB-014, PB-015, PB-016, PB-017, PB-041, PB-044, PB-048, PB-049
+Requisiti: PB-002, PB-003, PB-004, PB-005, PB-014, PB-015, PB-016, PB-017, PB-041, PB-044, PB-048, PB-049, PB-055, PB-056, PB-057
 
 ### CSCI-SERVIZIO · Riproduzione
 
 Responsabilità: servizio in primo piano, lettore, coda, focus audio, notifica, sessione multimediale, albero di navigazione per Android Auto, avvisi alle altre app, rilevamento della fine dei brani.
 Dati: coda e posizione salvate (SQLite), conteggi di riproduzione.
 Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/service/`, `app/src/main/java/com/poupa/vinylmusicplayer/helper/MusicPlayerRemote.java`
-Requisiti: PB-007, PB-012, PB-013, PB-020, PB-021, PB-023, PB-051
+Requisiti: PB-007, PB-012, PB-013, PB-020, PB-021, PB-023, PB-051, PB-058
 
 ### CSCI-LIBRERIA · Libreria musicale
 
@@ -71,6 +73,13 @@ Responsabilità: configurazione di build e versioni delle dipendenze, varianti `
 Percorsi: `build.gradle`, `app/build.gradle`, `settings.gradle`, `gradle.properties`, `gradle/libs.versions.toml`, `script/`, `.github/workflows/ci.yml`
 Requisiti: PB-001, PB-006, PB-008, PB-010, PB-011, PB-047, PB-048, PB-050
 
+### CSCI-VITRACCIA · Servizi streaming Vitraccia e Subsonic
+
+Responsabilità: configurazione dell'account e archivio cifrato senza backup, riconoscimento del fornitore e client StreamingClient (Vitraccia/Subsonic), sessione HTTP, catalogo paginato e ricerca con cronologia della navigazione, riferimenti dei brani remoti nella coda, letture audio e cache predittiva limitata, copertine e separazione dagli strumenti che scrivono file locali.
+Dati: configurazione cifrata in noBackupFilesDir, token solo in memoria, cache privata da 256 MiB, riferimenti e metadati senza credenziali nella coda SQLite.
+Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/vitraccia/`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/VitracciaActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/OnlineLibraryActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/VitracciaSettingsActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/service/MultiPlayer.java`, `app/src/main/java/com/poupa/vinylmusicplayer/service/MusicService.java`, `app/src/main/java/com/poupa/vinylmusicplayer/provider/MusicPlaybackQueueStore.java`
+Requisiti: PB-052, PB-053, PB-054, PB-055, PB-056, PB-058
+
 ## Interfacce
 
 ### IF-01 · Navigazione e comandi per Android Auto e altre app
@@ -79,8 +88,8 @@ Tra: CSCI-SERVIZIO → esterno
 Tipo: API non HTTP
 Dati: albero dei contenuti (`MediaBrowserServiceCompat`), comandi e stato della sessione (`MediaSessionCompat`)
 Modo: asincrona
-Contratto: navigazione-android-auto; versione: 1.0.0; dettaglio: docs/progetto/interfacce/android-auto.md
-Requisiti: PB-007, PB-020, PB-023
+Contratto: navigazione-android-auto; versione: 1.1.0; dettaglio: docs/progetto/interfacce/android-auto.md
+Requisiti: PB-007, PB-020, PB-023, PB-058
 
 ### IF-02 · MusicBrainz
 
@@ -194,6 +203,24 @@ Modo: non applicabile
 Contratto: nessuno: formati M3U e LRC di uso comune, impostazioni in JSON dell'app
 Requisiti: PB-040, PB-042
 
+### IF-14 · API della libreria Vitraccia
+
+Tra: CSCI-VITRACCIA → esterno
+Tipo: API HTTP
+Dati: autenticazione e rinnovo, catalogo musicale, ricerca, audio e copertine; il client usa la superficie music, non il laboratorio o il gateway Subsonic
+Modo: sincrona
+Contratto: vitraccia; versione: 0.1.0; riservato: docs/openapi.json; fonte: contratto locale del fornitore e documentazione dell'istanza fornita dal PO, originale escluso da Git su richiesta esplicita
+Requisiti: PB-052, PB-053, PB-054, PB-055, PB-056, PB-058
+
+### IF-15 · Subsonic REST per catalogo e media
+
+Tra: CSCI-VITRACCIA → esterno
+Tipo: API HTTP
+Dati: ping autenticato, artisti e album ID3, ricerca, brano, audio originale e copertine; parametri u/t/s oppure u/p per server che rifiutano i token
+Modo: sincrona
+Contratto: subsonic; versione: 1.0.0; openapi: docs/progetto/interfacce/subsonic.openapi.yaml; fonte: https://www.subsonic.org/pages/api.jsp e https://opensubsonic.github.io/docs/
+Requisiti: PB-055, PB-056, PB-058
+
 ## Flussi principali
 
 - **Avvio della riproduzione**: l'utente, la notifica, un pulsante multimediale o Android Auto (IF-01) inviano un comando al servizio, che porta il lettore in primo piano, chiede il focus audio e avvia il brano; la fine del brano arriva dal lettore o dal rilevamento di riserva (PB-021).
@@ -206,19 +233,21 @@ Un solo processo Android: attività dell'interfaccia e servizio di riproduzione.
 
 ## Vincoli e qualità
 
-- Nessuna chiave né credenziale nel repository o nell'app (PROC-10, PB-030, VER-003).
+- Nessuna chiave né credenziale incorporata nel repository o nelle build (PROC-10, PB-030, VER-003); le credenziali Vitraccia inserite dall'utente sono cifrate sul dispositivo (PB-052).
 - Rispetto delle regole dei servizi aperti: identificazione dell'app, una richiesta al secondo a MusicBrainz, cache (SPEC-INFO-01).
-- Nessun dato dell'utente inviato oltre ai nomi e alla durata dei brani; tutto spegnibile (PB-041).
+- I metadati aperti inviano solo nomi e durata dei brani e sono spegnibili (PB-041); dati del collegamento Vitraccia in PB-052 e nell'informativa PRIVACY.md.
 
 ## Matrice di progetto
 
 | Componente | Funzione | Progetto dedicato |
 |---|---|---|
 | CSCI-INFO, CSCI-IMMAGINI | servizi online (identificazione, biografie, immagini degli artisti, copertine mancanti, testi, informazioni sul brano, interruttori) | [SPEC-INFO-01](specifiche/servizi-online.md) |
+| CSCI-VITRACCIA | tutto il componente | [SPEC-VIT-01](specifiche/vitraccia.md) |
 | CSCI-LIBRERIA | normalizzazione all'importazione | [SPEC-LIB-01](specifiche/libreria.md) |
 | CSCI-LIBRERIA | resto del componente (scansione, database, playlist, cronologia, esclusioni) | nessuno: comportamento di Vinyl invariato, descritto dai requisiti |
 | CSCI-SERVIZIO | avvio e fine dei brani | da scrivere |
 | CSCI-SERVIZIO | resto del componente (coda, notifica, sessione, albero di Android Auto, avvisi) | nessuno: contratti in IF-01 e IF-10 |
+| CSCI-UI | Informazioni, crediti e sostegno | [SPEC-UI-03](specifiche/interfaccia.md) |
 | CSCI-UI | tutto schermo | da scrivere |
 | CSCI-UI | pannello del lettore e della coda | [SPEC-UI-02](specifiche/interfaccia.md) |
 | CSCI-UI | resto del componente (schermate, impostazioni, permessi, temi, widget) | nessuno: requisiti PB-014…PB-017 e PB-041 bastano |

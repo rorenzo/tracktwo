@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC-UI-03: adaptive About content and developer links. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -25,6 +26,18 @@
             android:text="@string/support_development"
             android:textAppearance="@style/TextAppearance.AppCompat.Body2"
             android:textColor="?android:textColorSecondary" />
+
+        <com.google.android.material.button.MaterialButton android:textColor="?android:attr/textColorPrimary" app:iconTint="?attr/iconColor"
+            android:id="@+id/author_github" style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp" android:text="@string/about_developer_github"
+            app:icon="@drawable/ic_github_circle_white_24dp" />
+        <com.google.android.material.button.MaterialButton android:textColor="?android:attr/textColorPrimary" app:iconTint="?attr/iconColor"
+            android:id="@+id/buy_me_beer" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp" android:text="@string/about_buy_beer" app:icon="@drawable/ic_beer_24dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp" android:paddingVertical="8dp" android:text="@string/about_support_paypal"
+            android:textAppearance="@style/TextAppearance.AppCompat.Caption" />
 
         <LinearLayout
             android:id="@+id/report_bugs"

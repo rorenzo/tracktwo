@@ -1,3 +1,4 @@
+// SPEC-UI-03: adaptive About content and developer links.
 package com.poupa.vinylmusicplayer.ui.activities;
 
 import android.annotation.SuppressLint;
@@ -55,8 +56,9 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
             Dialogs.accent(Dialogs.builder(this)
                     .setTitle(android.R.string.dialog_alert_title)
                     .setMessage(R.string.missing_webview_component)
-                    .setPositiveButton(android.R.string.ok, null)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> finish())
                     .create()).show();
+            return;
         }
 
         setContentView(layoutBinding.getRoot());
@@ -73,6 +75,7 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
     private void setUpViews() {
         setUpToolbar();
         setUpAppVersion();
+        setUpImprovements();
         setUpContributorsView();
         setUpOnClickListeners();
     }
@@ -86,6 +89,19 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
 
     private void setUpAppVersion() {
         layoutBinding.content.cardAboutApp.appVersion.setText(getCurrentVersionName(this));
+    }
+
+    private void setUpImprovements() {
+        android.widget.LinearLayout list = layoutBinding.content.cardAboutApp.improvements;
+        int gap = Math.round(8 * getResources().getDisplayMetrics().density);
+        for (String improvement : getResources().getStringArray(R.array.credits_vinyl_improvements)) {
+            android.widget.TextView item = new android.widget.TextView(this);
+            androidx.core.widget.TextViewCompat.setTextAppearance(item, R.style.TextAppearance_AppCompat_Body1);
+            android.text.SpannableString text = new android.text.SpannableString(improvement);
+            text.setSpan(new android.text.style.BulletSpan(gap), 0, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            item.setText(text); item.setPadding(0, gap, 0, gap); item.setLineSpacing(gap / 3f, 1);
+            list.addView(item);
+        }
     }
 
     // Needed as webview is interpreting pixels as dp
@@ -193,6 +209,8 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
         layoutBinding.content.cardAboutApp.licenses.setOnClickListener(this);
         layoutBinding.content.cardAboutApp.forkOnGithub.setOnClickListener(this);
         layoutBinding.content.cardSupportDevelopment.reportBugs.setOnClickListener(this);
+        layoutBinding.content.cardSupportDevelopment.buyMeBeer.setOnClickListener(this);
+        layoutBinding.content.cardSupportDevelopment.authorGithub.setOnClickListener(this);
     }
 
     @Override
@@ -226,6 +244,10 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
             openUrl(GITHUB);
         } else if (v == layoutBinding.content.cardSupportDevelopment.reportBugs) {
             startActivity(new Intent(this, BugReportActivity.class));
+        } else if (v == layoutBinding.content.cardSupportDevelopment.authorGithub) {
+            openUrl("https://github.com/rorenzo");
+        } else if (v == layoutBinding.content.cardSupportDevelopment.buyMeBeer) {
+            openUrl("https://paypal.me/roreapak");
         }
     }
 
@@ -233,6 +255,7 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
         final Intent i = new Intent(Intent.ACTION_VIEW);
         i.setData(Uri.parse(url));
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(i);
+        try {startActivity(i);}
+        catch (android.content.ActivityNotFoundException noBrowser) {com.poupa.vinylmusicplayer.util.SafeToast.show(this, R.string.about_browser_unavailable);}
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC-UI-03: adaptive About content and developer links. -->
+<resources>
+    <string name="about_description">Your music, on your phone and online. A free player with lyrics, search and Android Auto, without ads.</string>
+    <string name="credits_vinyl_improvements_title">What is new in TrackTwo</string>
+    <string name="credits_vinyl_origin_title">An open source project</string>
+    <string name="about_source">Source code</string>
+    <string name="about_developer_github">rorenzo on GitHub</string>
+    <string name="about_buy_beer">Buy me a beer</string>
+    <string name="about_support_paypal">Support TrackTwo development with PayPal.</string>
+    <string name="about_browser_unavailable">No app is available to open this link.</string>
+    <string-array name="credits_vinyl_improvements">
+        <item>Vitraccia and Subsonic streaming, with the next track cached in advance.</item>
+        <item>Library search and voice playback, including Android Auto.</item>
+        <item>Lyrics, missing covers and music information from open services, with separate controls.</item>
+        <item>Consistent library names without rewriting your audio files.</item>
+        <item>Recent Android support and more reliable playback and Android Auto startup.</item>
+    </string-array>
+</resources>

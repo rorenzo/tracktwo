@@ -124,7 +124,7 @@ public class MusicPlayerRemote {
      */
     public static void playSongAt(final int position, boolean skippedLast) {
         if (musicService != null) {
-            musicService.playSongAt(position, skippedLast);
+            musicService.cancelPendingSearch(); musicService.playSongAt(position, skippedLast);
         }
     }
 
@@ -148,7 +148,7 @@ public class MusicPlayerRemote {
      */
     public static void playNextSong(boolean skippedLast) {
         if (musicService != null) {
-            musicService.playNextSong(skippedLast);
+            musicService.cancelPendingSearch(); musicService.playNextSong(skippedLast);
         }
     }
 
@@ -166,7 +166,7 @@ public class MusicPlayerRemote {
      */
     public static void back(boolean skippedLast) {
         if (musicService != null) {
-            musicService.back(skippedLast);
+            musicService.cancelPendingSearch(); musicService.back(skippedLast);
         }
     }
 
@@ -176,6 +176,10 @@ public class MusicPlayerRemote {
 
     public static boolean isPlaying(@NonNull Song song) {
         return musicService != null && musicService.isPlaying(song);
+    }
+
+    public static void playFromSearch(String query, android.os.Bundle extras) {
+        if (musicService != null) {musicService.playFromSearch(query, extras, true);}
     }
 
     public static void resumePlaying() {

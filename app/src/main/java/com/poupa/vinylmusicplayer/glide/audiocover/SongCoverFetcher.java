@@ -1,5 +1,10 @@
 package com.poupa.vinylmusicplayer.glide.audiocover;
 
+// SPEC-VIT-01: remote sources use the common queue and remain separate from local-file operations.
+
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaManager;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -35,6 +40,12 @@ public class SongCoverFetcher extends AbsCoverFetcher {
     @Override
     public void loadData(@NonNull final Priority priority, @NonNull final DataCallback<? super InputStream> callback) {
         try {
+            if (VitracciaSong.isRemote(model.song)) {
+                InputStream remote = VitracciaManager.get(App.getStaticContext()).cover(model.song);
+                if (remote != null && !isCancelled) {callback.onDataReady(keep(remote));}
+                else {if (remote != null) {remote.close();} callback.onLoadFailed(new IOException("Copertina Vitraccia non disponibile."));}
+                return;
+            }
             final InputStream input = loadData();
             if (input != null) {
                 callback.onDataReady(input);
@@ -69,6 +80,10 @@ public class SongCoverFetcher extends AbsCoverFetcher {
     /** Synchronous: the local sources, then a cover already downloaded, never the network (media session) */
     @Nullable
     public InputStream loadData() {
+        if (VitracciaSong.isRemote(model.song)) {
+            InputStream cached = VitracciaManager.get(App.getStaticContext()).cachedCover(model.song);
+            return cached == null ? null : keep(cached);
+        }
         InputStream input = loadCoverFromAudioTags(model.song);
         if (input == null) {
             input = loadCoverFromMediaStore(model.song);

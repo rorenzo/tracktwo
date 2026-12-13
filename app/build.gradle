@@ -59,6 +59,7 @@ android {
 
         vectorDrawables.useSupportLibrary = true
 
+        testInstrumentationRunner = 'com.poupa.vinylmusicplayer.LayoutSmokeInstrumentation'
         applicationId = 'com.smallsnap.tracktwo'
         versionCode = trackTwoVersionCode
         versionName = trackTwoVersionName
@@ -138,6 +139,8 @@ android {
 // after a change of an API contract (ApiContractTest, VER-005) or of the settings (OnlineServicesTest)
 tasks.withType(Test).configureEach {
     inputs.dir(rootProject.file('docs/progetto/interfacce')).withPathSensitivity(PathSensitivity.RELATIVE)
+    // Supplier contract is local-only; changing it reruns the optional Vitraccia contract comparison.
+    inputs.files(rootProject.fileTree('docs') { include 'openapi.json' }).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(file('src/main/res/xml')).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
@@ -185,6 +188,7 @@ dependencies {
     implementation libs.jaudiotagger
 
     testImplementation libs.junit
+    testImplementation libs.mockwebserver
 
     coreLibraryDesugaring libs.desugar.jdk.libs
 }

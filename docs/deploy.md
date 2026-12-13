@@ -1,6 +1,6 @@
 # Deploy di TrackTwo
 
-Procedure per portare una versione di TrackTwo sul telefono del PO e nella traccia di test interno di Google Play (processo comune §5.8, PROC-20). Aggiornato il 12/12/2026.
+Procedure per portare una versione di TrackTwo sul telefono del PO e nella traccia di test interno di Google Play (processo comune §5.8, PROC-20). Aggiornato il 13/12/2026.
 
 ## Ambienti e responsabilità
 
@@ -9,7 +9,9 @@ Procedure per portare una versione di TrackTwo sul telefono del PO e nella tracc
 | Telefono del PO, variante `prova` | APK `com.smallsnap.tracktwo.prova`, installato a mano con `adb` accanto alla versione di Play (PB-008) | il PO, o lo sviluppo che gli consegna l'APK | il PO; un commit di implementazione basta, perché è un ambiente di prova |
 | Google Play, traccia di test interno | bundle `com.smallsnap.tracktwo`, firmato con la chiave di caricamento del PO (PB-006) | il PO | il PO, da un commit in fase di consuntivo |
 
-Non ci sono altre destinazioni: niente produzione su Play (fuori perimetro), niente F-Droid.
+Emulatore locale di sviluppo: installazione e verifiche in [docs/emulatore.md](emulatore.md), VER-019, autorizzate dal PO il 13/12/2026 anche sul checkout in lavorazione. Non è un rilascio né un deploy su store.
+
+Altre destinazioni escluse: niente produzione su Play (fuori perimetro), niente F-Droid.
 
 ## Deploy con CI/CD
 

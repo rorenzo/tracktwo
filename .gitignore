@@ -62,3 +62,11 @@ dist/
 # Python caches of the scripts
 __pycache__/
 *.pyc
+
+# Local Vitraccia credentials and supplied API contract
+/vitraccia.secret
+/vittraccia.secret
+/openapi.json
+/docs/vitraccia.secret
+/docs/vittraccia.secret
+/docs/openapi.json

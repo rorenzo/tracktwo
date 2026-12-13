@@ -6,6 +6,9 @@
 
     <com.poupa.vinylmusicplayer.preferences.themed.AccentPreferenceCategory android:title="@string/pref_header_online_services">
 
+        <Preference android:key="vitraccia_settings" android:title="@string/vitraccia_settings"
+            android:summary="@string/vitraccia_search" app:iconSpaceReserved="false" android:persistent="false" />
+
         <ListPreference
             app:iconSpaceReserved="false"
             android:defaultValue="only_wifi"

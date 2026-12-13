@@ -240,6 +240,10 @@ public class SettingsActivity extends AbsBaseActivity implements ColorChooserDia
             addPreferencesFromResource(R.xml.pref_now_playing_screen);
             addPreferencesFromResource(R.xml.pref_images);
             addPreferencesFromResource(R.xml.pref_online_services);
+            findPreference("vitraccia_settings").setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(requireContext(), VitracciaSettingsActivity.class));
+                return true;
+            });
             addPreferencesFromResource(R.xml.pref_audio);
             addPreferencesFromResource(R.xml.pref_playlists);
             addPreferencesFromResource(R.xml.pref_migrating);

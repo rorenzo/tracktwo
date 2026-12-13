@@ -2,7 +2,7 @@
 
 Registro dei requisiti (processo comune §5.1, PROC-01). Sigla `PB`, un blocco per requisito; il registro si scrive a mano.
 
-Ultimo assegnato: PB-051
+Ultimo assegnato: PB-058
 
 Origine: i requisiti PB-001…PB-040 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB, ora in [archivio](../archivio/piano-pianob.md), con gli stessi identificativi; PB-041…PB-051 dalla richiesta del PO del 12/12/2026. Gli stati «realizzato, da verificare» del piano sono diventati *parziale*: il codice c'è, l'esito corrente delle verifiche di sviluppo arriva con il primo rapporto (§6.3).
 
@@ -26,8 +26,8 @@ Note:
 
 Stato: parziale
 Fonte: richiesta del PO del 08/12/2026; rinomina del PO del 12/12/2026 (DEC-020)
-Specifica: nessuna
-Verifica: VER-002, VER-010
+Specifica: SPEC-UI-03
+Verifica: VER-002, VER-010, VER-019
 
 Il nome visibile è «TrackTwo» in launcher, Android Auto, notifiche e widget, impostazioni di sistema, schermata Informazioni e messaggi, in tutte le lingue mantenute (DEC-010). Il riferimento all'origine compare soltanto come credito (PB-004). Accettazione: nessuna occorrenza di «Vinyl» nelle risorse, salvo i crediti.
 
@@ -44,8 +44,8 @@ Il logo approvato (DEC-001) è presente come icona adattiva (primo piano nella z
 
 Stato: parziale
 Fonte: licenza GPLv3 del progetto originale; richiesta del PO del 08/12/2026; segnalazione del PO del 12/12/2026
-Specifica: nessuna
-Verifica: VER-002, VER-010
+Specifica: SPEC-UI-03
+Verifica: VER-002, VER-010, VER-019
 
 README e schermata Informazioni dicono che TrackTwo nasce come fork di Vinyl Music Player (con il link al progetto e agli autori), che è modificata dall'08/12/2026 ed evolve per conto proprio, e che è distribuita con licenza GPLv3 con il link al sorgente di TrackTwo. Nei crediti TrackTwo e il suo autore vengono prima; manutentori e contributori di Vinyl sono nominati come quelli del progetto d'origine; l'elenco delle licenze comincia con TrackTwo. `LICENSE.txt` e gli avvisi di copyright esistenti restano. Accettazione: l'ispezione trova gli avvisi nel repository e nell'app, e nessun testo presenta le persone di Vinyl come autori di TrackTwo.
 
@@ -87,9 +87,9 @@ Il fattore di forma Android Auto è attivo nella console. In auto TrackTwo compa
 Stato: parziale
 Fonte: piano del 08/12/2026, per provare in auto prima di caricare su Play
 Specifica: nessuna
-Verifica: VER-001, VER-011
+Verifica: VER-001, VER-011, VER-019
 
-Una variante di prova, con suffisso dell'identificativo, nome «TrackTwo prova» e icona distinta, si installa a mano accanto alla versione di Play. Si firma con la chiave di debug della macchina di build. Accettazione: le due varianti coesistono e in Android Auto si distinguono.
+Una variante di prova, con suffisso dell'identificativo, nome «TrackTwo» (PO 13/12/2026) e icona distinta, si installa a mano accanto alla versione di Play. Si firma con la chiave di debug della macchina di build. Accettazione: le due varianti coesistono e in Android Auto si distinguono.
 
 ## 2. Piattaforma Android 16
 
@@ -351,3 +351,72 @@ Il lettore usa Media3 (ExoPlayer e `MediaSession`/`MediaLibraryService`) al post
 
 Note:
 - in attesa della decisione del PO (DEC-016).
+
+## 5. Libreria Vitraccia
+
+#### PB-052 · Collegamento Vitraccia configurabile dalle impostazioni
+
+Stato: parziale
+Fonte: richiesta del PO del 12/12/2026, integrazione end to end della libreria Vitraccia
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-003, VER-016, VER-017
+
+Le impostazioni consentono di inserire e cambiare URL HTTPS, nome utente/email e password mascherata, verificare e salvare il collegamento e disconnettersi. Le credenziali non sono incorporate nell'app né esportate con le impostazioni e non partecipano al backup. Il client gestisce autenticazione bearer, rinnovo della sessione e messaggi distinti per accesso negato, assenza di rete ed errore del servizio. Accettazione: collegamento da impostazioni, riavvio dell'app senza reinserire le credenziali, disconnessione che rende inaccessibili i dati dell'account precedente.
+
+#### PB-053 · Navigazione e ricerca nella libreria Vitraccia
+
+Stato: parziale
+Fonte: richiesta del PO del 12/12/2026 («ovviamente anche la ricerca»)
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-016, VER-017
+
+La voce del fornitore rilevato apre il catalogo remoto per artisti e album, con caricamento delle pagine successive, dettaglio degli album e ricerca di artisti, album e brani. Dai risultati si apre un artista o un album oppure si avvia un brano nella coda del lettore. Richieste e immagini restano fuori dal thread dell'interfaccia; risposte di ricerche superate non sostituiscono quella corrente. Accettazione: ricerca, apertura di un album e ascolto di un risultato senza importare file nella libreria locale.
+
+#### PB-054 · Streaming Vitraccia con cache del brano successivo
+
+Stato: parziale
+Fonte: richiesta del PO del 12/12/2026 («streaming con accesso predittivo (scarica in cache la successiva)»)
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-016, VER-017
+
+Il lettore riproduce i brani Vitraccia in streaming con gli stessi comandi della coda locale e precarica in cache il prossimo brano secondo l'ordine effettivo della coda, compresi shuffle, ripetizione, salti e riordino. La previsione superata viene annullata; l'errore del precaricamento non interrompe il brano corrente. Cache privata, limitata e rimovibile, distinta dai file musicali dell'utente; un cambio di account non riutilizza la cache precedente. Accettazione: il brano parte prima di essere scaricato per intero e il successivo usa i blocchi già in cache, con test anche per server che ignorano Range, errori, cancellazione e quote.
+
+Note comuni a PB-052…PB-054: codice e test disponibili nel checkout al 13/12/2026; il rapporto di sviluppo associato a un commit è ancora da registrare perché manca l'identità dell'autore Git. Le prove sul telefono restano distinte (VER-017); la nuova prova del 13/12 supera il precedente impedimento 502 con audio Range 206 e copertine 200.
+
+#### PB-055 · Collegamento streaming con riconoscimento Vitraccia e Subsonic
+
+Stato: parziale
+Fonte: richiesta del PO del 13/12/2026
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-003, VER-016, VER-017, VER-018, VER-019
+
+Le impostazioni mostrano «Collegamento a servizio di streaming online» e mantengono descrizione, URL, credenziali e azioni. Alla verifica il client riconosce Vitraccia dalla sua API; altrimenti tenta Subsonic. Salva il tipo solo dopo autenticazione e lettura del catalogo riuscite; un errore delle credenziali Vitraccia non viene interpretato come cambio di protocollo. Il nome del fornitore rilevato compare nel menu e nella libreria. Subsonic usa la REST API 1.16.1 con autenticazione token/salt (p=enc: solo su errore 41 e API 1.13.0 solo su errore 30), artisti e album ID3, ricerca, audio originale e copertine. Le configurazioni Vitraccia esistenti restano leggibili. Accettazione: entrambi i client attraversano il medesimo flusso di collegamento, navigazione e streaming con cache; nessun token né password nei riferimenti salvati dei brani.
+
+#### PB-056 · Gerarchia e ritorno al contesto della libreria remota
+
+Stato: parziale
+Fonte: difetto segnalato dal PO il 13/12/2026
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-016, VER-017, VER-018, VER-019
+
+La libreria distingue elenchi degli artisti, album e brani di un album e risultati di ricerca, con il percorso corrente visibile. Back e il pulsante Su tornano alla pagina precedente conservandone risultati, query, filtro e posizione di scorrimento. Avvio della riproduzione, chiusura del pannello del lettore, ritorno da un'altra app e rotazione non riportano alla radice. Il cambio di account invalida invece la cronologia precedente. Accettazione: dalla ricerca o da un artista si apre un album, si riproduce e si torna esattamente all'elenco di provenienza.
+
+#### PB-057 · Informazioni leggibili, miglioramenti e sostegno allo sviluppatore
+
+Stato: parziale
+Fonte: richiesta del PO del 13/12/2026
+Specifica: SPEC-UI-03
+Verifica: VER-001, VER-002, VER-010, VER-019
+
+La schermata Informazioni mostra nome e motto senza tagli, una descrizione breve leggibile, origine e licenza separate e un elenco dei miglioramenti rispetto a Vinyl. Il profilo di rorenzo ha un'icona GitHub; l'azione «Buy me a beer» con icona apre PayPal per l'indirizzo indicato dal PO, senza importo preimpostato e senza avviare pagamenti nell'app. Il medesimo link di sostegno è nel README e nel pulsante di finanziamento GitHub. I testi si adattano a schermi stretti e caratteri grandi; testo e icone delle azioni restano leggibili nei temi dell’app. Accettazione: link corretti e nessun testo troncato nei blocchi descrittivi; crediti e licenza di Vinyl restano presenti.
+
+#### PB-058 · Cataloghi esterni e ricerca vocale in Android Auto
+
+Stato: parziale
+Fonte: richiesta del PO del 13/12/2026 («servizi esternei devono essere usabili anche in androidauto», «ehi google riproduci u2 su track2»)
+Specifica: SPEC-VIT-01
+Verifica: VER-001, VER-008, VER-016, VER-017, VER-011, VER-018, VER-019
+
+Android Auto espone il servizio streaming configurato con navigazione per artisti, album e brani, ricerca e selezione per la riproduzione. Le azioni vocali di Google arrivano a onPlayFromSearch/onPrepareFromSearch e risolvono artista, album o titolo sia nella libreria locale sia nel servizio esterno. Le richieste sono asincrone, gestiscono extras assenti, non riavviano la riproduzione dopo una pausa o una selezione più recente e non portano credenziali negli identificativi del media browser. La sorgente già in ascolto ha precedenza; in assenza di risultati si prova l'altra sorgente. Senza una sorgente già attiva si parte dalla libreria locale. Accettazione: una richiesta strutturata o generica per U2 trova e riproduce i suoi brani; catalogo e ricerca esterni restano utilizzabili con l'app del telefono chiusa e senza accesso ai file locali, se il collegamento è già configurato.
+
+Note PB-055…PB-058: implementazione nel checkout e verifiche di sviluppo in corso; la prova dell’assistente Google e dell’auto reale resta VER-011. Consuntivo legato al commit ancora da registrare, come PB-052…PB-054.

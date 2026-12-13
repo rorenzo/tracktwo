@@ -20,6 +20,7 @@
     </group>
 
     <group android:checkableBehavior="none">
+        <item android:id="@+id/nav_vitraccia" android:icon="@drawable/ic_library_music_white_24dp" android:title="@string/streaming_online" />
         <item
             android:id="@+id/action_reset_discography"
             android:icon="@drawable/ic_scanner_white_24dp"

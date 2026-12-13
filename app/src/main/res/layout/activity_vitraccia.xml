@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <include layout="@layout/status_bar" />
+    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar" style="@style/Toolbar"
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:title="@string/streaming_online" />
+    <androidx.appcompat.widget.SearchView android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionSearch" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button style="?android:attr/buttonBarButtonStyle" android:id="@+id/artists" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/streaming_artists" />
+        <Button style="?android:attr/buttonBarButtonStyle" android:id="@+id/albums" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/streaming_albums" />
+    </LinearLayout>
+    <TextView android:id="@+id/breadcrumb" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:paddingVertical="6dp" android:textAppearance="@style/TextAppearance.AppCompat.Caption" />
+    <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true" android:visibility="gone" />
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:accessibilityLiveRegion="polite" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <Button android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/streaming_more" android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vitraccia_settings">Collegamento a servizio di streaming online</string>
+    <string name="streaming_online">Ascolto online</string>
+    <string name="streaming_configured">Collegato a %1$s. Puoi cambiare URL e credenziali verificando nuovi dati.</string>
+    <string name="streaming_connected">%1$s riconosciuto. Accesso e catalogo verificati, collegamento salvato.</string>
+    <string name="streaming_artists">Artisti</string>
+    <string name="streaming_albums">Album</string>
+    <string name="streaming_songs">Brani</string>
+    <string name="streaming_more">Carica altri</string>
+    <string name="streaming_search_section">Cerca nella libreria</string>
+    <string name="streaming_retry">Riprova</string>
+    <string name="streaming_no_match">Nessun contenuto corrispondente nella libreria locale o nel servizio online.</string>
+    <string name="streaming_play_artist">Riproduci tutti i brani</string>
+    <string name="vitraccia_settings_explanation">Accedi alla tua libreria remota. Durante lo streaming TrackTwo precarica il brano successivo nella cache privata (fino a 256 MiB complessivi). La cache usa anche la rete mobile quando disponibile; puoi svuotarla qui.</string>
+    <string name="vitraccia_server">URL del server (https://…)</string>
+    <string name="vitraccia_username">Nome utente o email</string>
+    <string name="vitraccia_password">Password</string>
+    <string name="vitraccia_connect">Verifica e salva il collegamento</string>
+    <string name="vitraccia_disconnect">Disconnetti e rimuovi la cache</string>
+    <string name="vitraccia_clear_cache">Svuota la cache dello streaming</string>
+    <string name="vitraccia_cache_cleared">Cache dello streaming svuotata.</string>
+    <string name="vitraccia_not_configured">Nessun servizio di streaming configurato.</string>
+    <string name="vitraccia_connecting">Verifica del collegamento…</string>
+    <string name="vitraccia_connection_failed">Collegamento non riuscito. Controlla rete, URL e credenziali.</string>
+    <string name="vitraccia_search">Cerca artisti, album e brani</string>
+    <string name="vitraccia_empty">Nessun risultato.</string>
+    <string name="vitraccia_loading">Caricamento…</string>
+    <string name="vitraccia_results">Risultati per “%1$s”</string>
+    <string name="vitraccia_local_only">Questa azione è disponibile per i brani della libreria locale.</string>
+</resources>

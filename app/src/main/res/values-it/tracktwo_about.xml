@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC-UI-03: adaptive About content and developer links. -->
+<resources>
+    <string name="about_description">La tua musica, sul telefono e in streaming. Un lettore libero con testi, ricerca e Android Auto, senza pubblicità.</string>
+    <string name="credits_vinyl_improvements_title">Le novità di TrackTwo rispetto a Vinyl</string>
+    <string name="credits_vinyl_origin_title">Un progetto open source</string>
+    <string name="about_source">Codice sorgente</string>
+    <string name="about_developer_github">rorenzo su GitHub</string>
+    <string name="about_buy_beer">Buy me a beer</string>
+    <string name="about_support_paypal">Sostieni lo sviluppo di TrackTwo con PayPal.</string>
+    <string name="about_browser_unavailable">Nessuna app disponibile per aprire il collegamento.</string>
+    <string-array name="credits_vinyl_improvements">
+        <item>Streaming Vitraccia e Subsonic, con il brano successivo già in cache.</item>
+        <item>Ricerca e avvio vocale dei brani, anche in Android Auto.</item>
+        <item>Testi, copertine mancanti e informazioni da servizi aperti, con controlli separati.</item>
+        <item>Nomi della libreria più coerenti, senza riscrivere i file audio.</item>
+        <item>Supporto Android recente, riproduzione e avvio in Android Auto più affidabili.</item>
+    </string-array>
+</resources>

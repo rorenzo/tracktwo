@@ -38,12 +38,20 @@ public final class MediaSessionCallback extends MediaSessionCompat.Callback {
 
     @Override
     public void onPlay() {
-        musicService.play();
+        musicService.cancelPendingSearch(); musicService.play();
     }
 
     @Override
     public void onPlayFromMediaId(String mediaId, Bundle extras) {
-        super.onPlayFromMediaId(mediaId, extras);
+        select(mediaId, true);
+    }
+
+    private void select(String mediaId, boolean start) {
+        if (mediaId == null) {return;}
+        if (com.poupa.vinylmusicplayer.vitraccia.StreamingMediaId.online(mediaId) || mediaId.startsWith(OnlineMediaController.LOCAL_SEARCH)) {
+            musicService.playOnlineMedia(mediaId, start); return;
+        }
+        musicService.cancelPendingSearch();
 
         final String musicId = BrowsableMediaIDHelper.extractMusicID(mediaId);
         final long itemId = !TextUtils.isEmpty(musicId) ? Long.parseLong(musicId) : -1;
@@ -57,8 +65,8 @@ public final class MediaSessionCallback extends MediaSessionCompat.Callback {
             final ArrayList<Song> artistSongs = ArtistLoader.getArtist(itemId).getSongs();
             // The random start position cannot be picked in an empty list
             if (artistSongs.isEmpty()) {return;}
-            musicService.openQueue(artistSongs, MusicService.RANDOM_START_POSITION_ON_SHUFFLE, true, MusicService.SHUFFLE_MODE_SHUFFLE);
-            musicService.play();
+            musicService.openQueue(artistSongs, MusicService.RANDOM_START_POSITION_ON_SHUFFLE, start, MusicService.SHUFFLE_MODE_SHUFFLE);
+            if (start) {musicService.play();}
             return;
         }
 
@@ -92,8 +100,8 @@ public final class MediaSessionCallback extends MediaSessionCompat.Callback {
             startPosition = Math.max(MusicUtil.indexOfSongInList(songs, itemId), 0);
         }
 
-        musicService.openQueue(songs, startPosition, true);
-        musicService.play();
+        musicService.openQueue(songs, startPosition, start);
+        if (start) {musicService.play();}
     }
 
     /**
@@ -101,40 +109,12 @@ public final class MediaSessionCallback extends MediaSessionCompat.Callback {
      */
     @Override
     public void onPlayFromSearch(String query, Bundle extras) {
-        final ArrayList<Song> songs = new ArrayList<>();
+        musicService.playFromSearch(query, extras, true);
+    }
 
-        if (TextUtils.isEmpty(query)) {
-            songs.addAll(SongLoader.getAllSongs());
-        } else {
-            // Build a queue based on songs that match "query" or "extras" param
-            String mediaFocus = extras.getString(MediaStore.EXTRA_MEDIA_FOCUS);
-            if (TextUtils.equals(mediaFocus,
-                    MediaStore.Audio.Artists.ENTRY_CONTENT_TYPE)) {
-                String artistQuery = extras.getString(MediaStore.EXTRA_MEDIA_ARTIST);
-                ArrayList<Artist> artists = ArtistLoader.getArtists(artistQuery);
-                if (artists.size() > 0) {
-                    Artist artist = artists.get(0);
-                    songs.addAll(artist.getSongs());
-                }
-            } else if (TextUtils.equals(mediaFocus,
-                    MediaStore.Audio.Albums.ENTRY_CONTENT_TYPE)) {
-                String albumQuery = extras.getString(MediaStore.EXTRA_MEDIA_ALBUM);
-                ArrayList<Album> albums = AlbumLoader.getAlbums(albumQuery);
-                if (albums.size() > 0) {
-                    Album album = albums.get(0);
-                    songs.addAll(album.songs);
-                }
-            }
-        }
-
-        // Search by title
-        if (songs.size() == 0) {
-            songs.addAll(SongLoader.getSongs(query));
-        }
-
-        musicService.openQueue(songs, 0, true);
-
-        musicService.play();
+    @Override public void onPrepareFromSearch(String query, Bundle extras) {musicService.playFromSearch(query, extras, false);}
+    @Override public void onPrepareFromMediaId(String id, Bundle extras) {
+        select(id, false);
     }
 
     @Override
@@ -144,12 +124,12 @@ public final class MediaSessionCallback extends MediaSessionCompat.Callback {
 
     @Override
     public void onSkipToNext() {
-        musicService.playNextSong(true);
+        musicService.cancelPendingSearch(); musicService.playNextSong(true);
     }
 
     @Override
     public void onSkipToPrevious() {
-        musicService.back(true);
+        musicService.cancelPendingSearch(); musicService.back(true);
     }
 
     @Override

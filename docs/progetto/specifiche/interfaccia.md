@@ -1,6 +1,6 @@
 # Specifiche dell'interfaccia utente
 
-Area `UI`. Ultimo assegnato: SPEC-UI-02. Il primo numero dell'area resta alla specifica recuperata delle barre di sistema, da scrivere (matrice di progetto, CSCI-UI «tutto schermo»).
+Area `UI`. Ultimo assegnato: SPEC-UI-03. Il primo numero dell'area resta alla specifica recuperata delle barre di sistema, da scrivere (matrice di progetto, CSCI-UI «tutto schermo»).
 
 ### SPEC-UI-02 · Pannello del lettore e pannello della coda
 
@@ -34,3 +34,16 @@ Limiti ed errori: le animazioni di apertura e chiusura sono quelle di `BottomShe
 
 Verifica: VER-001, VER-010
 Decisioni: DEC-015
+
+### SPEC-UI-03 · Informazioni, crediti e sostegno
+
+Requisiti: PB-002, PB-004, PB-057
+Baseline: intervento del 13/12/2026 nel checkout
+Scopo: rendere leggibili nome, motto, descrizione e differenze rispetto a Vinyl e offrire i link richiesti dal PO.
+Struttura: `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/AboutActivity.java`, `app/src/main/res/layout/card_about_app.xml`, `app/src/main/res/layout/card_support_development.xml`, `app/src/main/res/values/tracktwo_about.xml`, `app/src/main/res/values-it/tracktwo_about.xml`, `app/src/main/res/drawable/ic_beer_24dp.xml`, `app/src/main/assets/credits.html`, `script/build-credits-page`, `README.md`, `.github/FUNDING.yml`.
+Interfacce: IF-12, browser esterno HTTPS per codice sorgente, profilo GitHub e PayPal.
+Dipendenze: MaterialButton, TextView e BulletSpan nativi; nessun servizio di pagamento integrato.
+Comportamento: card verticale con altezze adattive, nome e motto a larghezza disponibile senza ellissi; testo e tinta delle icone dei pulsanti risolti dai colori del tema (il Bridge Material non garantisce da solo il contrasto); descrizione breve e miglioramenti a elenco, origine/licenza in blocco separato. Crediti dell'autore con icona GitHub anche nell'HTML offline. Buy me a beer con vettore nativo e link PayPal al destinatario richiesto, valuta EUR senza importo; badge README e custom funding GitHub usano lo stesso link. Browser assente gestito con messaggio. Nome visibile TrackTwo anche nella variante prova, identità dell'app e firma conservate.
+Limiti ed errori: PayPal e GitHub sono pagine esterne; nessuna donazione o pubblicazione eseguita per verificarle. Le traduzioni IT/EN sono aggiornate, le altre conservano le risorse preesistenti e usano i nuovi valori di base dove mancanti. Prova di dimensioni e caratteri in VER-019. Il runner misura layout reali e attende il rendering prima delle catture; un eventuale avviso di System UI del primo boot si registra e si chiude prima dell’ispezione dei pixel.
+Verifica: VER-001, VER-002, VER-010, VER-019
+Decisioni: DEC-023, DEC-024

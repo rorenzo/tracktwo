@@ -22,6 +22,12 @@ import com.poupa.vinylmusicplayer.service.playback.Playback;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaManager;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaMediaDataSource;
+import com.poupa.vinylmusicplayer.vitraccia.VitracciaSong;
+import java.io.IOException;
+import java.util.Map;
+import java.util.IdentityHashMap;
 
 /**
  * @author Andrew Neal, Karim Abou Zeid (kabouzeid)
@@ -29,8 +35,19 @@ import com.poupa.vinylmusicplayer.util.SafeToast;
 public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, MediaPlayer.OnCompletionListener {
     public static final String TAG = MultiPlayer.class.getSimpleName();
 
-    private MediaPlayer mCurrentMediaPlayer = new MediaPlayer();
-    private MediaPlayer mNextMediaPlayer;
+    private volatile MediaPlayer mCurrentMediaPlayer = new MediaPlayer();
+    private volatile MediaPlayer mNextMediaPlayer;
+    // SPEC-VIT-01: each native player owns its own source, including the player prepared for gapless.
+    private final Map<MediaPlayer, VitracciaMediaDataSource> remoteSources = java.util.Collections.synchronizedMap(new IdentityHashMap<>());
+
+    private void closeSource(MediaPlayer player) {
+        VitracciaMediaDataSource source = remoteSources.remove(player);
+        if (source != null) {source.close();}
+    }
+    private static void silence(MediaPlayer player) {
+        player.setOnPreparedListener(null); player.setOnErrorListener(null); player.setOnCompletionListener(null);
+    }
+    private void releasePlayer(MediaPlayer player) {silence(player); closeSource(player); player.release();}
 
     @Nullable
     private DynamicsProcessing mDynamicsProcessing;
@@ -39,7 +56,10 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     @Nullable
     private Playback.PlaybackCallbacks callbacks;
 
-    private boolean mIsInitialized = false;
+    private volatile boolean mIsInitialized = false;
+    private volatile boolean mPreparing;
+    private final java.util.concurrent.atomic.AtomicLong preparationSequence = new java.util.concurrent.atomic.AtomicLong();
+    private volatile int pendingSeek = -1;
 
     private float duckingFactor = 1;
     private float replaygain = Float.NaN;
@@ -64,13 +84,17 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
      */
     @Override
     public boolean setDataSource(@NonNull final String path) {
+        setNextDataSource(null);
         mIsInitialized = false;
+        mPreparing = false;
+        pendingSeek = -1;
+        long sequence = preparationSequence.incrementAndGet();
         mCurrentTrackStartedAt = 0L;
-        mIsInitialized = setDataSourceImpl(mCurrentMediaPlayer, path);
-        if (mIsInitialized) {
-            setNextDataSource(null);
-        }
-        return mIsInitialized;
+        MediaPlayer selected = mCurrentMediaPlayer;
+        boolean accepted = setDataSourceImpl(selected, path);
+        if (selected != mCurrentMediaPlayer || sequence != preparationSequence.get()) {return false;}
+        mIsInitialized = accepted && !mPreparing;
+        return accepted;
     }
 
     /**
@@ -85,9 +109,15 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             return false;
         }
         try {
+            silence(player);
+            closeSource(player);
             player.reset();
             player.setOnPreparedListener(null);
-            if (path.startsWith("content://")) {
+            if (VitracciaSong.isRemote(path)) {
+                VitracciaMediaDataSource source = new VitracciaMediaDataSource(VitracciaManager.get(context), path, player != mCurrentMediaPlayer);
+                remoteSources.put(player, source);
+                player.setDataSource(source);
+            } else if (path.startsWith("content://")) {
                 player.setDataSource(context, Uri.parse(path));
             } else {
                 player.setDataSource(path);
@@ -97,8 +127,24 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             } else {
                 player.setAudioStreamType(AudioManager.STREAM_MUSIC);
             }
-            player.prepare();
+            if (VitracciaSong.isRemote(path) && player == mCurrentMediaPlayer) {
+                // Native extraction invokes MediaDataSource.readAt(): prepareAsync keeps network IO outside
+                // the service monitor, so UI, Pause and Skip remain responsive during buffering.
+                mPreparing = true;
+                long sequence = preparationSequence.get();
+                player.setOnPreparedListener(prepared -> {
+                    if (prepared != mCurrentMediaPlayer || sequence != preparationSequence.get()) {return;}
+                    mIsInitialized = true; mPreparing = false;
+                    if (pendingSeek >= 0) {prepared.seekTo(pendingSeek); pendingSeek = -1;}
+                    if (callbacks != null) {callbacks.onPlaybackPrepared();}
+                });
+                player.setOnCompletionListener(this); player.setOnErrorListener(this);
+                player.prepareAsync();
+            } else {player.prepare();}
         } catch (Exception e) {
+            if (player == mCurrentMediaPlayer) {mPreparing = false;}
+            closeSource(player);
+            if (player == mCurrentMediaPlayer && VitracciaSong.isRemote(path) && e instanceof IOException) {VitracciaManager.get(context).playbackError((IOException) e);}
             return false;
         }
         player.setOnCompletionListener(this);
@@ -122,6 +168,10 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         if (context == null) {
             return;
         }
+        if (!mIsInitialized || mPreparing) {
+            if (mNextMediaPlayer != null) {releasePlayer(mNextMediaPlayer); mNextMediaPlayer = null;}
+            return;
+        }
         try {
             mCurrentMediaPlayer.setNextMediaPlayer(null);
         } catch (IllegalArgumentException e) {
@@ -131,7 +181,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             return;
         }
         if (mNextMediaPlayer != null) {
-            mNextMediaPlayer.release();
+            releasePlayer(mNextMediaPlayer);
             mNextMediaPlayer = null;
         }
         if (path == null) {
@@ -147,13 +197,13 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
                 } catch (@NonNull IllegalArgumentException | IllegalStateException e) {
                     Log.e(TAG, "setNextDataSource: setNextMediaPlayer()", e);
                     if (mNextMediaPlayer != null) {
-                        mNextMediaPlayer.release();
+                        releasePlayer(mNextMediaPlayer);
                         mNextMediaPlayer = null;
                     }
                 }
             } else {
                 if (mNextMediaPlayer != null) {
-                    mNextMediaPlayer.release();
+                    releasePlayer(mNextMediaPlayer);
                     mNextMediaPlayer = null;
                 }
             }
@@ -177,6 +227,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public boolean isInitialized() {
         return mIsInitialized;
     }
+    @Override public boolean isPreparing() {return mPreparing;}
 
     /**
      * Starts or resumes playback.
@@ -196,6 +247,9 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
      */
     @Override
     public void stop() {
+        preparationSequence.incrementAndGet(); mPreparing = false;
+        silence(mCurrentMediaPlayer);
+        closeSource(mCurrentMediaPlayer);
         mCurrentMediaPlayer.reset();
         mIsInitialized = false;
     }
@@ -206,9 +260,9 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     @Override
     public void release() {
         stop();
-        mCurrentMediaPlayer.release();
+        releasePlayer(mCurrentMediaPlayer);
         if (mNextMediaPlayer != null) {
-            mNextMediaPlayer.release();
+            releasePlayer(mNextMediaPlayer);
         }
         if (mDynamicsProcessing != null) {
             mDynamicsProcessing.release();
@@ -279,6 +333,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
      */
     @Override
     public void seek(final int whereto) {
+        if (mPreparing) {pendingSeek = whereto; return;}
         try {
             mCurrentMediaPlayer.seekTo(whereto);
         } catch (IllegalStateException e) {
@@ -395,6 +450,15 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         final long trackPlayedMs = (mCurrentTrackStartedAt == 0L) ? 0L : SystemClock.elapsedRealtime() - mCurrentTrackStartedAt;
         final boolean onCurrent = (mp == mCurrentMediaPlayer);
         final boolean onNext = (mp != null) && (mp == mNextMediaPlayer);
+        if (onCurrent && remoteSources.containsKey(mp)) {
+            // A network outage is not an end-of-track: keep the current selection so Play can retry it.
+            preparationSequence.incrementAndGet(); mIsInitialized = false; mPreparing = false;
+            dropNextMediaPlayer();
+            releasePlayer(mCurrentMediaPlayer);
+            mCurrentMediaPlayer = createMediaPlayer();
+            if (callbacks != null) {callbacks.onPlaybackHalted();}
+            return true;
+        }
         final PlaybackErrorPolicy.Action action = mErrorPolicy.onError(onCurrent, onNext, mNextMediaPlayer != null, trackPlayedMs);
         Log.w(MusicService.PLAYBACK_LOG_TAG, "MediaPlayer error what=" + what + " extra=" + extra
                 + " player=" + (onCurrent ? "current" : (onNext ? "next" : "stale"))
@@ -413,7 +477,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         } // else: the track has been played, and failed at its very end (e.g. malformed MP3 tail) - treat as its end
 
         mIsInitialized = false;
-        mCurrentMediaPlayer.release();
+        releasePlayer(mCurrentMediaPlayer);
 
         if (action == PlaybackErrorPolicy.Action.SWITCH_TO_NEXT) {
             mCurrentMediaPlayer = mNextMediaPlayer;
@@ -425,7 +489,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             if (callbacks != null) {callbacks.onTrackWentToNext();}
         } else {
             if (mNextMediaPlayer != null) {
-                mNextMediaPlayer.release();
+                releasePlayer(mNextMediaPlayer);
                 mNextMediaPlayer = null;
             }
             mCurrentMediaPlayer = createMediaPlayer();
@@ -465,7 +529,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             Log.w(TAG, "dropNextMediaPlayer: setNextMediaPlayer(null)", e);
         }
         if (mNextMediaPlayer != null) {
-            mNextMediaPlayer.release();
+            releasePlayer(mNextMediaPlayer);
             mNextMediaPlayer = null;
         }
     }
@@ -476,7 +540,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         mErrorPolicy.onTrackCompleted();
         if (mp == mCurrentMediaPlayer && mNextMediaPlayer != null) {
             mIsInitialized = false;
-            mCurrentMediaPlayer.release();
+            releasePlayer(mCurrentMediaPlayer);
             mCurrentMediaPlayer = mNextMediaPlayer;
             mIsInitialized = true;
             mNextMediaPlayer = null;
