@@ -2,7 +2,7 @@
 
 Registro unico delle decisioni (processo comune §5.6): prima le aperte, poi le prese, superate o annullate. Nessuna si cancella. DEC-001…DEC-011 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
-Ultimo assegnato: DEC-027
+Ultimo assegnato: DEC-028
 
 ## Aperte
 
@@ -43,6 +43,15 @@ Prossimo passo: confermare con la revisione indipendente.
 Elementi toccati: PB-001
 
 ## Prese
+
+### DEC-028 · Crediti: manutentori e autore di Vinyl, non i contributori
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: i crediti della schermata Informazioni elencavano manutentori e contributori di Vinyl e i ringraziamenti del progetto d'origine (autore di Phonograph, icona, illustrazione per Play, design di pagine), che non riguardano TrackTwo: l'icona di TrackTwo è propria. Il CHANGELOG mostrato dall'app riportava la storia delle versioni di Vinyl con i loro contributori.
+Opzioni e impatti: togliere i crediti non richiesti dalla licenza: la GPLv3 chiede di conservare gli avvisi di copyright nei file e di dichiarare le modifiche con la data, che restano (README, `LICENSE.txt`, intestazioni e annotazioni `@author` del codice d'origine).
+Decisione e motivo: il PO, 13/12/2026: «tutti i ringraziamenti dopo vi-traccia non hanno senso. noi non usiamo l'icona di vinyl, la nostra è nostra. lascia solo l'autore di vinyl (scrivendo che è l'autore di vinyl)»; «anche i contributori di vinyl li puoi togliere. lascia solo i manutentori di vinyl, i contributori via. ovviamente sia dalla pagina informazioni che dagli altri documenti». L'«autore originale» dei ringraziamenti era Karim Abou Zeid, autore di Phonograph; l'autore di Vinyl Music Player è Adrien Poupa, che resta come tale. Il CHANGELOG si ferma alla 1.11.1 e rimanda al repository di Vinyl per le versioni precedenti.
+Elementi toccati: PB-004, SPEC-UI-03
 
 ### DEC-027 · Nessun indirizzo e-mail né percorso locale nel repository pubblico
 

@@ -7,7 +7,7 @@
 
 **TrackTwo** è un lettore musicale per Android, libero e senza pubblicità. Suona la musica salvata sul telefono, anche in Android Auto, e, se lo si desidera, una libreria in streaming Vi-Traccia o Subsonic.
 
-È un fork di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), a sua volta derivato da [Phonograph](https://github.com/kabouzeid/Phonograph), modificato dall'08/12/2026 ed evoluto per conto proprio.
+È un fork di [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), modificato dall'08/12/2026 ed evoluto per conto proprio.
 
 ## Che cosa fa
 
@@ -52,15 +52,15 @@ Segnalazioni e proposte nelle [issue](https://github.com/rorenzo/TrackTwo/issues
 
 TrackTwo è software libero: GNU General Public License v3 o successiva ([LICENSE.txt](LICENSE.txt)). Copyright © 2026 rorenzo per le modifiche di TrackTwo; il codice di Vinyl Music Player e di Phonograph resta dei rispettivi autori, con i loro avvisi nei file. Il primo commit contiene il sorgente di Vinyl Music Player 1.11.0; storia e autori di Vinyl sono nel repository originale. I componenti di terze parti hanno le proprie licenze, elencate nell'app (Informazioni → Licenze). L'immagine dell'album predefinita è di [Virginia State Parks](https://www.flickr.com/photos/vastateparksstaff/38645226714/) (CC BY 2.0); i testi di Wikipedia sono CC BY-SA 4.0; le immagini di Wikimedia Commons hanno la licenza indicata accanto a ciascuna.
 
-Grazie agli autori di Vinyl Music Player e di Phonograph, e a Vito per Vi-Traccia. Alcune parti del codice sono state riviste con gli assistenti Codex e Claude.
+Grazie a Vito per Vi-Traccia e ad Adrien Poupa, autore di Vinyl Music Player. Alcune parti del codice sono state riviste con gli assistenti Codex e Claude.
 
 [🍺 Buy me a beer](https://paypal.me/roreapak): sostegno facoltativo via PayPal, senza importo preimpostato.
 
 ## In English
 
-TrackTwo is a free, ad-free music player for Android: the music stored on the phone, Android Auto included, and optionally a Vi-Traccia or Subsonic streaming library. It is a fork of [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), itself derived from [Phonograph](https://github.com/kabouzeid/Phonograph), modified since 8 December 2026 and evolving on its own. Lyrics, artist biographies and images, missing covers and song information come from open services without API keys, each with its own switch.
+TrackTwo is a free, ad-free music player for Android: the music stored on the phone, Android Auto included, and optionally a Vi-Traccia or Subsonic streaming library. It is a fork of [Vinyl Music Player](https://github.com/VinylMusicPlayer/VinylMusicPlayer), modified since 8 December 2026 and evolving on its own. Lyrics, artist biographies and images, missing covers and song information come from open services without API keys, each with its own switch.
 
-Build with `./gradlew assembleDevDebug` (JDK 17 or later, Android SDK platform 37). Licence: GNU GPL v3 or later ([LICENSE.txt](LICENSE.txt)). Thanks to the authors of Vinyl Music Player and Phonograph, and to Vito for Vi-Traccia; some parts of the code were reviewed with the Codex and Claude assistants. The project documents are in Italian; issues and pull requests are welcome in English or Italian.
+Build with `./gradlew assembleDevDebug` (JDK 17 or later, Android SDK platform 37). Licence: GNU GPL v3 or later ([LICENSE.txt](LICENSE.txt)). Thanks to Vito for Vi-Traccia and to Adrien Poupa, author of Vinyl Music Player; some parts of the code were reviewed with the Codex and Claude assistants. The project documents are in Italian; issues and pull requests are welcome in English or Italian.
 
 ## Documenti del progetto
 
