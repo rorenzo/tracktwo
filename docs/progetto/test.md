@@ -4,7 +4,7 @@ Procedure di verifica e di validazione (processo comune §5.4). VER-001…VER-01
 
 Ultimo assegnato: VER-019
 
-Ambiente di sviluppo: Linux con JDK 17 o successivo, SDK Android con la piattaforma 37, Python 3; prove dell’interfaccia anche su emulatore locale (VER-019), con rendering software se manca KVM; collaudo su telefono e auto conservato come verifica distinta.
+Ambiente di sviluppo: Linux con JDK 17 o successivo, SDK Android con la piattaforma 37, Python 3; prove dell’interfaccia anche su emulatore locale (VER-019), con rendering software se manca l'accelerazione hardware; collaudo su telefono e auto conservato come verifica distinta.
 
 Le prove eseguite nel checkout il 13/12/2026 sono descritte nella [nota di verifica locale](verifica-streaming-20261213.md). I campi Ultimo esito attendono il rapporto formale associato al commit; non escludono né annullano le prove locali su emulatore registrate nella nota.
 
@@ -130,7 +130,7 @@ Fase: sviluppo
 Metodo: test, ispezione; manuale
 Requisiti: PB-002, PB-004, PB-008, PB-055, PB-056, PB-057, PB-058
 Interfacce: IF-12
-Come: `./gradlew assembleProvaDebug assembleProvaDebugAndroidTest`, poi `python3 -I script/prova-layout-emulatore.py --serial emulator-5556`; procedura in `docs/emulatore.md`; installare APK, aprire Informazioni e impostazioni streaming, attraversare artisti/album/brani e ricerca, verificare Back, ritorno e rotazione; schermo stretto e caratteri grandi, screenshot e gerarchia UI; leggere logcat per crash. Non esiste un’esclusione preventiva dovuta a KVM: provare l’emulazione software e registrare eventuali impedimenti.
+Come: `./gradlew assembleProvaDebug assembleProvaDebugAndroidTest`, poi `python3 -I script/prova-layout-emulatore.py --serial emulator-5556`; procedura in `docs/emulatore.md`; installare APK, aprire Informazioni e impostazioni streaming, attraversare artisti/album/brani e ricerca, verificare Back, ritorno e rotazione; schermo stretto e caratteri grandi, screenshot e gerarchia UI; leggere logcat per crash. Non esiste un’esclusione preventiva dovuta alla mancanza di accelerazione hardware: provare l’emulazione software e registrare eventuali impedimenti.
 Dove: `app/src/androidTest/java/com/poupa/vinylmusicplayer/LayoutSmokeInstrumentation.java`, `script/prova-layout-emulatore.py`, `script/prova-streaming-emulatore.py`, `docs/emulatore.md`; catture e rapporto in `dist/streaming-20261213/emulatore/`, esclusi da Git
 Criterio: titolo, motto, testo e azioni leggibili senza tagli; contrasto dei pulsanti Informazioni almeno 4.5 sullo sfondo effettivo; controlli utilizzabili, percorso/query/scorrimento conservati; nessun crash. Registrare Android, risoluzione, densità, font scale, variante e SHA-256 APK. L’assistente Google e l’auto reale restano VER-011. Esito locale: tre layout e flusso reale del media browser/sessione superati il 13/12, con rapporti e limiti nella nota di verifica.
 Ultimo esito: non eseguita
@@ -167,7 +167,7 @@ Scopo: validazione
 Fase: collaudo
 Metodo: dimostrazione; manuale
 Requisiti: PB-001, PB-002, PB-003, PB-004, PB-012, PB-013, PB-014, PB-015, PB-016, PB-017, PB-048, PB-049, PB-057
-Come: il PO installa la variante `prova` sul Pixel con Android 16 (`docs/deploy.md`) e scorre l'elenco di controllo: libreria, code (trascinare e scorrere per togliere), playlist, editor dei tag, widget, temi e colori scelti, impostazioni, esportazione e importazione, scorciatoie, suonerie, introduzione, pannello del lettore (aprire, chiudere, coda), scorrimento rapido con la lettera, tutto schermo in verticale e in orizzontale con le due navigazioni, Indietro, permessi negati e concessi, convivenza con Vinyl
+Come: il PO installa la variante `prova` su un telefono con Android 16 (`docs/deploy.md`) e scorre l'elenco di controllo: libreria, code (trascinare e scorrere per togliere), playlist, editor dei tag, widget, temi e colori scelti, impostazioni, esportazione e importazione, scorciatoie, suonerie, introduzione, pannello del lettore (aprire, chiudere, coda), scorrimento rapido con la lettera, tutto schermo in verticale e in orizzontale con le due navigazioni, Indietro, permessi negati e concessi, convivenza con Vinyl
 Dove: nessun test selezionato: prova manuale del PO
 Criterio: nessuna regressione rispetto a Vinyl DEBUG
 Ultimo esito: non eseguita

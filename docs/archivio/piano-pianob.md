@@ -71,7 +71,7 @@ Fonti:
 
 ## 3. Repository (fatto l'08/12/2026)
 
-- **Cartella:** la cartella del progetto è diventata `pianoB`. La storia del progetto originale è conservata: attribuzione degli autori (GPLv3) e possibilità di riprendere correzioni dall'originale.
+- **Cartella:** la cartella del clone di Vinyl è diventata quella di pianoB. La storia del progetto originale è conservata: attribuzione degli autori (GPLv3) e possibilità di riprendere correzioni dall'originale.
 - **Remoti:**
   - `origin` = `git@github.com:rorenzo/pianoB.git`, da creare;
   - `upstream` = il progetto originale;
@@ -536,7 +536,7 @@ Ultimo assegnato: VER-013. Diventano `docs/progetto/test.md` in fase 0.
 | VER-002 · Ispezione di nome, logo, avvisi e rimandi | sviluppo | ispezione, automatica dove possibile (ricerca di «Vinyl» e degli URL nelle risorse e nel codice) | PB-002…005 |
 | VER-003 · Nessuna chiave nel repository | sviluppo | analisi, automatica (ricerca di chiavi e file di chiavi versionati) | PB-030 |
 | VER-004 · Controllo dei collegamenti del processo | sviluppo | analisi, automatica | nessuno: scopo tecnico, processo comune |
-| VER-010 · Prova sul telefono | collaudo | dimostrazione, manuale, PO sul Pixel: elenco di controllo delle funzioni, tutto schermo, Indietro, avvii del servizio, permessi, convivenza con Vinyl | PB-001…003, PB-012…017 |
+| VER-010 · Prova sul telefono | collaudo | dimostrazione, manuale, PO sul telefono: elenco di controllo delle funzioni, tutto schermo, Indietro, avvii del servizio, permessi, convivenza con Vinyl | PB-001…003, PB-012…017 |
 | VER-011 · Prova in auto | collaudo | dimostrazione, manuale, PO: libreria con app chiusa, fine dei brani FLAC e MP3, shuffle per artista, avvio da Android Auto | PB-007, PB-008, PB-012, PB-017, PB-020, PB-021, PB-023 |
 | VER-012 · Prova della migrazione | collaudo | dimostrazione, manuale: playlist confrontate prima e dopo | PB-040 |
 | VER-013 · Pubblicazione nel test interno | rilascio | dimostrazione, esterna: caricamento accettato, installazione da Play, aggiornamento, Android Auto con «Origini sconosciute» disattivata | PB-006, PB-007, PB-010, PB-016 |
@@ -556,7 +556,7 @@ Stato: da fare, salvo le decisioni prese il 09/12/2026 (§2.1). Il punto 4 (acco
    1. Entrare con l'account Last.fm del PO (crearlo se manca) su `https://www.last.fm/api/account/create`.
    2. Compilare con: nome dell'applicazione «pianoB», una breve descrizione («lettore musicale personale; legge biografie e copertine»), nessun URL di callback.
    3. Conservare chiave API e segreto condiviso nel gestore di password. pianoB usa solo la chiave; il segreto non serve.
-   4. Il PO scrive la chiave in `local.properties` come `lastfm.api.key=…`. Il file è già escluso da Git; la chiave non passa dalla chat.
+   4. Il PO scrive la chiave in `local.properties`, nella cartella del progetto, come `lastfm.api.key=…`. Il file è già escluso da Git; la chiave non passa dalla chat.
    5. Leggere le condizioni d'uso dell'API e annotare in PB-030 eventuali obblighi di attribuzione.
 5. **Play Console (PO):**
    1. Creare l'app «pianoB»: lingua italiano, app, gratuita.
@@ -565,7 +565,7 @@ Stato: da fare, salvo le decisioni prese il 09/12/2026 (§2.1). Il punto 4 (acco
    4. In «Impostazioni avanzate → Fattori di forma» aggiungere Android Auto e accettarne i termini.
    5. Il nome del pacchetto `com.smallsnap.pianob` si lega all'app al primo caricamento e non si cambia più.
 6. **Chiave di caricamento (PO, in locale):**
-   1. Generarla con `keytool` in una cartella fuori dal repository, per esempio `<cartella-fuori-dal-repository>/pianob-upload.jks`.
+   1. Generarla con `keytool` in una cartella fuori dal repository, per esempio in una cartella di chiavi accanto ai progetti.
    2. Tenerne una copia di riserva e mettere la password nel gestore di password.
 
    Con Play App Signing, se la chiave si perde, il supporto di Play può sostituirla.
@@ -617,7 +617,7 @@ Il livello di destinazione sale un passo alla volta (34, 35, 36), un commit per 
    - orientamento e ridimensionamento ignorati sugli schermi grandi;
    - altri cambi dell'elenco ufficiale.
 5. **Permessi e norme di Play** (PB-016): uso di `READ_MEDIA_IMAGES`, e una decisione del PO se togliere il permesso cambia una funzione.
-6. **Verifica:** VER-001 a ogni passo. Il PO prova la variante `prova` sul Pixel con Android 16 (VER-010) e in auto (VER-011).
+6. **Verifica:** VER-001 a ogni passo. Il PO prova la variante `prova` sul telefono con Android 16 (VER-010) e in auto (VER-011).
 
 ### Fase 3 · Migrazione dei dati
 

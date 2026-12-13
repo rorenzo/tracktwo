@@ -2,9 +2,18 @@
 
 Registro unico delle decisioni (processo comune §5.6): prima le aperte, poi le prese, superate o annullate. Nessuna si cancella. DEC-001…DEC-011 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
-Ultimo assegnato: DEC-024
+Ultimo assegnato: DEC-025
 
 ## Aperte
+
+### DEC-025 · Storia di Vinyl nel repository pubblico
+
+Stato: aperta
+Chi decide: PO
+Descrizione: il repository contiene tutta la storia di Vinyl Music Player (3.364 commit fino a `c84e73d5`, 94 autori) sotto i 53 commit di TrackTwo. GitHub elenca fra i «Contributors» gli autori dei commit raggiungibili dal ramo principale: per questo mostra 71 persone di Vinyl accanto al PO, che resta il proprietario (il repository è nel suo account, solo lui ne cambia le impostazioni). Il PO, 13/12/2026: «con quale criterio i contributors di vinyl ce li portiamo dietro? siamo partiti da lì, ma non contribuiscono per ora». La storia era stata conservata nel piano dell'08/12 per l'attribuzione e per riprendere correzioni dall'originale ([archivio](../archivio/piano-pianob.md)). La GPLv3 non chiede di conservare la storia: chiede gli avvisi di copyright nei file e l'indicazione delle modifiche, che restano in ogni caso (PB-004).
+Opzioni e impatti: (1) conservare la storia: nessun lavoro, attribuzione completa e `git merge` da Vinyl ancora possibile, ma i contributori di Vinyl restano nell'elenco di GitHub; (2) un solo commit iniziale «Vinyl Music Player 1.11.1, commit `c84e73d5`, GPLv3, autori nel repository originale», con sopra i commit di TrackTwo riscritti: nell'elenco resta il PO; le correzioni di Vinyl si riprendono ancora con `git cherry-pick` dal remoto `upstream`, non più con un merge; tutti gli identificativi dei commit di TrackTwo cambiano (29 citazioni nei documenti da riallineare con una tabella vecchio → nuovo) e il PO deve fare un push forzato; costo minimo ora (0 fork, 0 stelle), crescente dopo; la storia vecchia resta nelle copie già scaricate; (3) conservare la storia e spiegare la provenienza nel README: l'elenco non cambia. In ogni caso i crediti dell'app (Informazioni) nominano manutentori e contributori di Vinyl come quelli del progetto d'origine, scelta del PO dell'08/12 (PB-004), indipendente da questa decisione. La seconda persona nell'elenco dei commit recenti viene dalla riga `Co-Authored-By` dei commit scritti con l'assistente: si può togliere dai commit futuri. Raccomandazione: (2) se TrackTwo deve presentarsi come progetto proprio, da fare subito, prima che altri lo copino, insieme al consuntivo; altrimenti (1).
+Prossimo passo: scelta del PO; con (2) lo sviluppo prepara il ramo riscritto e la tabella degli identificativi, il PO controlla e fa il push forzato.
+Elementi toccati: PB-004, PB-050
 
 ### DEC-016 · Passaggio a Media3
 
@@ -231,6 +240,6 @@ Elementi toccati: PB-008, PB-020, PB-058, SPEC-VIT-01, SPEC-UI-03, IF-01
 Stato: presa il 13/12/2026
 Chi decide: PO
 Descrizione: richiesta di collaudo locale dei layout e documentazione sempre allineata; PayPal anche in README/GitHub.
-Opzioni e impatti: l'assenza di KVM rallenta l'emulatore ma non esclude questa prova; il collaudo con l'assistente e un'auto resta distinto.
+Opzioni e impatti: senza accelerazione hardware l'emulatore è lento, ma la prova resta possibile; il collaudo con l'assistente e un'auto resta distinto.
 Decisione e motivo: eliminata l'esclusione dei test su emulatore. VER-019 prevede catture, gerarchia e controlli su schermo stretto, rotazione e caratteri grandi; si registrano configurazione, risultati e impedimenti effettivi. Informazioni con titolo/motto adattivi, testo breve, miglioramenti e crediti. Buy me a beer apre un link PayPal senza importo e senza transazione nell'app; stesso destinatario nel badge README e in .github/FUNDING.yml.
 Elementi toccati: PB-002, PB-004, PB-057, SPEC-UI-03, VER-019

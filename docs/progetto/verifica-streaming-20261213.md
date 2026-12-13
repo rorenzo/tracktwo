@@ -20,7 +20,7 @@ Intervento: PB-052…PB-058, SPEC-VIT-01, SPEC-UI-03, IF-01/14/15, DEC-021…DEC
 
 ## Layout sull'emulatore reale
 
-Ambiente riuscito: Android 11/API 30 x86_64, Android Emulator 32.1.15, CPU emulata senza KVM, Mesa llvmpipe su Xvfb. I tentativi con SwiftShader sono terminati in SIGSEGV nel suo libGLESv2.so; l'emulatore 36.5.11 con API 34 ha incontrato un arresto QEMU durante il boot. Questi tentativi non sono prove riuscite dell'app.
+Ambiente riuscito: Android 11/API 30 x86_64, Android Emulator 32.1.15, senza accelerazione hardware, rendering OpenGL su CPU ([procedura](../emulatore.md)). I tentativi con SwiftShader hanno fatto terminare lo strumento; l'emulatore 36.5.11 con API 34 si è fermato durante il boot. Questi tentativi non sono prove riuscite dell'app.
 
 | Configurazione | Risoluzione, densità | Font | Esito |
 |---|---|---|---|

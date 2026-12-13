@@ -4,33 +4,33 @@ Dal 13/12/2026 le prove su emulatore fanno parte delle verifiche di sviluppo (DE
 
 ## Preparazione
 
-Servono JDK, SDK Android, adb, emulator e un'immagine di sistema. Se avdmanager usa una home Java diversa dalla home della shell, si dichiara ANDROID_AVD_HOME, senza modificare HOME.
+Servono JDK, SDK Android (`$ANDROID_SDK_ROOT`), adb, emulator e un'immagine di sistema. Se avdmanager e l'emulatore non concordano sulla cartella degli AVD (per esempio quando la home di Java è diversa da quella della shell), si dichiara `ANDROID_AVD_HOME` invece di modificare HOME.
 
 ```sh
-$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager 'emulator' 'system-images;android-34;default;x86_64'
-printf 'no\n' | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/avdmanager create avd --name tracktwo-layout-api34 --package 'system-images;android-34;default;x86_64' --device pixel_4
+"$ANDROID_SDK_ROOT"/cmdline-tools/latest/bin/sdkmanager 'emulator' 'system-images;android-34;default;x86_64'
+printf 'no\n' | "$ANDROID_SDK_ROOT"/cmdline-tools/latest/bin/avdmanager create avd --name tracktwo-layout-api34 --package 'system-images;android-34;default;x86_64' --device pixel_4
 ```
 
 Con KVM utilizzare l'accelerazione disponibile. Senza `/dev/kvm`, provare TCG (`-accel off`) e rendering software, documentati nelle [opzioni ufficiali](https://developer.android.com/studio/run/emulator-commandline). Le versioni recenti dell'emulatore possono richiedere ANDROID_I_WANT_MY_TCG=yes. Registrare la versione effettivamente funzionante e gli eventuali crash dello strumento, separati dai difetti dell'app.
 
 ```sh
-ANDROID_AVD_HOME="$HOME"/.android/avd ANDROID_I_WANT_MY_TCG=yes $ANDROID_SDK_ROOT/emulator/emulator -avd tracktwo-layout-api34 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -accel off -gpu swiftshader_indirect -feature -Vulkan -cores 1
+ANDROID_I_WANT_MY_TCG=yes "$ANDROID_SDK_ROOT"/emulator/emulator -avd tracktwo-layout-api34 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -accel off -gpu swiftshader_indirect -feature -Vulkan -cores 1
 ```
 
 La prima accensione software può richiedere diversi minuti. Attendere dispositivo online e `adb shell getprop sys.boot_completed` uguale a 1. Conservare log locale dell'emulatore e non attribuire un mancato boot alla build dell'app.
 
 ## Backend software alternativo
 
-Il 13/12/2026 le prove con SwiftShader hanno causato SIGSEGV nello strumento (backtrace in libGLESv2.so), prima di avviare TrackTwo, sia con API 30 sia API 34. È stato quindi preparato il backend Mesa llvmpipe con Xvfb, senza GPU fisica:
+Se SwiftShader fa terminare lo strumento prima dell'avvio dell'app (è successo con API 30 e 34), si usa il rendering OpenGL su CPU di Mesa con un display virtuale, senza GPU fisica:
 
 ```sh
 Xvfb :99 -screen 0 1280x720x24 -nolisten tcp
-ANDROID_AVD_HOME="$HOME"/.android/avd DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe <cartella-emulatore>/emulator -avd tracktwo-layout-api30 -port 5556 -no-window -no-audio -no-snapshot -no-boot-anim -accel off -gpu host -feature -Vulkan -memory 2048 -cores 1 -camera-back none -camera-front none
+DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe <cartella-emulatore>/emulator -avd tracktwo-layout-api30 -port 5556 -no-window -no-audio -no-snapshot -no-boot-anim -accel off -gpu host -feature -Vulkan -memory 2048 -cores 1 -camera-back none -camera-front none
 ```
 
-Per questa configurazione si installa `system-images;android-30;default;x86_64` e si crea l'AVD tracktwo-layout-api30 come sopra. Il tentativo con API 34 ed emulatore 36.5.11 ha invece incontrato un arresto QEMU durante il boot (esecuzione fuori RAM): non è dichiarato riuscito. L'AVD API 30 con emulatore 32.1.15 e Mesa completa il boot in circa quattro minuti senza KVM.
+Per questa configurazione si installa `system-images;android-30;default;x86_64` e si crea l'AVD tracktwo-layout-api30 come sopra. Con API 34 ed emulatore 36.5.11 il boot si è fermato (arresto di QEMU); con API 30 ed emulatore 32.1.15 completa il boot in qualche minuto senza accelerazione hardware.
 
-Il binario di prova 32.1.15 proviene dall’[archivio ufficiale Google](https://dl.google.com/android/repository/emulator-linux_x64-10696886.zip), estratto fuori dal repository. La parola host seleziona l’adattatore OpenGL; LIBGL_ALWAYS_SOFTWARE e GALLIUM_DRIVER ne impongono il rendering CPU Mesa. Log di avvio e backtrace restano locali tra le evidenze dell'intervento. Usare il percorso/versione realmente disponibili sulla macchina e attendere boot completato.
+L'emulatore 32.1.15 si scarica dall’[archivio ufficiale Google](https://dl.google.com/android/repository/emulator-linux_x64-10696886.zip) e si estrae fuori dal repository (`<cartella-emulatore>`). `-gpu host` seleziona l’adattatore OpenGL; LIBGL_ALWAYS_SOFTWARE e GALLIUM_DRIVER ne impongono il rendering su CPU. Log di avvio e backtrace restano locali, tra le evidenze dell'intervento in `dist/`.
 
 ## Prova automatica dei layout
 
