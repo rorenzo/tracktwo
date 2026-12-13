@@ -63,8 +63,16 @@ public class ArtistImageFetcher implements DataFetcher<InputStream> {
             } else if (image == null) {
                 callback.onLoadFailed(new FileNotFoundException("No image on Wikimedia Commons for " + model.artistName));
             } else {
-                final OkHttpStreamFetcher fetcher = new OkHttpStreamFetcher(repository.imageClient(), new GlideUrl(image.url));
-                streamFetcher = fetcher;
+                // Created and published under the lock of cancel(): a cancel in between cannot miss the download
+                final OkHttpStreamFetcher fetcher;
+                synchronized (this) {
+                    if (isCancelled) {
+                        callback.onLoadFailed(new IOException("Cancelled"));
+                        return;
+                    }
+                    fetcher = new OkHttpStreamFetcher(repository.imageClient(), new GlideUrl(image.url));
+                    streamFetcher = fetcher;
+                }
                 fetcher.loadData(priority, callback);
             }
         });
@@ -78,8 +86,11 @@ public class ArtistImageFetcher implements DataFetcher<InputStream> {
 
     @Override
     public void cancel() {
-        isCancelled = true;
-        final OkHttpStreamFetcher fetcher = streamFetcher;
+        final OkHttpStreamFetcher fetcher;
+        synchronized (this) {
+            isCancelled = true;
+            fetcher = streamFetcher;
+        }
         if (fetcher != null) {fetcher.cancel();}
     }
 }

@@ -142,6 +142,7 @@ public final class MusicInfoRepository {
                 .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
                         .header("User-Agent", USER_AGENT)
                         .build()))
+                .addInterceptor(this::retryWhenBusy)
                 .addNetworkInterceptor(this::politeNetworkCall);
         final File cacheDir = new File(context.getCacheDir(), "okhttp-musicinfo");
         if (cacheDir.mkdirs() || cacheDir.isDirectory()) {
@@ -153,15 +154,9 @@ public final class MusicInfoRepository {
     /** Network calls only (not the ones served by the cache): rate of MusicBrainz, retry when busy, caching */
     @NonNull
     private Response politeNetworkCall(@NonNull final Interceptor.Chain chain) throws IOException {
-        final boolean toMusicBrainz = "musicbrainz.org".equals(chain.request().url().host());
-        if (toMusicBrainz) {waitForMusicBrainz();}
-        Response response = chain.proceed(chain.request());
-        if (toMusicBrainz && (response.code() == 503)) {
-            response.close();
-            SystemClock.sleep(MUSICBRAINZ_RETRY_MS);
-            waitForMusicBrainz();
-            response = chain.proceed(chain.request());
-        }
+        // A network interceptor must call proceed() exactly once (OkHttp): the retry is in retryWhenBusy
+        if (isMusicBrainz(chain.request())) {waitForMusicBrainz();}
+        final Response response = chain.proceed(chain.request());
         // "Not found" is an answer too (LRCLIB without lyrics, an album without cover): kept, so it is not asked again
         if (!response.isSuccessful() && (response.code() != 404)) {return response;}
         // The services do not always allow caching: these answers are kept anyway (see CACHE_MAX_AGE_S)
@@ -169,6 +164,20 @@ public final class MusicInfoRepository {
                 .header("Cache-Control", "public, max-age=" + CACHE_MAX_AGE_S)
                 .removeHeader("Pragma")
                 .build();
+    }
+
+    /** MusicBrainz answers 503 when it is busy: one more try after a pause (application interceptor, may proceed twice) */
+    @NonNull
+    private Response retryWhenBusy(@NonNull final Interceptor.Chain chain) throws IOException {
+        final Response response = chain.proceed(chain.request());
+        if (!isMusicBrainz(chain.request()) || (response.code() != 503)) {return response;}
+        response.close();
+        SystemClock.sleep(MUSICBRAINZ_RETRY_MS);
+        return chain.proceed(chain.request());
+    }
+
+    private static boolean isMusicBrainz(@NonNull final Request request) {
+        return "musicbrainz.org".equals(request.url().host());
     }
 
     private void waitForMusicBrainz() {
@@ -187,7 +196,7 @@ public final class MusicInfoRepository {
                                     @NonNull final Callback<String> callback) {
         final String lang = MusicInfoLookup.wikipediaLanguage(language);
         if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) {deliver(callback, null); return;}
-        executor.execute(() -> deliver(callback, artistBiography(artistName, lang)));
+        executor.execute(() -> deliver(callback, allowed(OnlineServices.Service.WIKIPEDIA) ? artistBiography(artistName, lang) : null));
     }
 
     /** Description of an album: as {@link #loadArtistBiography}, from the article of the album */
@@ -195,7 +204,7 @@ public final class MusicInfoRepository {
                                      @Nullable final String language, @NonNull final Callback<String> callback) {
         final String lang = MusicInfoLookup.wikipediaLanguage(language);
         if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.WIKIPEDIA)) {deliver(callback, null); return;}
-        executor.execute(() -> deliver(callback, albumDescription(albumTitle, artistName, lang)));
+        executor.execute(() -> deliver(callback, allowed(OnlineServices.Service.WIKIPEDIA) ? albumDescription(albumTitle, artistName, lang) : null));
     }
 
     /** URL of the front cover of an album in the Cover Art Archive, null if the album is not found */
@@ -205,7 +214,7 @@ public final class MusicInfoRepository {
         executor.execute(() -> {
             String url = null;
             try {
-                final MusicBrainzModels.ReleaseGroup releaseGroup = findReleaseGroup(albumTitle, artistName);
+                final MusicBrainzModels.ReleaseGroup releaseGroup = allowed(OnlineServices.Service.COVERS) ? findReleaseGroup(albumTitle, artistName) : null;
                 if (releaseGroup != null) {url = MusicInfoLookup.coverArtUrl(releaseGroup.id);}
             } catch (final IOException | RuntimeException e) {
                 Log.w(TAG, "Album cover not found: " + e);
@@ -226,7 +235,7 @@ public final class MusicInfoRepository {
     public void findArtistImage(@NonNull final String artistName, @NonNull final Cancellable caller,
                                 @NonNull final Consumer<ArtistImageInfo> onResult) {
         if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.ARTIST_IMAGES)) {onResult.accept(null); return;}
-        imageExecutor.execute(() -> onResult.accept(caller.isCancelled() ? null : artistImage(artistName)));
+        imageExecutor.execute(() -> onResult.accept((caller.isCancelled() || !allowed(OnlineServices.Service.ARTIST_IMAGES)) ? null : artistImage(artistName)));
     }
 
     /**
@@ -252,7 +261,7 @@ public final class MusicInfoRepository {
             onResult.accept(null);
             return;
         }
-        imageExecutor.execute(() -> onResult.accept(caller.isCancelled() ? null : albumCover(albumTitle, artistName)));
+        imageExecutor.execute(() -> onResult.accept((caller.isCancelled() || !allowed(OnlineServices.Service.COVERS)) ? null : albumCover(albumTitle, artistName)));
     }
 
     @WorkerThread
@@ -296,7 +305,7 @@ public final class MusicInfoRepository {
             return;
         }
         final int seconds = (int) Math.round(durationMs / 1000.0);
-        executor.execute(() -> deliver(callback, lyrics(title, artistName, albumTitle, seconds)));
+        executor.execute(() -> deliver(callback, allowed(OnlineServices.Service.LYRICS) ? lyrics(title, artistName, albumTitle, seconds) : null));
     }
 
     @WorkerThread
@@ -325,7 +334,7 @@ public final class MusicInfoRepository {
             deliver(callback, null);
             return;
         }
-        executor.execute(() -> deliver(callback, trackInfo(title, artistName, durationMs)));
+        executor.execute(() -> deliver(callback, allowed(OnlineServices.Service.TRACK_INFO) ? trackInfo(title, artistName, durationMs) : null));
     }
 
     @WorkerThread
@@ -350,7 +359,7 @@ public final class MusicInfoRepository {
                                       @NonNull final Callback<String> callback) {
         if (!OnlineServices.isAllowedOnDemand(OnlineServices.Service.ARTIST_IMAGES)) {deliver(callback, null); return;}
         executor.execute(() -> {
-            final ArtistImageInfo image = artistImage(artistName);
+            final ArtistImageInfo image = allowed(OnlineServices.Service.ARTIST_IMAGES) ? artistImage(artistName) : null;
             deliver(callback, (image == null) ? null : MusicInfoLookup.imageCredit(image, label));
         });
     }
@@ -368,6 +377,14 @@ public final class MusicInfoRepository {
             Log.w(TAG, "Artist image not available: " + e);
             return null;
         }
+    }
+
+    /**
+     * The gate checked again when a queued task starts: the user may have turned the switch off, or chosen "never",
+     * while the task waited (PB-041)
+     */
+    private static boolean allowed(@NonNull final OnlineServices.Service service) {
+        return OnlineServices.isAllowedOnDemand(service);
     }
 
     private <T> void deliver(@NonNull final Callback<T> callback, @Nullable final T result) {
@@ -435,7 +452,9 @@ public final class MusicInfoRepository {
     private MusicBrainzModels.ReleaseGroup findReleaseGroup(@NonNull final String albumTitle, @NonNull final String artistName)
             throws IOException {
         if (albumTitle.trim().isEmpty()) {return null;}
-        final MusicBrainzModels.ReleaseGroupSearch search = body(musicBrainz.searchReleaseGroups(
+        // A failed search (busy, network) throws instead of looking like "not found": the cover lookup must not
+        // record an album as without cover for 30 days because of a temporary failure
+        final MusicBrainzModels.ReleaseGroupSearch search = bodyOrThrow(musicBrainz.searchReleaseGroups(
                 MusicInfoLookup.releaseGroupQuery(albumTitle, artistName), MusicInfoLookup.SEARCH_LIMIT));
         return MusicInfoLookup.bestReleaseGroup((search == null) ? null : search.releaseGroups, albumTitle);
     }
@@ -454,6 +473,14 @@ public final class MusicInfoRepository {
             if (MusicInfoLookup.isUsable(summary)) {return MusicInfoLookup.toMarkdown(summary, SOURCE_LABEL);}
         }
         return null;
+    }
+
+    @WorkerThread
+    @Nullable
+    private static <T> T bodyOrThrow(@NonNull final Call<T> call) throws IOException {
+        final retrofit2.Response<T> response = call.execute();
+        if (!response.isSuccessful()) {throw new IOException("HTTP " + response.code() + " from " + call.request().url().host());}
+        return response.body();
     }
 
     @WorkerThread
