@@ -292,7 +292,7 @@ Note:
 
 #### PB-046 · Nomi di artisti, album e titoli normalizzati all'importazione
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («normalizziamo i dati degli artisti, album e titoli all'importazione della libreria nei tag se non richiede troppo lavoro e appesantimento dell'app»); DEC-012; DEC-026
 Specifica: SPEC-LIB-01
 Verifica: VER-001, VER-007, VER-015

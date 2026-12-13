@@ -2,6 +2,14 @@
 
 Diario degli interventi, dal più recente (processo comune §5.7). Le voci si aggiungono e non si riscrivono. Gli interventi precedenti all'adozione del processo sono nel piano archiviato ([archivio](../archivio/piano-pianob.md), §2.1 e §8) e nella storia di Git.
 
+## 13/12/2026 · Variante dev, Vi-Traccia, README pubblico
+
+Richiesta: tenere gli album scritti in due modi riuniti e aggiornare il requisito; togliere la scritta «prova»; scrivere Vi-Traccia ovunque come nel README; un README meno privato; ricontrollare che nel repository non ci siano dati privati.
+Fatto: DEC-026 presa. PB-046 dice ora che gli album con nomi diversi solo per spazi o caratteri invisibili si riuniscono. Variante `dev` al posto di `prova` (identificativo, comandi, cartelle, CI, script, documenti), versione senza «prova». Vi-Traccia nei testi dell'app, nei messaggi e nei documenti; classi, pacchetto Java e chiavi salvate invariati. README riscritto come presentazione pubblica, con l'indice del progetto in fondo. Script dell'emulatore senza il percorso dell'SDK della postazione; citazione con l'indirizzo e-mail tolta da todo.md. Scheda di Play aggiornata con lo streaming facoltativo (fuori da Git).
+Commit: c3db2bc4 (verificato), consuntivo nel commit successivo.
+Evidenze: [RAP-20261213-2](evidenze/RAP-20261213-2.md).
+Non fatto: l'indirizzo e-mail resta nel link PayPal e negli autori dei commit, e la storia conserva percorsi della postazione in quattro commit: decisione del PO.
+
 ## 13/12/2026 · Revisione indipendente, storia riscritta e consuntivo
 
 Richiesta: completare le funzioni iniziate, far rivedere tutto a Codex con compiti mirati, completare la scheda Play con le catture, verificare, unire tutto in main e compilare una versione da provare; storia di Vinyl ridotta a un commit iniziale e nessun co-autore nei commit (DEC-025); Vito per Vi-Traccia nei ringraziamenti; nel README la revisione con Codex e Claude; nessun dettaglio dell'ambiente locale nei documenti pubblici.

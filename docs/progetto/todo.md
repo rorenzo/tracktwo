@@ -141,6 +141,7 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 ## In attesa del PO
 
 - [ ] In attesa del PO: passaggio a Media3 → DEC-016
+- [ ] Da decidere col PO: indirizzo e-mail nel link PayPal (README, FUNDING, Informazioni) e negli autori dei commit, percorsi della postazione in quattro commit vecchi: sostituire il link con uno che non mostri l'indirizzo e, se voluto, ripulire la storia con un altro push forzato · per PB-050 · chiusa quando: il PO ha deciso e la scelta è applicata
 - [ ] Push forzato di `main` con la storia riscritta (DEC-025) · chi: PO · chiusa quando: GitHub mostra la storia nuova e fra i contributori il solo PO (l'elenco si aggiorna con qualche ritardo)
 - [ ] In attesa del PO: dati da migrare da Vinyl DEBUG → DEC-005
 - [x] Da confermare col PO: due album dello stesso artista con nomi diversi solo per spazi o caratteri invisibili diventano uno (la libreria d'origine riunisce gli album con lo stesso nome; PB-046 dice che la normalizzazione non riunisce album diversi) · per PB-046 · chiusa quando: il PO accetta il comportamento e il requisito lo dice, oppure il raggruppamento usa il nome del file → DEC-026, comportamento tenuto
