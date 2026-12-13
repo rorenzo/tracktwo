@@ -204,6 +204,8 @@ public class PlayerAlbumCoverFragment extends AbsMusicServiceFragment implements
 
         lyricsLayout.setVisibility(View.VISIBLE);
         lyricsLayout.animate().alpha(1f).setDuration(PlayerAlbumCoverFragment.VISIBILITY_ANIM_DURATION);
+        // The helper skips unchanged progress: while paused, the first line would wait for the next seek
+        if (progressViewUpdateHelper != null) {progressViewUpdateHelper.refreshNow();}
     }
 
     void notifyColorChange(int color) {

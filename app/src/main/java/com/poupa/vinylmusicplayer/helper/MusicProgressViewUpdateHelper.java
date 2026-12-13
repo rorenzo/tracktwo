@@ -18,8 +18,18 @@ public class MusicProgressViewUpdateHelper extends Handler {
     private final Callback callback;
     private final int intervalPlaying;
     private final int intervalPaused;
+    /** Last values given to the callback; -1 after start(), so the first refresh always reaches the views */
+    private int lastProgressMillis = -1;
+    private int lastTotalMillis = -1;
 
     public void start() {
+        refreshNow();
+    }
+
+    /** Gives the current values to the callback at once, even unchanged: for views whose content just changed */
+    public void refreshNow() {
+        lastProgressMillis = -1;
+        lastTotalMillis = -1;
         queueNextRefresh(1);
     }
 
@@ -51,7 +61,14 @@ public class MusicProgressViewUpdateHelper extends Handler {
         final int progressMillis = MusicPlayerRemote.getSongProgressMillis();
         final int totalMillis = MusicPlayerRemote.getSongDurationMillis();
 
-        callback.onUpdateProgressViews(progressMillis, totalMillis);
+        // While paused the values rarely change, but the views redrew at every refresh (a progress indicator
+        // redraws even for the same value): the screen never went idle and drew a few frames a second for
+        // nothing. A seek or a new song changes the values, so it still reaches the views.
+        if (progressMillis != lastProgressMillis || totalMillis != lastTotalMillis) {
+            lastProgressMillis = progressMillis;
+            lastTotalMillis = totalMillis;
+            callback.onUpdateProgressViews(progressMillis, totalMillis);
+        }
 
         if (!MusicPlayerRemote.isPlaying()) {
             return intervalPaused;
