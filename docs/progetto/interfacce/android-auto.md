@@ -1,7 +1,7 @@
 # Specifica dell'interfaccia IF-01 · Navigazione e comandi per Android Auto e altre app
 
 Versione: 1.1.0
-Baseline: ae0e930e
+Baseline: 20bdc58f
 Stato: recuperata il 12/12/2026
 
 Operazioni o messaggi: offerte da `MusicService` (`MediaBrowserServiceCompat`) e da `MediaSessionCallback` (`MediaSessionCompat.Callback`). `onGetRoot`: restituisce la radice `__ROOT__` ai chiamanti ammessi da `app/src/main/res/xml/allowed_media_browser_callers.xml` e dal controllo delle firme in `app/src/main/java/com/poupa/vinylmusicplayer/util/PackageValidator.kt`; ai suggerimenti `EXTRA_RECENT` risponde con la sola coda recente. `onLoadChildren`: figli di un nodo, costruiti da `BrowsableMusicProvider`. Comandi della sessione: riproduci, pausa, riproduci/pausa, successivo, precedente, stop, vai a una posizione (`ACTION_PLAY`, `ACTION_PAUSE`, `ACTION_PLAY_PAUSE`, `ACTION_SKIP_TO_NEXT`, `ACTION_SKIP_TO_PREVIOUS`, `ACTION_STOP`, `ACTION_SEEK_TO`), `onPlayFromMediaId`, `onPlayFromSearch`, `onCustomAction` (ripetizione, casuale, preferito). Errori: un identificativo sconosciuto dà un elenco vuoto, mai un'eccezione verso il chiamante.

@@ -5,6 +5,7 @@ Documenti superati o eseguiti (processo comune §3.1). Un documento archiviato n
 | Documento | Che cos'era | Perché è archiviato | Informazione corrente | Questioni aperte |
 |---|---|---|---|---|
 | [piano-pianob.md](piano-pianob.md) | Piano di pianoB v0.2 del 09/12/2026: requisiti PB-001…PB-040, decisioni DEC-001…DEC-011, procedure VER-001…VER-013, fasi, stime e rischi | la fase 0 lo ha trasferito nei registri del processo il 12/12/2026 | [requisiti](../progetto/requisiti.md), [decisioni](../progetto/decisioni.md), [verifica](../progetto/test.md), [architettura](../progetto/architettura.md), [deploy](../deploy.md) | in [todo.md](../progetto/todo.md): fasi 0, 3 e 4, difetti noti, decisioni DEC-005, DEC-006, DEC-007 |
+| [storia-riscritta-dec025.md](storia-riscritta-dec025.md) | Identificativi dei commit di TrackTwo prima e dopo la riscrittura della storia del 13/12/2026 | registra un'operazione eseguita (DEC-025) | [decisioni](../progetto/decisioni.md), DEC-025 | push forzato del PO in [todo.md](../progetto/todo.md) |
 
 ## Manifesti delle riorganizzazioni
 

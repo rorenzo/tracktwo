@@ -31,7 +31,7 @@ Contesto. Le correzioni per Android Auto sono state proposte al progetto origina
 
 | Tema | Stato |
 |---|---|
-| Base del codice | `main` = `7d417246`. È Vinyl 1.11.0 più le correzioni per Android Auto, la fine dei brani, la protezione delle playlist e lo shuffle per artista. È lo stesso codice dell'APK `7defbe28` provato in auto dal PO, con FLAC e MP3 (08/12/2026) |
+| Base del codice | `main` = `d95ea025`. È Vinyl 1.11.0 più le correzioni per Android Auto, la fine dei brani, la protezione delle playlist e lo shuffle per artista. È lo stesso codice dell'APK `54ac487f` provato in auto dal PO, con FLAC e MP3 (08/12/2026) |
 | Livelli Android | `minSdk 19`, `targetSdk 33`, `compileSdk 34` |
 | Strumenti di build | Gradle 8.6, AGP 8.4.0, Kotlin 1.9.24 con `kapt` (compilatore di Glide), Java 17 |
 | Identificativo | `com.poupa.vinylmusicplayer` (namespace Java uguale). Varianti `playStore`, `fdroid`, `ci`. La variante `ci` è firmata con la chiave pubblica `ci-unsecured.jks` del progetto originale |
@@ -51,7 +51,7 @@ Decisioni del PO del 09/12/2026: logo approvato (DEC-001), `minSdk 26` (DEC-002)
 
 | Tema | Stato |
 |---|---|
-| Commit | `6ef5561d` fine dei brani, `8e3b89a5` strumenti, `82d49ff1` identità, `7e5d33d9` ricevitori, `36d0186f` MusicBrainz/ListenBrainz, `bd354ae9` Android 16, poi documentazione |
+| Commit | `08dee6bc` fine dei brani, `60399eea` strumenti, `1a6cc565` identità, `0a9bd55e` ricevitori, `2bc993eb` MusicBrainz/ListenBrainz, `eed77ae3` Android 16, poi documentazione |
 | Livelli Android | `minSdk 26`, `targetSdk 36`, `compileSdk 37` (richiesto da AndroidX core 1.19 e Glide 5) |
 | Strumenti di build | Gradle 9.9.3, AGP 9.5.3 con Kotlin integrato, Kotlin 2.5.0, catalogo delle versioni `gradle/libs.versions.toml`; niente `kapt` né data binding (Glide con il processore Java). Gradle gira con un JDK dal 17 |
 | Identificativo | `com.smallsnap.pianob`; varianti `play` (bundle per Play) e `prova` (`.prova`, «pianoB prova», icona arancione) |
@@ -300,7 +300,7 @@ Tutte le funzioni di Vinyl 1.11.0 e le correzioni del ramo di prova restano disp
 
 ### 5.3 Funzioni già realizzate da conservare
 
-Sono già nel codice di `main`, con test di unità e una prova in auto sull'APK `7defbe28` (08/12/2026). In pianoB vanno riverificate.
+Sono già nel codice di `main`, con test di unità e una prova in auto sull'APK `54ac487f` (08/12/2026). In pianoB vanno riverificate.
 
 #### PB-020 · Libreria in Android Auto con l'app mai aperta
 
@@ -382,7 +382,7 @@ Ultimo assegnato: DEC-011.
 
 ### DEC-001 · Logo di pianoB
 
-Stato: decisa dal PO il 09/12/2026: logo approvato («nuovo logo»), applicata in `82d49ff1`
+Stato: decisa dal PO il 09/12/2026: logo approvato («nuovo logo»), applicata in `1a6cc565`
 Chi decide: PO
 Descrizione: approvare il logo del §4 o chiederne un altro.
 Opzioni e impatti:
@@ -396,7 +396,7 @@ Elementi toccati: PB-003
 
 ### DEC-002 · Versione minima di Android
 
-Stato: decisa dal PO il 09/12/2026: 26 (Android 8), applicata in `8e3b89a5`
+Stato: decisa dal PO il 09/12/2026: 26 (Android 8), applicata in `60399eea`
 Chi decide: PO
 Descrizione: oggi `minSdk 19` (Android 4.4). Le librerie AndroidX recenti richiedono 21 o più, e ogni versione supportata in più è codice da mantenere e provare.
 Opzioni e impatti:
@@ -410,7 +410,7 @@ Elementi toccati: PB-011
 
 ### DEC-003 · Numero di versione iniziale
 
-Stato: decisa dal PO il 09/12/2026: 1.0.0, `versionCode` 1, applicata in `82d49ff1`
+Stato: decisa dal PO il 09/12/2026: 1.0.0, `versionCode` 1, applicata in `1a6cc565`
 Chi decide: PO
 Descrizione: pianoB è un'app nuova su Play, quindi il `versionCode` può ripartire.
 Opzioni e impatti:
@@ -476,7 +476,7 @@ Elementi toccati: PB-001
 
 ### DEC-008 · Strumenti di build per API 36
 
-Stato: decisa dal PO il 09/12/2026 («aggiorna librerie e configurazione allo stato dell'arte»): AGP 9.5.3 con Kotlin integrato, Gradle 9.9.3, Kotlin 2.5.0, applicata in `8e3b89a5`. Glide resta con il processore Java: il suo KSP non supporta l'API generata
+Stato: decisa dal PO il 09/12/2026 («aggiorna librerie e configurazione allo stato dell'arte»): AGP 9.5.3 con Kotlin integrato, Gradle 9.9.3, Kotlin 2.5.0, applicata in `60399eea`. Glide resta con il processore Java: il suo KSP non supporta l'API generata
 Chi decide: sviluppo
 Descrizione: AGP 8.4 non supporta `compileSdk 36`.
 Opzioni e impatti:
@@ -502,7 +502,7 @@ Elementi toccati: PB-010, PB-014, PB-015
 
 ### DEC-010 · Lingue dell'interfaccia
 
-Stato: decisa dal PO il 09/12/2026: tutte le lingue, applicata in `82d49ff1`
+Stato: decisa dal PO il 09/12/2026: tutte le lingue, applicata in `1a6cc565`
 Chi decide: PO
 Descrizione: Vinyl ha molte traduzioni, e il nome del prodotto va cambiato in ciascuna.
 Opzioni e impatti:
@@ -515,7 +515,7 @@ Elementi toccati: PB-002
 
 ### DEC-011 · Last.fm sostituito
 
-Stato: decisa dal PO il 09/12/2026, applicata in `36d0186f`
+Stato: decisa dal PO il 09/12/2026, applicata in `2bc993eb`
 Chi decide: PO
 Descrizione: Last.fm è diventato a pagamento; il PO ha chiesto se si potesse continuare con la chiave di Vinyl, poi ha deciso: «in pianoB sostituiamo last.fm con ListenBrainz».
 Opzioni e impatti:
@@ -583,7 +583,7 @@ Stato: da fare, salvo le decisioni prese il 09/12/2026 (§2.1). Il punto 4 (acco
 
 ### Fase 1 · Identità (ancora con API 33)
 
-Stato: realizzata il 09/12/2026 (`82d49ff1`, `36d0186f`), salvo la chiave di caricamento del PO; il PO prova la variante `prova`.
+Stato: realizzata il 09/12/2026 (`1a6cc565`, `2bc993eb`), salvo la chiave di caricamento del PO; il PO prova la variante `prova`.
 
 L'identità cambia prima della piattaforma, così le regressioni dei due passaggi restano separate.
 
@@ -600,7 +600,7 @@ L'identità cambia prima della piattaforma, così le regressioni dei due passagg
 
 ### Fase 2 · Android 16 (API 36)
 
-Stato: realizzata il 09/12/2026 in un solo passo (`8e3b89a5`, `7e5d33d9`, `bd354ae9`), su richiesta del PO di proseguire fino in fondo; resta PB-016. Il PO prova la variante `prova` (VER-010, VER-011).
+Stato: realizzata il 09/12/2026 in un solo passo (`60399eea`, `0a9bd55e`, `eed77ae3`), su richiesta del PO di proseguire fino in fondo; resta PB-016. Il PO prova la variante `prova` (VER-010, VER-011).
 
 Il livello di destinazione sale un passo alla volta (34, 35, 36), un commit per passo. All'inizio di ogni passo si rilegge l'elenco ufficiale dei cambi di comportamento di quella versione.
 

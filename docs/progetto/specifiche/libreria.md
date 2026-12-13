@@ -5,7 +5,7 @@ Area `LIB`. Ultimo assegnato: SPEC-LIB-01
 ### SPEC-LIB-01 · Normalizzazione dei nomi all'importazione
 
 Requisiti: PB-046
-Baseline: ae0e930e
+Baseline: 20bdc58f
 Stato: proposta
 
 Scopo: mostrare artisti, album e titoli con una grafia pulita e coerente senza modificare i file, a costo trascurabile durante l'importazione.

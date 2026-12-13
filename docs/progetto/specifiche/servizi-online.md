@@ -5,7 +5,7 @@ Area `INFO`. Ultimo assegnato: SPEC-INFO-01
 ### SPEC-INFO-01 · Informazioni online da servizi aperti
 
 Requisiti: PB-030, PB-041, PB-042, PB-043, PB-044, PB-045
-Baseline: ae0e930e (stato di partenza: biografie, descrizioni e copertina dell'editor dei tag già realizzate; il resto è previsto)
+Baseline: 20bdc58f (stato di partenza: biografie, descrizioni e copertina dell'editor dei tag già realizzate; il resto è previsto)
 Stato: proposta
 
 Scopo: dare biografie, descrizioni degli album, immagini degli artisti, copertine mancanti, testi e informazioni sui brani da servizi aperti e senza chiave, con un interruttore per servizio, senza bloccare l'interfaccia e rispettando le regole dei servizi.

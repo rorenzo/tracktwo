@@ -6,15 +6,6 @@ Ultimo assegnato: DEC-025
 
 ## Aperte
 
-### DEC-025 · Storia di Vinyl nel repository pubblico
-
-Stato: aperta
-Chi decide: PO
-Descrizione: il repository contiene tutta la storia di Vinyl Music Player (3.364 commit fino a `c84e73d5`, 94 autori) sotto i 53 commit di TrackTwo. GitHub elenca fra i «Contributors» gli autori dei commit raggiungibili dal ramo principale: per questo mostra 71 persone di Vinyl accanto al PO, che resta il proprietario (il repository è nel suo account, solo lui ne cambia le impostazioni). Il PO, 13/12/2026: «con quale criterio i contributors di vinyl ce li portiamo dietro? siamo partiti da lì, ma non contribuiscono per ora». La storia era stata conservata nel piano dell'08/12 per l'attribuzione e per riprendere correzioni dall'originale ([archivio](../archivio/piano-pianob.md)). La GPLv3 non chiede di conservare la storia: chiede gli avvisi di copyright nei file e l'indicazione delle modifiche, che restano in ogni caso (PB-004).
-Opzioni e impatti: (1) conservare la storia: nessun lavoro, attribuzione completa e `git merge` da Vinyl ancora possibile, ma i contributori di Vinyl restano nell'elenco di GitHub; (2) un solo commit iniziale «Vinyl Music Player 1.11.1, commit `c84e73d5`, GPLv3, autori nel repository originale», con sopra i commit di TrackTwo riscritti: nell'elenco resta il PO; le correzioni di Vinyl si riprendono ancora con `git cherry-pick` dal remoto `upstream`, non più con un merge; tutti gli identificativi dei commit di TrackTwo cambiano (29 citazioni nei documenti da riallineare con una tabella vecchio → nuovo) e il PO deve fare un push forzato; costo minimo ora (0 fork, 0 stelle), crescente dopo; la storia vecchia resta nelle copie già scaricate; (3) conservare la storia e spiegare la provenienza nel README: l'elenco non cambia. In ogni caso i crediti dell'app (Informazioni) nominano manutentori e contributori di Vinyl come quelli del progetto d'origine, scelta del PO dell'08/12 (PB-004), indipendente da questa decisione. La seconda persona nell'elenco dei commit recenti viene dalla riga `Co-Authored-By` dei commit scritti con l'assistente: si può togliere dai commit futuri. Raccomandazione: (2) se TrackTwo deve presentarsi come progetto proprio, da fare subito, prima che altri lo copino, insieme al consuntivo; altrimenti (1).
-Prossimo passo: scelta del PO; con (2) lo sviluppo prepara il ramo riscritto e la tabella degli identificativi, il PO controlla e fa il push forzato.
-Elementi toccati: PB-004, PB-050
-
 ### DEC-016 · Passaggio a Media3
 
 Stato: aperta
@@ -52,6 +43,15 @@ Prossimo passo: confermare con la revisione indipendente.
 Elementi toccati: PB-001
 
 ## Prese
+
+### DEC-025 · Storia di Vinyl nel repository pubblico
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: il repository contiene tutta la storia di Vinyl Music Player (3.364 commit fino a `c84e73d5`, 94 autori) sotto i 53 commit di TrackTwo. GitHub elenca fra i «Contributors» gli autori dei commit raggiungibili dal ramo principale: per questo mostra 71 persone di Vinyl accanto al PO, che resta il proprietario (il repository è nel suo account, solo lui ne cambia le impostazioni). Il PO, 13/12/2026: «con quale criterio i contributors di vinyl ce li portiamo dietro? siamo partiti da lì, ma non contribuiscono per ora». La storia era stata conservata nel piano dell'08/12 per l'attribuzione e per riprendere correzioni dall'originale ([archivio](../archivio/piano-pianob.md)). La GPLv3 non chiede di conservare la storia: chiede gli avvisi di copyright nei file e l'indicazione delle modifiche, che restano in ogni caso (PB-004).
+Opzioni e impatti: (1) conservare la storia: nessun lavoro, attribuzione completa e `git merge` da Vinyl ancora possibile, ma i contributori di Vinyl restano nell'elenco di GitHub; (2) un solo commit iniziale «Vinyl Music Player 1.11.0, commit `c84e73d5`, GPLv3, autori nel repository originale», con sopra i commit di TrackTwo riscritti: nell'elenco resta il PO; le correzioni di Vinyl si riprendono ancora con `git cherry-pick` dal remoto `upstream`, non più con un merge; tutti gli identificativi dei commit di TrackTwo cambiano (29 citazioni nei documenti da riallineare con una tabella vecchio → nuovo) e il PO deve fare un push forzato; costo minimo ora (0 fork, 0 stelle), crescente dopo; la storia vecchia resta nelle copie già scaricate; (3) conservare la storia e spiegare la provenienza nel README: l'elenco non cambia. In ogni caso i crediti dell'app (Informazioni) nominano manutentori e contributori di Vinyl come quelli del progetto d'origine, scelta del PO dell'08/12 (PB-004), indipendente da questa decisione. La seconda persona nell'elenco dei commit recenti viene dalla riga `Co-Authored-By` dei commit scritti con l'assistente: si può togliere dai commit futuri. Raccomandazione: (2) se TrackTwo deve presentarsi come progetto proprio, da fare subito, prima che altri lo copino, insieme al consuntivo; altrimenti (1).
+Decisione e motivo: (2), «opzione 2, procedi con lo squash della storia». Primo commit `a37d2c50` con il sorgente di Vinyl Music Player 1.11.0 al commit `c84e73d5` (il valore 1.11.1 scritto nella proposta era sbagliato: il sorgente a quel commit porta 1.11.0); sopra, i 55 commit di TrackTwo con lo stesso contenuto, autori e date. Il PO, lo stesso giorno: «codex e claude no nei coworker»: tolte le righe `Co-Authored-By` dai commit riscritti e da quelli futuri; «mettilo nel readme che alcune parti del codice sono state riviste con codex e claude»: il README lo dice. Identificativi vecchi e nuovi nella [tabella](../archivio/storia-riscritta-dec025.md), citazioni dei documenti riallineate; la storia precedente resta solo in un ramo locale di sicurezza, mai pubblicato. Il push forzato lo fa il PO.
+Elementi toccati: PB-004, PB-050
 
 ### DEC-021 · Vitraccia in streaming con cache del successivo e ricerca
 
@@ -152,7 +152,7 @@ Descrizione: Last.fm è diventato a pagamento; il PO ha chiesto se si potesse co
 Opzioni e impatti: (1) chiave di Vinyl: intestata al progetto Vinyl, le condizioni d'uso di Last.fm non ammettono la chiave di un altro, una revoca colpirebbe entrambe le app; (2) ListenBrainz con MusicBrainz e Wikipedia: nessuna chiave, servizi aperti; (3) togliere biografie e copertine: perdita di funzioni; raccomandazione: (2).
 Decisione e motivo: (2). L'invio degli ascolti a ListenBrainz (scrobbling con il token dell'utente) è una funzione nuova, non chiesta: resta una proposta.
 Elementi toccati: PB-030, SPEC-INFO-01
-Applicata in: `36d0186f`
+Applicata in: `2bc993eb`
 
 ### DEC-010 · Lingue dell'interfaccia
 
@@ -162,7 +162,7 @@ Descrizione: Vinyl ha molte traduzioni, e il nome del prodotto va cambiato in ci
 Opzioni e impatti: (1) tenerle tutte: la sostituzione è meccanica; (2) solo italiano e inglese: meno file, ma lingue perse; raccomandazione: (1).
 Decisione e motivo: (1).
 Elementi toccati: PB-002
-Applicata in: `82d49ff1`
+Applicata in: `1a6cc565`
 
 ### DEC-008 · Strumenti di build per API 36
 
@@ -172,7 +172,7 @@ Descrizione: AGP 8.4 non supporta `compileSdk 36`.
 Opzioni e impatti: (1) l'ultima AGP 8.x con Kotlin 2.x e KSP al posto di `kapt`: salto minore; (2) AGP 9, nuova DSL e Kotlin integrato: salto maggiore; raccomandazione iniziale: (1).
 Decisione e motivo: (2) su indicazione del PO del 09/12/2026 («aggiorna librerie e configurazione allo stato dell'arte»): AGP 9.5.3 con Kotlin integrato, Gradle 9.9.3, Kotlin 2.5.0. Glide resta con il processore Java: il suo KSP non supporta l'API generata.
 Elementi toccati: PB-010, PB-047
-Applicata in: `8e3b89a5`
+Applicata in: `60399eea`
 
 ### DEC-003 · Numero di versione iniziale
 
@@ -182,7 +182,7 @@ Descrizione: TrackTwo è un'app nuova su Play, quindi il `versionCode` può ripa
 Opzioni e impatti: (1) 1.0.0 (`versionCode` 1), con «basata su Vinyl 1.11.0» nelle Informazioni; (2) proseguire da 1.11.x: legame più chiaro con Vinyl, ma confonde le due app; raccomandazione: (1).
 Decisione e motivo: (1).
 Elementi toccati: PB-004, PB-006
-Applicata in: `82d49ff1`
+Applicata in: `1a6cc565`
 
 ### DEC-002 · Versione minima di Android
 
@@ -192,7 +192,7 @@ Descrizione: Vinyl aveva `minSdk 19`; le librerie AndroidX recenti richiedono 21
 Opzioni e impatti: (1) 21, minimo per le librerie; (2) 26, Android 8: toglie i rami per le versioni precedenti a Oreo; (3) 29, Android 10: un solo modello di archiviazione, ma esclude telefoni ancora in uso; raccomandazione: (2).
 Decisione e motivo: (2), 26.
 Elementi toccati: PB-011
-Applicata in: `8e3b89a5`
+Applicata in: `60399eea`
 
 ### DEC-001 · Logo di TrackTwo
 
@@ -202,7 +202,7 @@ Descrizione: approvare il logo proposto (musicassetta con il lato B sostituito d
 Opzioni e impatti: (1) approvarlo e rifinire icona di notifica e zona sicura; (2) chiedere modifiche; (3) un'altra idea; raccomandazione: (1).
 Decisione e motivo: (1), «nuovo logo».
 Elementi toccati: PB-003
-Applicata in: `82d49ff1`
+Applicata in: `1a6cc565`
 
 ## Superate
 
@@ -210,7 +210,7 @@ Applicata in: `82d49ff1`
 
 Stato: superata
 Motivo: il PO ha chiesto il 12/12/2026 di sostituirle tutte («abbandoniamo le librerie deprecate/abbandonate e sostituiamole con le attuali»); la scelta dei sostituti è DEC-015.
-Commit di archiviazione: ae0e930e (ultimo commit in cui era attiva, nel piano)
+Commit di archiviazione: 20bdc58f (ultimo commit in cui era attiva, nel piano)
 Successore: DEC-015
 Chi decide: sviluppo
 Descrizione: alcune librerie erano ferme da anni e arrivavano da JitPack; il 09/12/2026 era stata applicata la seconda opzione (sostituire solo quelle che si rompono).

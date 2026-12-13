@@ -146,7 +146,7 @@ Contratto: deezer; versione: 1.0.0-tracktwo.1; openapi: docs/progetto/interfacce
 Requisiti: PB-045
 Stato: ritirata
 Motivo: le immagini degli artisti vengono da Wikimedia Commons (PB-045, DEC-014); il codice di Deezer è tolto
-Commit di archiviazione: f36976b2 (ultimo commit con l'interfaccia attiva)
+Commit di archiviazione: 8f513ab0 (ultimo commit con l'interfaccia attiva)
 Successore: IF-09
 
 ### IF-08 · LRCLIB

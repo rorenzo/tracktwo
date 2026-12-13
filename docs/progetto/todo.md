@@ -139,7 +139,7 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 ## In attesa del PO
 
 - [ ] In attesa del PO: passaggio a Media3 → DEC-016
-- [ ] In attesa del PO: storia di Vinyl nel repository pubblico (contributori su GitHub) → DEC-025
+- [ ] Push forzato di `main` con la storia riscritta (DEC-025) · chi: PO · chiusa quando: GitHub mostra la storia nuova e fra i contributori il solo PO (l'elenco si aggiorna con qualche ritardo)
 - [ ] In attesa del PO: dati da migrare da Vinyl DEBUG → DEC-005
 - [ ] In attesa del PO: modo di pubblicazione su Play → DEC-006
 - [ ] Il PO crea l'app nella Play Console, abilita Play App Signing, crea l'elenco dei tester e aggiunge il fattore di forma Android Auto · per PB-006, PB-007 · chiusa quando: l'app esiste nella console

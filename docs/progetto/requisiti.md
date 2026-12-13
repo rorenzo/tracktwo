@@ -20,7 +20,7 @@ Verifica: VER-001, VER-010
 L'app si installa con `applicationId` `com.smallsnap.tracktwo`. Convive sullo stesso telefono con Vinyl del Play Store e con Vinyl DEBUG: provider, azioni broadcast, widget e scorciatoie restano distinti e ognuna ha i propri dati. Il namespace Java resta `com.poupa.vinylmusicplayer` (DEC-007). Accettazione: le tre app installate insieme si avviano e riproducono senza errori di installazione né interferenze.
 
 Note:
-- realizzato il 09/12/2026 (`82d49ff1`); collaudo VER-010 da eseguire.
+- realizzato il 09/12/2026 (`1a6cc565`); collaudo VER-010 da eseguire.
 
 #### PB-002 · Nome «TrackTwo» in ogni superficie
 
@@ -50,7 +50,7 @@ Verifica: VER-002, VER-010, VER-019
 README e schermata Informazioni dicono che TrackTwo nasce come fork di Vinyl Music Player (con il link al progetto e agli autori), che è modificata dall'08/12/2026 ed evolve per conto proprio, e che è distribuita con licenza GPLv3 con il link al sorgente di TrackTwo. Nei crediti TrackTwo e il suo autore vengono prima; manutentori e contributori di Vinyl sono nominati come quelli del progetto d'origine; i ringraziamenti speciali cominciano con Vito, autore di Vi-Traccia (richiesta del PO del 13/12/2026); l'elenco delle licenze comincia con TrackTwo. `LICENSE.txt` e gli avvisi di copyright esistenti restano. Accettazione: l'ispezione trova gli avvisi nel repository e nell'app, e nessun testo presenta le persone di Vinyl come autori di TrackTwo.
 
 Note:
-- corretto il 12/12/2026 (`ae0e930e`) dopo la segnalazione del PO: i crediti presentavano i manutentori di Vinyl come quelli dell'app.
+- corretto il 12/12/2026 (`20bdc58f`) dopo la segnalazione del PO: i crediti presentavano i manutentori di Vinyl come quelli dell'app.
 
 #### PB-005 · Rimandi verso TrackTwo, non verso Vinyl
 

@@ -30,6 +30,6 @@ Non fatto: integrazione nell'app e impostazioni; prove sul servizio (URL non for
 
 Richiesta: «anche la pagina informazioni va aggioranta, fa ancora riferimento a vinyl»
 Fatto: PB-004; crediti con pianoB e il suo autore prima e Vinyl come progetto d'origine, elenco delle licenze intestato a pianoB e rigenerato sulle librerie attuali, generatori aggiornati
-Commit: implementazione ae0e930e
+Commit: implementazione 20bdc58f
 Evidenze: build, 70 test di unità e lint eseguiti prima dell'adozione del processo, senza rapporto; revisione indipendente: non richiesta (testi e risorse)
 Non fatto: prova sul telefono del PO (VER-010)

@@ -1,7 +1,7 @@
 # Specifica dell'interfaccia IF-10 · Avvisi di riproduzione alle altre app
 
 Versione: 1.0.0
-Baseline: ae0e930e
+Baseline: 20bdc58f
 Stato: recuperata il 12/12/2026
 
 Operazioni o messaggi: broadcast «sticky» inviati da `MusicService.sendPublicIntent` a ogni cambio: `com.android.music.metachanged` (brano cambiato), `com.android.music.playstatechanged` (riproduzione avviata o fermata), `com.android.music.queuechanged` (coda cambiata). Le azioni interne `com.poupa.vinylmusicplayer.*` restano dentro l'app (PB-013) e non fanno parte di questa interfaccia. Nessuna risposta attesa.

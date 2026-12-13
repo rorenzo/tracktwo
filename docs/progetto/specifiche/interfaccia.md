@@ -5,7 +5,7 @@ Area `UI`. Ultimo assegnato: SPEC-UI-03. Il primo numero dell'area resta alla sp
 ### SPEC-UI-02 · Pannello del lettore e pannello della coda
 
 Requisiti: PB-017, PB-048
-Baseline: f7df53c5
+Baseline: 694e5247
 Stato: proposta
 
 Scopo: sostituire la libreria abbandonata AndroidSlidingUpPanel con un componente basato su `BottomSheetBehavior` di Material Components, conservando il comportamento: il mini lettore in fondo che, toccato o trascinato, apre il lettore a tutto schermo; nel lettore «card» e «flat», la coda che sale sopra il lettore.
