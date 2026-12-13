@@ -23,6 +23,14 @@ public class NameNormalizerTest {
     }
 
     @Test
+    public void cleanRemovesFormatCharactersInsideWordsAndKeepsJoiners() {
+        assertEquals("Radio", NameNormalizer.clean("Ra\u00ADdio")); // soft hyphen
+        assertEquals("Name", NameNormalizer.clean("\u200FName\u2060")); // direction mark, word joiner
+        assertEquals("\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645", NameNormalizer.clean("\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645")); // ZWNJ
+        assertEquals("\u0915\u094D\u200D\u0937", NameNormalizer.clean("\u0915\u094D\u200D\u0937")); // ZWJ
+    }
+
+    @Test
     public void featuringVariantsBecomeFeat() {
         assertEquals("Song (feat. X)", NameNormalizer.unifyFeaturing("Song (ft. X)"));
         assertEquals("Song (feat. X)", NameNormalizer.unifyFeaturing("Song (Featuring X)"));

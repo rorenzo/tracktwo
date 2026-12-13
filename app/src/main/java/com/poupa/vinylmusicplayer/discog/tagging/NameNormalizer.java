@@ -22,8 +22,12 @@ import java.util.regex.Pattern;
 public final class NameNormalizer {
     private NameNormalizer() {}
 
-    // Control and format characters: zero width spaces, direction marks, BOM, soft hyphen
-    private static final Pattern INVISIBLE = Pattern.compile("[\\p{Cc}\\p{Cf}]");
+    // Control characters and the zero width space separate words: they become spaces
+    private static final Pattern WORD_BREAK = Pattern.compile("[\\p{Cc}\\u200B]");
+    // The other format characters (soft hyphen, BOM, direction marks, word joiner) sit inside words: removed.
+    // Not the zero width non-joiner and joiner, which are part of the spelling in Indic, Persian and Arabic scripts
+    // and in emoji sequences
+    private static final Pattern FORMAT = Pattern.compile("[\\p{Cf}&&[^\\u200B\\u200C\\u200D]]");
     private static final Pattern SPACES = Pattern.compile("[\\s\\p{Zs}]+");
     /** "ft", "ft.", "feat", "feat.", "featuring" as a whole word after a space or an opening bracket */
     private static final Pattern FEAT = Pattern.compile("(?<=[\\s(\\[])(?:featuring|feat\\.?|ft\\.?)(?=\\s)", Pattern.CASE_INSENSITIVE);
@@ -37,8 +41,9 @@ public final class NameNormalizer {
     public static String clean(@Nullable final String text) {
         if (text == null) {return null;}
         final String composed = Normalizer.normalize(text, Normalizer.Form.NFC);
-        // Invisible characters become spaces, not nothing: "A​B" was meant as two words more often than one
-        return SPACES.matcher(INVISIBLE.matcher(composed).replaceAll(" ")).replaceAll(" ").trim();
+        // A zero width space becomes a space, not nothing: "A\u200BB" was meant as two words more often than one
+        final String separated = WORD_BREAK.matcher(composed).replaceAll(" ");
+        return SPACES.matcher(FORMAT.matcher(separated).replaceAll("")).replaceAll(" ").trim();
     }
 
     /** @return the text with "ft.", "ft", "feat" and "featuring" written "feat." */
