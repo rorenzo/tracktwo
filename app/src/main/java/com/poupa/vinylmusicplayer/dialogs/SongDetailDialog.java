@@ -179,8 +179,12 @@ public class SongDetailDialog extends DialogFragment {
             MusicInfoRepository.getInstance(context).loadTrackInfo(song.title, artist, song.duration, info -> {
                 if (!isAdded()) {return;}
                 onlineInfo.setMovementMethod(LinkMovementMethod.getInstance());
-                onlineInfo.setText((info == null) ? new HtmlBuilder(context).append(R.string.track_info_not_found).build()
-                        : trackInfoText(context, info));
+                if (info == TrackInfo.UNAVAILABLE) {
+                    onlineInfo.setText(R.string.track_info_unavailable);
+                } else {
+                    onlineInfo.setText((info == null) ? new HtmlBuilder(context).append(R.string.track_info_not_found).build()
+                            : trackInfoText(context, info));
+                }
             });
         }
 

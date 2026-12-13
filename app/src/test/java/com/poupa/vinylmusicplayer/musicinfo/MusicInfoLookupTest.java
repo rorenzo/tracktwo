@@ -82,6 +82,16 @@ public class MusicInfoLookupTest {
     }
 
     @Test
+    public void queriesSendComposedAccents() {
+        // The library keeps names decomposed (NFD): "Für" as u + U+0308. MusicBrainz found nothing for it.
+        final String decomposed = "Fu\u0308r Elise, WoO 59";
+        assertEquals("recording:\"F\u00fcr Elise, WoO 59\" AND artist:\"Ludwig van Beethoven\"",
+                MusicInfoLookup.recordingQuery(decomposed, "Ludwig van Beethoven"));
+        assertEquals("artist:\"Fabrizio De Andr\u00e9\"", MusicInfoLookup.artistQuery("Fabrizio De Andre\u0301"));
+        assertEquals("Perch\u00e9", MusicInfoLookup.composed("Perche\u0301"));
+    }
+
+    @Test
     public void namesAreComparedWithoutCaseAccentsAndExtraSpaces() {
         assertEquals("pinguini tattici nucleari", MusicInfoLookup.normalize("  Pinguini   Tattici NUCLEARI "));
         assertEquals("beyonce", MusicInfoLookup.normalize("Beyoncé"));

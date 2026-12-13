@@ -17,6 +17,12 @@ public final class TrackInfo {
     /** Page of the recording on MusicBrainz */
     @NonNull public final String url;
 
+    /**
+     * Given in place of the information when MusicBrainz did not answer (server busy, network down): a recording
+     * that is not there is null, so the user is not told "not found" for what was only a failed call
+     */
+    public static final TrackInfo UNAVAILABLE = new TrackInfo(null, List.of(), List.of(), List.of(), List.of(), List.of(), "");
+
     TrackInfo(@Nullable final String firstReleaseDate, @NonNull final List<String> composers, @NonNull final List<String> lyricists,
               @NonNull final List<String> producers, @NonNull final List<String> genres, @NonNull final List<String> isrcs,
               @NonNull final String url) {

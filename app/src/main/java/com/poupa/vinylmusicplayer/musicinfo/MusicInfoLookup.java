@@ -75,7 +75,17 @@ final class MusicInfoLookup {
     /** Inside a quoted Lucene phrase, only the backslash and the quote are special */
     @NonNull
     static String escapePhrase(@NonNull final String text) {
-        return text.trim().replace("\\", "\\\\").replace("\"", "\\\"");
+        return composed(text).trim().replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    /**
+     * @return the text with its accents composed (NFC), as the services index it. The library keeps names
+     * decomposed (NFD, Discography.addSong): sent as they are, "Für" became "u" followed by a combining diaeresis
+     * and MusicBrainz and LRCLIB found nothing for any name with an accent.
+     */
+    @NonNull
+    static String composed(@NonNull final String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFC);
     }
 
     /** @return the name in a form where case, accents, punctuation spacing and repeated spaces do not count */

@@ -314,9 +314,11 @@ public final class MusicInfoRepository {
                           final int seconds) {
         try {
             // Exact match first (title, artist, album, duration ±2 s on the server side), then a search by title and artist
-            final LrclibModels.Lyrics exact = body(lrclib.getLyrics(title, artistName, albumTitle, seconds));
+            final String track = MusicInfoLookup.composed(title);
+            final String artist = MusicInfoLookup.composed(artistName);
+            final LrclibModels.Lyrics exact = body(lrclib.getLyrics(track, artist, MusicInfoLookup.composed(albumTitle), seconds));
             if (exact != null) {return MusicInfoLookup.lyricsText(exact);}
-            return MusicInfoLookup.lyricsText(MusicInfoLookup.chooseLyrics(body(lrclib.searchLyrics(title, artistName)), seconds));
+            return MusicInfoLookup.lyricsText(MusicInfoLookup.chooseLyrics(body(lrclib.searchLyrics(track, artist)), seconds));
         } catch (final IOException | RuntimeException e) {
             Log.w(TAG, "Lyrics not available: " + e);
             return null;
@@ -325,7 +327,7 @@ public final class MusicInfoRepository {
 
     /**
      * Information on a song from its recording on MusicBrainz (PB-044), on the main thread; null when the recording
-     * is not found reliably, the network failed or the service is off
+     * is not found reliably or the service is off, {@link TrackInfo#UNAVAILABLE} when MusicBrainz did not answer
      */
     public void loadTrackInfo(@NonNull final String title, @NonNull final String artistName, final long durationMs,
                               @NonNull final Callback<TrackInfo> callback) {
@@ -341,7 +343,8 @@ public final class MusicInfoRepository {
     @Nullable
     private TrackInfo trackInfo(@NonNull final String title, @NonNull final String artistName, final long durationMs) {
         try {
-            final MusicBrainzModels.RecordingSearch search = body(musicBrainz.searchRecordings(
+            // An HTTP failure (503 when MusicBrainz is busy, even after the retry) is not "not found"
+            final MusicBrainzModels.RecordingSearch search = bodyOrThrow(musicBrainz.searchRecordings(
                     MusicInfoLookup.recordingQuery(title, artistName), MusicInfoLookup.RECORDING_SEARCH_LIMIT));
             final MusicBrainzModels.Recording found = MusicInfoLookup.bestRecording(
                     (search == null) ? null : search.recordings, title, artistName, durationMs);
@@ -350,7 +353,7 @@ public final class MusicInfoRepository {
             return MusicInfoLookup.trackInfo((full == null) ? found : full);
         } catch (final IOException | RuntimeException e) {
             Log.w(TAG, "Song information not available: " + e);
-            return null;
+            return TrackInfo.UNAVAILABLE;
         }
     }
 
