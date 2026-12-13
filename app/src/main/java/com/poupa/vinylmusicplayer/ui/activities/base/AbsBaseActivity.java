@@ -49,9 +49,18 @@ public abstract class AbsBaseActivity extends AbsThemeActivity {
     @Override
     protected void onPostCreate(@Nullable Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
-        if (!hasPermissions()) {
+        // Also when the required permissions were granted before the notification one was ever asked (from the
+        // system settings, or kept across a reset of the app data): otherwise it would never be asked (PB-016)
+        if (!hasPermissions() || ((permissions != null) && notificationPermissionToAsk())) {
             requestPermissions();
         }
+    }
+
+    /** The optional notification permission (Android 13+) is asked once, never again after an answer */
+    private boolean notificationPermissionToAsk() {
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                && !PreferenceUtil.getInstance().notificationPermissionAsked()
+                && (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED);
     }
 
     @Override
@@ -94,9 +103,7 @@ public abstract class AbsBaseActivity extends AbsThemeActivity {
     protected void requestPermissions() {
         if (permissions == null) {return;}
         final List<String> toAsk = new ArrayList<>(Arrays.asList(permissions));
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                && !PreferenceUtil.getInstance().notificationPermissionAsked()
-                && (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
+        if (notificationPermissionToAsk()) {
             toAsk.add(Manifest.permission.POST_NOTIFICATIONS);
             PreferenceUtil.getInstance().setNotificationPermissionAsked();
         }
@@ -130,7 +137,8 @@ public abstract class AbsBaseActivity extends AbsThemeActivity {
             }
         }
         if (deniedRequired == null) {
-            if (hasPermissions()) {
+            // Not again when onResume already noticed the grant, nor after a request of the notification alone
+            if (!hadPermissions && hasPermissions()) {
                 hadPermissions = true;
                 onHasPermissionsChanged(true);
             }
