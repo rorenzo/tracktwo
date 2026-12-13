@@ -134,6 +134,7 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 ## Difetti noti
 
 - [ ] Corse fra la fine di un brano e una pausa o un salto nello stesso istante (revisione di Codex del 07/12/2026, R1): un'identità degli eventi di fine brano · per PB-021 · chiusa quando: un test di unità riproduce la corsa e passa
+- [ ] Il servizio entra in primo piano solo dopo il ripristino della coda (ANR sull'emulatore del 13/12/2026, codice di Vinyl): avviato con `startForegroundService()`, `MusicService` chiama `startForeground()` da `updateNotification()`, che arriva quando il thread QueueSaveHandler ha finito `restoreQueuesAndPosition()` → `openCurrent()` → `MediaPlayer.prepare()` tenendo il lock del servizio; se la preparazione supera il limite di Android (10 s) l'app va in ANR, e da Android 12 termina (`ForegroundServiceDidNotStartInTimeException`), per esempio all'avvio da Android Auto con l'app chiusa. Tolto il lock superfluo in `MediaStoreObserver.onChange` che bloccava anche `onCreate`; resta da mettere il servizio in primo piano subito (notifica minima, come `ensureForegroundForAudioFocus` da Android 15) e da preparare fuori dal lock · per PB-012 · chiusa quando: un avvio con preparazione lenta simulata non produce ANR e la prova in auto (VER-011) lo conferma
 
 ## In attesa del PO
 
