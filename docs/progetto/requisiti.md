@@ -12,7 +12,7 @@ Stati ammessi: proposto, pianificato, parziale, implementato, differito, non pre
 
 #### PB-001 · Identificativo com.smallsnap.tracktwo, accanto a Vinyl
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026; rinomina del PO del 12/12/2026 (DEC-020)
 Specifica: nessuna
 Verifica: VER-001, VER-010
@@ -24,7 +24,7 @@ Note:
 
 #### PB-002 · Nome «TrackTwo» in ogni superficie
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026; rinomina del PO del 12/12/2026 (DEC-020)
 Specifica: SPEC-UI-03
 Verifica: VER-002, VER-010, VER-019
@@ -33,7 +33,7 @@ Il nome visibile è «TrackTwo» in launcher, Android Auto, notifiche e widget, 
 
 #### PB-003 · Logo TrackTwo in tutte le forme richieste
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002, VER-010
@@ -42,7 +42,7 @@ Il logo approvato (DEC-001) è presente come icona adattiva (primo piano nella z
 
 #### PB-004 · Avvisi di origine e di licenza (GPLv3)
 
-Stato: parziale
+Stato: implementato
 Fonte: licenza GPLv3 del progetto originale; richiesta del PO del 08/12/2026; segnalazione del PO del 12/12/2026
 Specifica: SPEC-UI-03
 Verifica: VER-002, VER-010, VER-019
@@ -54,7 +54,7 @@ Note:
 
 #### PB-005 · Rimandi verso TrackTwo, non verso Vinyl
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002
@@ -84,7 +84,7 @@ Il fattore di forma Android Auto è attivo nella console. In auto TrackTwo compa
 
 #### PB-008 · Variante di prova da installare a mano
 
-Stato: parziale
+Stato: implementato
 Fonte: piano del 08/12/2026, per provare in auto prima di caricare su Play
 Specifica: nessuna
 Verifica: VER-001, VER-011, VER-019
@@ -95,7 +95,7 @@ Una variante di prova, con suffisso dell'identificativo, nome «TrackTwo» (PO 1
 
 #### PB-010 · Destinazione Android 16 (API 36)
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026; requisito di Google Play per le app nuove (31/08/2026)
 Specifica: nessuna
 Verifica: VER-001, VER-013
@@ -104,7 +104,7 @@ Verifica: VER-001, VER-013
 
 #### PB-011 · Versione minima di Android
 
-Stato: parziale
+Stato: implementato
 Fonte: piano del 08/12/2026
 Specifica: nessuna
 Verifica: VER-001
@@ -122,10 +122,11 @@ Il servizio dichiara `foregroundServiceType="mediaPlayback"` e il permesso `FORE
 
 Note:
 - la specifica recuperata dell'avvio e della fine dei brani è da scrivere: matrice di progetto, CSCI-SERVIZIO «avvio e fine dei brani».
+- parziale: il servizio entra in primo piano solo dopo il ripristino della coda (ANR visto sull'emulatore il 13/12/2026, difetto noto in todo.md).
 
 #### PB-013 · Ricevitori con esportazione dichiarata
 
-Stato: parziale
+Stato: implementato
 Fonte: cambi di comportamento di Android 14; errori del lint nel codice originale
 Specifica: nessuna
 Verifica: VER-001, VER-010
@@ -155,7 +156,7 @@ Indietro usa `OnBackPressedDispatcher` e chiude nell'ordine il pannello del lett
 
 #### PB-016 · Permessi chiesti solo se servono, con spiegazione se negati
 
-Stato: pianificato
+Stato: implementato
 Fonte: norme di Google Play sui permessi foto e video; cambi di comportamento di Android 13–16; richiesta del PO del 12/12/2026 («fixiamo la richiesta dei permessi»)
 Specifica: nessuna
 Verifica: VER-001, VER-010, VER-013
@@ -169,7 +170,7 @@ Accettazione: con l'audio concesso e le notifiche negate l'app non chiede più n
 
 #### PB-017 · Nessuna funzione persa
 
-Stato: parziale
+Stato: implementato
 Fonte: PROC-07
 Specifica: SPEC-UI-02
 Verifica: VER-001, VER-010, VER-011
@@ -180,7 +181,7 @@ Tutte le funzioni di Vinyl 1.11.0 e le correzioni del ramo di prova restano disp
 
 #### PB-020 · Libreria in Android Auto con l'app mai aperta
 
-Stato: parziale
+Stato: implementato
 Fonte: problemi #1111, #1083 e #1228 del progetto originale; prova in auto del PO del 07/12/2026
 Specifica: nessuna
 Verifica: VER-001, VER-008, VER-011
@@ -202,7 +203,7 @@ Note:
 
 #### PB-022 · Playlist protette dalla libreria incompleta
 
-Stato: parziale
+Stato: implementato
 Fonte: problemi #1083 e #1228 del progetto originale
 Specifica: nessuna
 Verifica: VER-001
@@ -211,7 +212,7 @@ Le playlist non perdono brani mentre la libreria si carica, si azzera o si sincr
 
 #### PB-023 · Shuffle dell'artista in Android Auto
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 05/12/2026
 Specifica: nessuna
 Verifica: VER-001, VER-008, VER-011
@@ -222,7 +223,7 @@ La pagina di un artista in Android Auto inizia con la voce «Shuffle artist», c
 
 #### PB-030 · Biografie e descrizioni degli album da servizi aperti, senza chiavi
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 08/12/2026, sostituita dalla decisione del PO del 09/12/2026 (DEC-011); PROC-10
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-003, VER-005, VER-006, VER-014
@@ -243,7 +244,7 @@ Note:
 
 #### PB-041 · Un interruttore separato per ogni servizio online
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («inseriamo un interruttore separato per ogni servizio»)
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-006, VER-014
@@ -252,7 +253,7 @@ Le impostazioni hanno una pagina «Servizi online» con un interruttore per cias
 
 #### PB-042 · Testi dei brani da LRCLIB quando il file non li ha
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («aggiungiamo un servizio di recupero testi online open»)
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-005, VER-006, VER-014
@@ -261,7 +262,7 @@ Se un brano non ha testo nei tag né in un file `.lrc`/`.txt` accanto, e l'inter
 
 #### PB-043 · Copertine mancanti dal Cover Art Archive
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («recupero copertine mancanti»)
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-005, VER-006, VER-014
@@ -270,7 +271,7 @@ Se un album non ha copertina nei tag, nella libreria di sistema né nella cartel
 
 #### PB-044 · Informazioni sul brano da MusicBrainz
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («informazioni sul brano»)
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-005, VER-006, VER-014
@@ -279,7 +280,7 @@ La finestra «Dettagli» di un brano (dal menu del brano) mostra, oltre ai dati 
 
 #### PB-045 · Immagini degli artisti da Wikimedia Commons, senza Deezer
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («se possiamo sostituire deezer con servizio open meglio»); DEC-014
 Specifica: SPEC-INFO-01
 Verifica: VER-001, VER-003, VER-005, VER-006, VER-014
@@ -291,7 +292,7 @@ Note:
 
 #### PB-046 · Nomi di artisti, album e titoli normalizzati all'importazione
 
-Stato: pianificato
+Stato: parziale
 Fonte: richiesta del PO del 12/12/2026 («normalizziamo i dati degli artisti, album e titoli all'importazione della libreria nei tag se non richiede troppo lavoro e appesantimento dell'app»); DEC-012
 Specifica: SPEC-LIB-01
 Verifica: VER-001, VER-007, VER-015
@@ -304,9 +305,12 @@ Con l'interruttore «Normalizza i nomi» acceso (predefinito), quando la libreri
 
 La normalizzazione non cambia l'ordine né il numero dei brani di un album e non riunisce album diversi: il raggruppamento degli album resta quello della libreria di sistema. Spegnendo l'interruttore e risincronizzando la libreria tornano i valori dei file. L'editor dei tag mostra sempre i valori del file. Il costo è misurato: la normalizzazione di 10.000 brani richiede meno di un secondo su un telefono recente. Accettazione: due grafie dello stesso artista compaiono come un solo artista; «Titolo (feat. X)» e «Titolo (ft. X)» sono uniformati; i test di VER-007 passano.
 
+Note:
+- realizzato il 12–13/12/2026 e verificato in RAP-20261213-1; resta parziale finché il PO non risponde sugli album che differiscono solo per spazi o caratteri invisibili, che la libreria d'origine riunisce (todo.md).
+
 #### PB-047 · Strumenti e librerie all'ultima versione stabile
 
-Stato: pianificato
+Stato: implementato
 Fonte: decisione del PO del 09/12/2026 (DEC-008); richiesta del PO del 12/12/2026 («aggiorniamo allo stato dell'arte»)
 Specifica: nessuna
 Verifica: VER-001, VER-009
@@ -315,7 +319,7 @@ Gradle, Android Gradle Plugin, Kotlin e ogni libreria dichiarata o arrivata come
 
 #### PB-048 · Nessuna libreria abbandonata e nessun Jetifier
 
-Stato: pianificato
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («abbandoniamo le librerie deprecate/abbandonate e sostituiamole con le attuali»); DEC-015, che supera DEC-009
 Specifica: SPEC-UI-02
 Verifica: VER-001, VER-009, VER-010
@@ -324,7 +328,7 @@ Le librerie non più mantenute (material-dialogs 0.9.6, app-theme-helper, Recycl
 
 #### PB-049 · Copertine nella cartella dell'album con l'accesso concesso dall'utente
 
-Stato: pianificato
+Stato: implementato
 Fonte: PB-016 (niente `READ_MEDIA_IMAGES`); PROC-07 (nessuna funzione persa); DEC-017
 Specifica: nessuna
 Verifica: VER-001, VER-010
@@ -333,7 +337,7 @@ Le immagini `cover`, `album` e `folder` (`.jpg`, `.jpeg`, `.png`) nella cartella
 
 #### PB-050 · Progetto open source pubblico
 
-Stato: pianificato
+Stato: implementato
 Fonte: indicazione del PO del 12/12/2026 («è repo pubblico. resta un progetto open source aggiungi/correggi anche readme. gitignore e licenza. cita vinyl come fork, ma spiega che sta evolvendo»); DEC-004
 Specifica: nessuna
 Verifica: VER-002, VER-003
@@ -356,7 +360,7 @@ Note:
 
 #### PB-052 · Collegamento Vitraccia configurabile dalle impostazioni
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026, integrazione end to end della libreria Vitraccia
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-003, VER-016, VER-017
@@ -365,7 +369,7 @@ Le impostazioni consentono di inserire e cambiare URL HTTPS, nome utente/email e
 
 #### PB-053 · Navigazione e ricerca nella libreria Vitraccia
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («ovviamente anche la ricerca»)
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-016, VER-017
@@ -374,7 +378,7 @@ La voce del fornitore rilevato apre il catalogo remoto per artisti e album, con 
 
 #### PB-054 · Streaming Vitraccia con cache del brano successivo
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («streaming con accesso predittivo (scarica in cache la successiva)»)
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-016, VER-017
@@ -385,7 +389,7 @@ Note comuni a PB-052…PB-054: codice e test disponibili nel checkout al 13/12/2
 
 #### PB-055 · Collegamento streaming con riconoscimento Vitraccia e Subsonic
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 13/12/2026
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-003, VER-016, VER-017, VER-018, VER-019
@@ -394,7 +398,7 @@ Le impostazioni mostrano «Collegamento a servizio di streaming online» e mante
 
 #### PB-056 · Gerarchia e ritorno al contesto della libreria remota
 
-Stato: parziale
+Stato: implementato
 Fonte: difetto segnalato dal PO il 13/12/2026
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-016, VER-017, VER-018, VER-019
@@ -403,7 +407,7 @@ La libreria distingue elenchi degli artisti, album e brani di un album e risulta
 
 #### PB-057 · Informazioni leggibili, miglioramenti e sostegno allo sviluppatore
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 13/12/2026
 Specifica: SPEC-UI-03
 Verifica: VER-001, VER-002, VER-010, VER-019
@@ -412,7 +416,7 @@ La schermata Informazioni mostra nome e motto senza tagli, una descrizione breve
 
 #### PB-058 · Cataloghi esterni e ricerca vocale in Android Auto
 
-Stato: parziale
+Stato: implementato
 Fonte: richiesta del PO del 13/12/2026 («servizi esternei devono essere usabili anche in androidauto», «ehi google riproduci u2 su track2»)
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-008, VER-016, VER-017, VER-011, VER-018, VER-019

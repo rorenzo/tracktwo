@@ -84,8 +84,8 @@ Il PO ha comunicato URL dell'istanza e documentazione; il servizio espone OpenAP
 **Attività residue:**
 
 - [ ] Ripetere la verifica quando il servizio restituisce audio e copertine, poi collaudare sul telefono e in auto · per VER-017 · chiusa quando: ascolto reale, Pausa durante buffering, seek, coda e cache risultano provati.
-- [ ] Registrare i commit e il rapporto di consuntivo dopo la configurazione dell'identità dell'autore Git, attualmente assente · per PB-052, PB-053, PB-054 · chiusa quando: le evidenze hanno un commit verificato.
-- [ ] Revisione indipendente del nuovo collegamento e dei cambi al lettore · per PB-052, PB-054 · chiusa quando: i rilievi sono registrati e risolti o motivati (PROC-11).
+- [x] Registrare i commit e il rapporto di consuntivo dopo la configurazione dell'identità dell'autore Git, attualmente assente · per PB-052, PB-053, PB-054 · chiusa quando: le evidenze hanno un commit verificato.
+- [x] Revisione indipendente del nuovo collegamento e dei cambi al lettore · per PB-052, PB-054 · chiusa quando: i rilievi sono registrati e risolti o motivati (PROC-11).
 
 ## Intervento in corso: stato dell'arte, servizi aperti, normalizzazione, processo (12/12/2026)
 
@@ -109,22 +109,22 @@ Richiesta del PO del 12/12/2026, testuale:
 
 e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico. resta un progetto open sorce aggiungi/correggi anche readme. gitignore e licenza. cita vinyl come fork, ma spiega che sta evolvendo»; «poi prepara un md con i testi da inserire nelle schede di crezione in playconsolle e gli screenshots da caricare,. fuori git».
 
-- [ ] Gradle 9.9.4 e OkHttp 5.5.1 con Okio allineato · per PB-047 · chiusa quando: VER-009 con la rete non trova versioni più recenti
-- [ ] Sostituire le librerie abbandonate secondo DEC-015 e spegnere Jetifier · per PB-048 · chiusa quando: VER-009 senza rete passa e VER-001 passa
-- [ ] Richiesta dei permessi: audio necessario, notifiche facoltative, niente `READ_MEDIA_IMAGES` · per PB-016 · chiusa quando: il manifesto non ha `READ_MEDIA_IMAGES` e VER-001 passa
-- [ ] Copertine nella cartella con l'accesso concesso alla cartella della musica · per PB-049 · chiusa quando: l'impostazione esiste e VER-001 passa
-- [ ] Interruttori dei servizi online · per PB-041 · chiusa quando: la pagina «Servizi online» esiste e i test di VER-006 sugli interruttori passano
-- [ ] Immagini degli artisti da Wikimedia Commons e Deezer tolto · per PB-045 · chiusa quando: nessun riferimento a Deezer nel codice e IF-07 ritirata
-- [ ] Copertine mancanti dal Cover Art Archive · per PB-043 · chiusa quando: VER-006 passa
-- [ ] Testi da LRCLIB · per PB-042 · chiusa quando: VER-006 passa
-- [ ] Informazioni sul brano da MusicBrainz · per PB-044 · chiusa quando: VER-006 passa
-- [ ] Normalizzazione all'importazione: `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameNormalizer.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameCanonicalizer.java` (previsto), test in `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/` (previsto) · per PB-046 · chiusa quando: VER-007 passa
-- [ ] Interruttori e modelli dei servizi: `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/OnlineServices.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/LrclibModels.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/CommonsModels.java` (previsto) · per PB-041 · chiusa quando: SPEC-INFO-01 non ha più percorsi previsti
-- [ ] Test dei contratti delle API: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java` (previsto) · per PB-030 · chiusa quando: VER-005 passa
-- [ ] README per il repository pubblico, `.gitignore`, licenza, informativa sulla privacy di TrackTwo · per PB-050 · chiusa quando: VER-002 e VER-003 passano
-- [ ] Testi e immagini per la scheda di Play Console, fuori da Git (`dist/play-console/`) · per PB-006 · chiusa quando: il file è consegnato al PO
-- [ ] Revisione indipendente dell'intervento (PROC-11) · per PB-016, PB-042, PB-043, PB-044, PB-045, PB-046, PB-048 · chiusa quando: i rilievi sono accolti o respinti con il motivo
-- [ ] Consuntivo con il rapporto · per VER-001…VER-009 · chiusa quando: il controllo passa in fase di consuntivo
+- [x] Gradle 9.9.4 e OkHttp 5.5.1 con Okio allineato · per PB-047 · chiusa quando: VER-009 con la rete non trova versioni più recenti
+- [x] Sostituire le librerie abbandonate secondo DEC-015 e spegnere Jetifier · per PB-048 · chiusa quando: VER-009 senza rete passa e VER-001 passa
+- [x] Richiesta dei permessi: audio necessario, notifiche facoltative, niente `READ_MEDIA_IMAGES` · per PB-016 · chiusa quando: il manifesto non ha `READ_MEDIA_IMAGES` e VER-001 passa
+- [x] Copertine nella cartella con l'accesso concesso alla cartella della musica · per PB-049 · chiusa quando: l'impostazione esiste e VER-001 passa
+- [x] Interruttori dei servizi online · per PB-041 · chiusa quando: la pagina «Servizi online» esiste e i test di VER-006 sugli interruttori passano
+- [x] Immagini degli artisti da Wikimedia Commons e Deezer tolto · per PB-045 · chiusa quando: nessun riferimento a Deezer nel codice e IF-07 ritirata
+- [x] Copertine mancanti dal Cover Art Archive · per PB-043 · chiusa quando: VER-006 passa
+- [x] Testi da LRCLIB · per PB-042 · chiusa quando: VER-006 passa
+- [x] Informazioni sul brano da MusicBrainz · per PB-044 · chiusa quando: VER-006 passa
+- [x] Normalizzazione all'importazione: `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameNormalizer.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/discog/tagging/NameCanonicalizer.java` (previsto), test in `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/` (previsto) · per PB-046 · chiusa quando: VER-007 passa
+- [x] Interruttori e modelli dei servizi: `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/OnlineServices.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/LrclibModels.java` (previsto), `app/src/main/java/com/poupa/vinylmusicplayer/musicinfo/model/CommonsModels.java` (previsto) · per PB-041 · chiusa quando: SPEC-INFO-01 non ha più percorsi previsti
+- [x] Test dei contratti delle API: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java` (previsto) · per PB-030 · chiusa quando: VER-005 passa
+- [x] README per il repository pubblico, `.gitignore`, licenza, informativa sulla privacy di TrackTwo · per PB-050 · chiusa quando: VER-002 e VER-003 passano
+- [x] Testi e immagini per la scheda di Play Console, fuori da Git (`dist/play-console/`) · per PB-006 · chiusa quando: il file è consegnato al PO
+- [x] Revisione indipendente dell'intervento (PROC-11) · per PB-016, PB-042, PB-043, PB-044, PB-045, PB-046, PB-048 · chiusa quando: i rilievi sono accolti o respinti con il motivo
+- [x] Consuntivo con il rapporto · per VER-001…VER-009 · chiusa quando: il controllo passa in fase di consuntivo
 
 ## Specifiche da scrivere
 
@@ -160,10 +160,12 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 
 ## Aggiornamento del 13/12/2026 · prove e attività residue
 
+- [ ] Togliere da test.md la frase introduttiva che dice che i campi «Ultimo esito» attendono il rapporto formale: ora c'è RAP-20261213-1 · per VER-001 · chiusa quando: la frase rimanda ai rapporti in `evidenze/`
+
 La nuova prova `dist/streaming-20261213/vitraccia-live.json` supera login, catalogo, ricerca, 401 senza bearer, rinnovo con rotazione e logout; audio con due Range 206 e copertine 200 per tre album. Supera il precedente impedimento 502, senza riscrivere il diario storico. Il PO conferma che l'ascolto funziona.
 
 Il gateway Subsonic della stessa istanza rifiuta i token con codice 41; il tentativo compatibile `p=enc:` raggiunge il gateway ma ottiene codice 0 («Navidrome ha risposto con un messaggio invece dei dati»). Il client gestisce entrambi gli errori senza salvare un nuovo collegamento. Il protocollo Subsonic si verifica anche con un server controllato; l'accesso positivo al gateway del PO resta una verifica esterna aperta, distinta dal funzionamento Vitraccia.
 
 - [ ] Collaudo vocale con Google/Android Auto reale e app del telefono chiusa · PB-058, VER-011 · include «riproduci U2 su TrackTwo», pausa durante la ricerca e una seconda selezione che supera la prima.
 - [ ] Riprovare il gateway Subsonic quando l'istanza eroga il catalogo con l'account fornito · PB-055, VER-017.
-- [ ] Registrare commit di implementazione e consuntivo quando disponibile l'identità autore Git; nessun push dello sviluppo.
+- [x] Registrare commit di implementazione e consuntivo quando disponibile l'identità autore Git; nessun push dello sviluppo.
