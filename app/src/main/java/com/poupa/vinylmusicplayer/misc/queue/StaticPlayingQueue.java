@@ -164,12 +164,19 @@ public class StaticPlayingQueue {
      * Add song at position, numbering need to be redone for every song after this position (+1)
      */
     public void addSongBackTo(int position, IndexedSong song) {
-        int previousPosition = song.index;
+        // The undo of a removal comes seconds later, and the queue may have been shortened, replaced or cleared
+        // meanwhile: the saved positions are kept within the lists as they are now (IndexOutOfBoundsException otherwise)
+        position = Math.max(0, Math.min(position, queue.size()));
+        int previousPosition = Math.max(0, Math.min(song.index, originalQueue.size()));
 
         addOneSong(position, previousPosition, song);
 
         if (position <= this.currentPosition) {
             this.currentPosition++;
+        }
+        // The queue was empty (cleared, or the song removed was its only one): the song back is the current one
+        if ((this.currentPosition < 0) || (this.currentPosition >= queue.size())) {
+            this.currentPosition = position;
         }
     }
 

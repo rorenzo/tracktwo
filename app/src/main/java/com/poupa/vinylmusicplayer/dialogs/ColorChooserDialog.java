@@ -43,6 +43,8 @@ public class ColorChooserDialog extends DialogFragment {
     private static final String ARG_PRESELECT = "preselect";
     private static final String STATE_TOP = "top";
     private static final String STATE_COLOR = "color";
+    private static final String STATE_CUSTOM = "custom";
+    private static final String STATE_HEX = "hex";
 
     public interface ColorCallback {
         void onColorSelection(@NonNull ColorChooserDialog dialog, @ColorInt int selectedColor);
@@ -89,6 +91,7 @@ public class ColorChooserDialog extends DialogFragment {
     @ColorInt private int selected;
     private ColorAdapter adapter;
     private com.google.android.material.textfield.TextInputLayout hexLayout;
+    @Nullable private Dialogs.TextInput hexInput;
     private boolean customMode;
 
     @StringRes
@@ -124,6 +127,7 @@ public class ColorChooserDialog extends DialogFragment {
         selected = (savedInstanceState != null) ? savedInstanceState.getInt(STATE_COLOR)
                 : requireArguments().getInt(ARG_PRESELECT, accent() ? ColorPalette.ACCENT_COLORS[0] : ColorPalette.PRIMARY_COLORS[0]);
         top = (savedInstanceState != null) ? savedInstanceState.getInt(STATE_TOP) : topOf(selected);
+        customMode = (savedInstanceState != null) && savedInstanceState.getBoolean(STATE_CUSTOM);
 
         final RecyclerView grid = new RecyclerView(context);
         grid.setLayoutManager(new GridLayoutManager(context, 4));
@@ -132,6 +136,7 @@ public class ColorChooserDialog extends DialogFragment {
 
         final Dialogs.TextInput hex = Dialogs.textInput(context, getString(R.string.color_chooser_hex_hint),
                 String.format(Locale.ROOT, "#%06X", 0xFFFFFF & selected), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        hexInput = hex;
         hexLayout = hex.layout;
         hexLayout.setVisibility(View.GONE);
         hex.editText.addTextChangedListener(new TextWatcher() {
@@ -148,6 +153,10 @@ public class ColorChooserDialog extends DialogFragment {
                 if (parsed != null) {selected = parsed;}
             }
         });
+        // After a rotation in custom mode: the text typed, even if not a colour yet (the field has no id, Android
+        // would not keep it). Only then: the watcher takes a valid text as the colour chosen
+        final String typed = customMode ? savedInstanceState.getString(STATE_HEX) : null;
+        if (typed != null) {hex.editText.setText(typed);}
 
         final LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -159,13 +168,18 @@ public class ColorChooserDialog extends DialogFragment {
         final AlertDialog dialog = Dialogs.builder(context)
                 .setTitle(getTitle())
                 .setView(content)
-                .setPositiveButton(R.string.color_chooser_done, (d, which) -> {
-                    if (getActivity() instanceof ColorCallback) {((ColorCallback) getActivity()).onColorSelection(this, selected);}
-                })
+                .setPositiveButton(R.string.color_chooser_done, null) // its action is set when the dialog shows
                 .setNegativeButton(android.R.string.cancel, null)
                 .setNeutralButton(R.string.color_chooser_custom, null)
                 .create();
         return Dialogs.accent(dialog, shown -> {
+            // Done: an invalid custom colour is not taken and the dialog stays open on its error; it would otherwise
+            // give back the last valid colour, which the field no longer shows
+            Dialogs.keepOpen(dialog, DialogInterface.BUTTON_POSITIVE, () -> {
+                if (!canAccept(customMode, hex.text())) {return;}
+                if (getActivity() instanceof ColorCallback) {((ColorCallback) getActivity()).onColorSelection(this, selected);}
+                dialog.dismiss();
+            });
             // Neutral: "Back" from the shades to the main colours, "Custom" on the main colours; never closes
             Dialogs.keepOpen(dialog, DialogInterface.BUTTON_NEUTRAL, () -> {
                 if (customMode) {
@@ -194,6 +208,11 @@ public class ColorChooserDialog extends DialogFragment {
         adapter.notifyDataSetChanged();
     }
 
+    /** @return whether Done may give the colour chosen: in custom mode, only while the text typed is a colour */
+    static boolean canAccept(final boolean customMode, @NonNull final String hexText) {
+        return !customMode || (parseHex(hexText) != null);
+    }
+
     /** @return the colour of "#RRGGBB" or "RRGGBB", opaque; null if it is not one */
     @Nullable
     static Integer parseHex(@NonNull final String text) {
@@ -207,6 +226,8 @@ public class ColorChooserDialog extends DialogFragment {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_TOP, top);
         outState.putInt(STATE_COLOR, selected);
+        outState.putBoolean(STATE_CUSTOM, customMode);
+        if (customMode && (hexInput != null)) {outState.putString(STATE_HEX, hexInput.text());}
     }
 
     @Override

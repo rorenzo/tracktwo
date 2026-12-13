@@ -96,6 +96,14 @@ public class OrderablePlaylistSongAdapter
         this.touchHelper = touchHelper;
     }
 
+    @Override
+    public void swapDataSet(final List<? extends Song> dataSet) {
+        // The playlist read again (e.g. after a change of the media store) during a drag: the positions saved by the
+        // drag belong to the old list and would move another song of the playlist
+        if (touchHelper != null) {touchHelper.onDataSetReplaced();}
+        super.swapDataSet(dataSet);
+    }
+
     // ---- ReorderTouchHelper.Host (PB-048); position 0 is the header (OFFSET_ITEM)
 
     @Override

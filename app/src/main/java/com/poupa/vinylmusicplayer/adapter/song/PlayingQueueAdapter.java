@@ -75,14 +75,17 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
 
     @Override
     public long getItemId(int position) {
-        return MusicPlayerRemote.getIndexedSongAt(position).getUniqueId(); // use hashCode instead of song.id+song.index to ensure every song have a unique id
+        // From the list on screen, not from the queue of the service: during a drag the two differ, and a row bound
+        // meanwhile would take the id of another one, even of the dragged item (PB-048)
+        final Song song = dataSet.get(position);
+        return (song instanceof IndexedSong) ? ((IndexedSong) song).getUniqueId() : super.getItemId(position); // the unique id, not song.id: a song can be twice in the queue
     }
 
     @Override
     public void onBindViewHolder(@NonNull SongAdapter.ViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
 
-        PlayingSongDecorationUtil.decorate(this, holder, MusicPlayerRemote.getIndexedSongAt(position), activity);
+        PlayingSongDecorationUtil.decorate(this, holder, dataSet.get(position), activity); // the song on screen, see getItemId
 
         if (holder.imageText != null) {
             holder.imageText.setText(String.valueOf(position - current));
@@ -104,6 +107,7 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
     }
 
     public void swapDataSet(List<? extends Song> dataSet, int position) {
+        if (touchHelper != null) {touchHelper.onDataSetReplaced();} // a drag in progress must not commit positions of the old list
         this.dataSet = new ArrayList<>(dataSet); // see the constructor
         current = position;
         notifyDataSetChanged();
@@ -176,8 +180,18 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
 
     @Override
     public void onDragDone(final int from, final int to) {
+        // The song dropped is the one now at `to` on screen; the queue of the service may have changed with its update
+        // not here yet, so the song is found there by identity: `from` could now be another song
+        final int queueFrom = (to < dataSet.size()) ? indexInQueue(dataSet.get(to)) : -1;
         // The service sends the new queue, which replaces the list on screen
-        MusicPlayerRemote.moveSong(from, to);
+        if (queueFrom >= 0) {MusicPlayerRemote.moveSong(queueFrom, to);}
+    }
+
+    /** @return where a song of the list on screen is in the queue of the service, -1 if no longer there */
+    private static int indexInQueue(@NonNull final Song song) {
+        return (song instanceof IndexedSong)
+                ? IndexedSong.indexOfUniqueId(MusicPlayerRemote.getPlayingQueue(), ((IndexedSong) song).getUniqueId())
+                : -1;
     }
 
     @Override
@@ -188,14 +202,19 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
     @Override
     @SuppressWarnings("unchecked")
     public void onSwiped(@NonNull final RecyclerView.ViewHolder holder, final int position) {
-        final IndexedSong songToRemove = MusicPlayerRemote.getIndexedSongAt(position);
-        final boolean isPlayingSongToRemove = MusicPlayerRemote.isPlaying(songToRemove);
-        initializeSnackBar(this, position, activity, isPlayingSongToRemove);
-        setSongToRemove(songToRemove);
+        // The song swiped is the one on screen: found in the queue of the service by identity, since the queue may have
+        // changed with its update not here yet (by position, another song would be removed)
+        final int queuePosition = indexInQueue(dataSet.get(position));
+        if (queuePosition >= 0) {
+            final IndexedSong songToRemove = MusicPlayerRemote.getIndexedSongAt(queuePosition);
+            final boolean isPlayingSongToRemove = MusicPlayerRemote.isPlaying(songToRemove);
+            initializeSnackBar(this, dataSet.get(position).getTitle(), queuePosition, activity, isPlayingSongToRemove);
+            setSongToRemove(songToRemove);
+        }
         // Off the list on screen at once, then the service sends the queue without it
         ((List<Song>) dataSet).remove(position);
         notifyItemRemoved(position);
-        MusicPlayerRemote.removeFromQueue(position);
+        if (queuePosition >= 0) {MusicPlayerRemote.removeFromQueue(queuePosition);}
     }
 
     public class ViewHolder extends SongAdapter.ViewHolder {
@@ -241,7 +260,8 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
         }
     }
 
-    static void initializeSnackBar(final PlayingQueueAdapter adapter,final int position,
+    /** @param position where the song was in the queue of the service, for the undo */
+    static void initializeSnackBar(final PlayingQueueAdapter adapter, final String title, final int position,
                                           final AppCompatActivity activity,
                                           final boolean isPlayingSongToRemove) {
 
@@ -255,7 +275,7 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
 
         songTitle.setSingleLine();
         songTitle.setEllipsize(TextUtils.TruncateAt.END);
-        songTitle.setText(adapter.dataSet.get(position).getTitle() + " " + snackBarTitle);
+        songTitle.setText(title + " " + snackBarTitle);
 
         Integer color = getBackgroundColor(activity);
         if (color == null) {
@@ -266,11 +286,14 @@ public class PlayingQueueAdapter extends SongAdapter implements ReorderTouchHelp
             }
         }
         snackbar.setAction(R.string.snack_bar_action_undo, v -> {
-            MusicPlayerRemote.addSongBackTo(position, adapter.getSongToRemove());
+            // The queue may have been shortened, replaced or cleared while the snackbar stayed: the song goes back
+            // where it was, or at the end of a shorter queue (as StaticPlayingQueue.addSongBackTo, which also checks)
+            final int at = Math.min(position, MusicPlayerRemote.getPlayingQueue().size());
+            MusicPlayerRemote.addSongBackTo(at, adapter.getSongToRemove());
             //If playing and currently playing song is removed, then added back, then play it at
             //current song progress
             if (isPlayingSongToRemove) {
-                MusicPlayerRemote.playSongAt(position, false);
+                MusicPlayerRemote.playSongAt(at, false);
             }
         })
         .setActionTextColor(color)

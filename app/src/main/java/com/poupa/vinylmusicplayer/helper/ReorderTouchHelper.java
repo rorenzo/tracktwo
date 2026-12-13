@@ -15,6 +15,9 @@ import androidx.recyclerview.widget.RecyclerView;
  * As before: a drag starts only from a handle of the item (no long press, which opens the selection); while
  * dragging, the item moves only in the list on screen, and the move is committed once, when the item is dropped;
  * a swipe can be refused depending on where the finger went down (the scrolling title of the queue).
+ *
+ * The list on screen may be replaced during a drag (the service sends its queue, the playlist is read again): the
+ * adapter then calls {@link #onDataSetReplaced()}, and the drag goes on from where its item is in the new list.
  */
 public final class ReorderTouchHelper extends ItemTouchHelper.Callback {
     /** What the list allows and does */
@@ -101,10 +104,26 @@ public final class ReorderTouchHelper extends ItemTouchHelper.Callback {
         final int from = holder.getBindingAdapterPosition();
         final int to = target.getBindingAdapterPosition();
         if ((from == RecyclerView.NO_POSITION) || (to == RecyclerView.NO_POSITION) || !host.canDropAt(to)) {return false;}
+        moved(from, to);
+        return true;
+    }
+
+    /** One step of a drag, between two positions of the list on screen (package-private for the tests) */
+    void moved(final int from, final int to) {
         if (dragFrom == RecyclerView.NO_POSITION) {dragFrom = from;}
         dragTo = to;
         host.onDragMove(from, to);
-        return true;
+    }
+
+    /**
+     * The adapter replaced its list (e.g. with the queue sent by the service): the positions saved by a drag in
+     * progress belong to the old list, and committing them would move another item. The drag goes on from where
+     * its item is in the new list (the next {@link #onMove} sets the start again); what it moved before is not
+     * committed, since the new list does not have it.
+     */
+    public void onDataSetReplaced() {
+        dragFrom = RecyclerView.NO_POSITION;
+        dragTo = RecyclerView.NO_POSITION;
     }
 
     @Override
@@ -116,6 +135,10 @@ public final class ReorderTouchHelper extends ItemTouchHelper.Callback {
     @Override
     public void onSelectedChanged(final RecyclerView.ViewHolder holder, final int actionState) {
         super.onSelectedChanged(holder, actionState);
+        // A drag ends here, at the drop, with the finger up or cancelled: ItemTouchHelper handles both alike, and the
+        // item is already where onMove put it on screen. Not in clearView, which comes only after the animation that
+        // settles the item: meanwhile a new drag could start, or a new list arrive, and mix with this one
+        commitDrag();
         final boolean nowSwiping = actionState == ItemTouchHelper.ACTION_STATE_SWIPE;
         if (nowSwiping != swiping) {
             swiping = nowSwiping;
@@ -130,6 +153,9 @@ public final class ReorderTouchHelper extends ItemTouchHelper.Callback {
             swiping = false;
             host.onSwipeStateChanged(false);
         }
+    }
+
+    private void commitDrag() {
         if ((dragFrom != RecyclerView.NO_POSITION) && (dragFrom != dragTo)) {
             host.onDragDone(dragFrom, dragTo);
         }
