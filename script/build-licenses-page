@@ -88,7 +88,9 @@ function known_licensed_library()
       ;;
   esac
 }
-cat "${licensed_dependencies}" | while read -r line; do
+# The CSV has no newline after its last line, which `read` alone would skip (it dropped kotlin-stdlib);
+# a redirect, not a pipe, so that `exit 1` stops the script and not only a subshell
+while read -r line || [ -n "${line}" ]; do
   IFS=';' read -r -a tokens <<< "${line}"
 
   dep_name="${tokens[0]}"
@@ -107,7 +109,7 @@ cat "${licensed_dependencies}" | while read -r line; do
     fi
   fi
   echo "${line}" >> "${all_licenses}"
-done
+done < "${licensed_dependencies}"
 
 # ---- Now build the license page
 licenses_md="app/src/main/assets/LICENSES.md"

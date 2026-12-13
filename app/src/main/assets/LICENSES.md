@@ -216,3 +216,10 @@ Core of commonmark-java (a library for parsing Markdown to an AST, modifying the
  - [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause)
 
 ---
+## org.jetbrains.kotlin.kotlin-stdlib - Kotlin Stdlib
+
+Kotlin Standard Library
+
+ - [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
