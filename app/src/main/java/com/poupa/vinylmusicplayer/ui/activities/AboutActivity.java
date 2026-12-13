@@ -249,9 +249,12 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
         } else if (v == layoutBinding.content.cardSupportDevelopment.authorGithub) {
             openUrl("https://github.com/rorenzo");
         } else if (v == layoutBinding.content.cardSupportDevelopment.buyMeBeer) {
-            openUrl("https://paypal.me/roreapak");
+            // PayPal.me page of the developer: no e-mail address in the link, no amount preset (PB-057)
+            openUrl(PAYPAL_ME);
         }
     }
+
+    private static final String PAYPAL_ME = "https://paypal.me/roreapak";
 
     private void openUrl(final String url) {
         final Intent i = new Intent(Intent.ACTION_VIEW);

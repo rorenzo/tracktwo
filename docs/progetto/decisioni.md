@@ -2,7 +2,7 @@
 
 Registro unico delle decisioni (processo comune §5.6): prima le aperte, poi le prese, superate o annullate. Nessuna si cancella. DEC-001…DEC-011 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
-Ultimo assegnato: DEC-026
+Ultimo assegnato: DEC-027
 
 ## Aperte
 
@@ -43,6 +43,15 @@ Prossimo passo: confermare con la revisione indipendente.
 Elementi toccati: PB-001
 
 ## Prese
+
+### DEC-027 · Nessun indirizzo e-mail né percorso locale nel repository pubblico
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: dopo DEC-025 l'indirizzo e-mail del PO restava nel link PayPal (README, pulsante Sponsor di GitHub, schermata Informazioni) e come autore di ogni commit; quattro commit vecchi contenevano percorsi della postazione di sviluppo.
+Opzioni e impatti: (1) lasciare tutto: nessun lavoro, indirizzo e percorsi pubblici; (2) link PayPal.me senza indirizzo, autore dei commit con l'indirizzo anonimo di GitHub, storia riscritta di nuovo senza indirizzo e percorsi: tutti gli identificativi cambiano un'altra volta (tabella in `docs/archivio/storia-riscritta-dec025.md`) e serve un altro push forzato.
+Decisione e motivo: (2). Il PO, 13/12/2026: «riscrivi la storia con l'indirizzo anonimo di GitHub https://paypal.me/roreapak». Le citazioni dei commit nei documenti e nei rapporti seguono gli identificativi nuovi; il contenuto del codice di ogni commit resta lo stesso, salvo il link PayPal.
+Elementi toccati: PB-050, PB-057
 
 ### DEC-026 · Album scritti in due modi riuniti; nessuna scritta «prova»; Vi-Traccia
 

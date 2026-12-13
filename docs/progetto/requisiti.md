@@ -409,7 +409,7 @@ Fonte: richiesta del PO del 13/12/2026
 Specifica: SPEC-UI-03
 Verifica: VER-001, VER-002, VER-010, VER-019
 
-La schermata Informazioni mostra nome e motto senza tagli, una descrizione breve leggibile, origine e licenza separate e un elenco dei miglioramenti rispetto a Vinyl. Il profilo di rorenzo ha un'icona GitHub; l'azione «Buy me a beer» con icona apre PayPal per l'indirizzo indicato dal PO, senza importo preimpostato e senza avviare pagamenti nell'app. Il medesimo link di sostegno è nel README e nel pulsante di finanziamento GitHub. I testi si adattano a schermi stretti e caratteri grandi; testo e icone delle azioni restano leggibili nei temi dell’app. Accettazione: link corretti e nessun testo troncato nei blocchi descrittivi; crediti e licenza di Vinyl restano presenti.
+La schermata Informazioni mostra nome e motto senza tagli, una descrizione breve leggibile, origine e licenza separate e un elenco dei miglioramenti rispetto a Vinyl. Il profilo di rorenzo ha un'icona GitHub; l'azione «Buy me a beer» con icona apre la pagina PayPal.me indicata dal PO, senza indirizzo e-mail nel link, senza importo preimpostato e senza avviare pagamenti nell'app. Il medesimo link di sostegno è nel README e nel pulsante di finanziamento GitHub. I testi si adattano a schermi stretti e caratteri grandi; testo e icone delle azioni restano leggibili nei temi dell’app. Accettazione: link corretti e nessun testo troncato nei blocchi descrittivi; crediti e licenza di Vinyl restano presenti.
 
 #### PB-058 · Cataloghi esterni e ricerca vocale in Android Auto
 
