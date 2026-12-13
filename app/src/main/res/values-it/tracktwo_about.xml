@@ -9,6 +9,7 @@
     <string name="about_buy_beer">Buy me a beer</string>
     <string name="about_support_paypal">Sostieni lo sviluppo di TrackTwo con PayPal.</string>
     <string name="about_browser_unavailable">Nessuna app disponibile per aprire il collegamento.</string>
+    <string name="vito_vitraccia_summary">Per Vi-Traccia, il servizio di streaming a cui TrackTwo si collega per la tua musica online.</string>
     <string-array name="credits_vinyl_improvements">
         <item>Streaming Vitraccia e Subsonic, con il brano successivo già in cache.</item>
         <item>Ricerca e avvio vocale dei brani, anche in Android Auto.</item>

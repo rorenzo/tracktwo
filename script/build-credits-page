@@ -4,6 +4,7 @@
 # Fetch the list of maintainers/contributors of Vinyl Music Player from Github,
 # and render it in a HTML page to be included in the about dialog.
 # TrackTwo comes first with its author; Vinyl Music Player follows as the original project (PB-004, GPLv3).
+# The special thanks open with Vito, author of Vi-Traccia; no link, the instance is private.
 
 # to use: run this shell script from root of android project (before hand, `jq` and `gh` need to be installed in our system - be careful, gh need to be run once before to configure it properly)
 # With SKIP_FETCH=1 the page is rebuilt from the CSV files already in the assets, without network.
@@ -197,6 +198,13 @@ CONTRIBUTORS_EPILOGUE
   cat << SPECIAL_THANKS
     <hr/>
     <h4>%{@string/special_thanks_to}</h4>
+    <div class="big_link">
+      <a>
+        <p class="without_img"><span>%{@string/vito_vitraccia}</span></p>
+      </a>
+      <p>%{@string/vito_vitraccia_summary}</p>
+    </div>
+    <hr/>
     <div class="big_link">
       <a href="https://github.com/kabouzeid">
         <img src="https://avatars.githubusercontent.com/u/7303830?v=4" alt="kabouzeid"/>

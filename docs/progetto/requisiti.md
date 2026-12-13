@@ -47,7 +47,7 @@ Fonte: licenza GPLv3 del progetto originale; richiesta del PO del 08/12/2026; se
 Specifica: SPEC-UI-03
 Verifica: VER-002, VER-010, VER-019
 
-README e schermata Informazioni dicono che TrackTwo nasce come fork di Vinyl Music Player (con il link al progetto e agli autori), che è modificata dall'08/12/2026 ed evolve per conto proprio, e che è distribuita con licenza GPLv3 con il link al sorgente di TrackTwo. Nei crediti TrackTwo e il suo autore vengono prima; manutentori e contributori di Vinyl sono nominati come quelli del progetto d'origine; l'elenco delle licenze comincia con TrackTwo. `LICENSE.txt` e gli avvisi di copyright esistenti restano. Accettazione: l'ispezione trova gli avvisi nel repository e nell'app, e nessun testo presenta le persone di Vinyl come autori di TrackTwo.
+README e schermata Informazioni dicono che TrackTwo nasce come fork di Vinyl Music Player (con il link al progetto e agli autori), che è modificata dall'08/12/2026 ed evolve per conto proprio, e che è distribuita con licenza GPLv3 con il link al sorgente di TrackTwo. Nei crediti TrackTwo e il suo autore vengono prima; manutentori e contributori di Vinyl sono nominati come quelli del progetto d'origine; i ringraziamenti speciali cominciano con Vito, autore di Vi-Traccia (richiesta del PO del 13/12/2026); l'elenco delle licenze comincia con TrackTwo. `LICENSE.txt` e gli avvisi di copyright esistenti restano. Accettazione: l'ispezione trova gli avvisi nel repository e nell'app, e nessun testo presenta le persone di Vinyl come autori di TrackTwo.
 
 Note:
 - corretto il 12/12/2026 (`ae0e930e`) dopo la segnalazione del PO: i crediti presentavano i manutentori di Vinyl come quelli dell'app.

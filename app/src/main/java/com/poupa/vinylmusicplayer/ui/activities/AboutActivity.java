@@ -180,6 +180,8 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
                     .replace("%{@string/credits_vinyl_contributors}", getResources().getString(R.string.credits_vinyl_contributors))
                     .replace("%{@string/label_other_contributors}", getResources().getString(R.string.label_other_contributors))
                     .replace("%{@string/special_thanks_to}", getResources().getString(R.string.special_thanks_to))
+                    .replace("%{@string/vito_vitraccia}", getResources().getString(R.string.vito_vitraccia))
+                    .replace("%{@string/vito_vitraccia_summary}", getResources().getString(R.string.vito_vitraccia_summary))
                     .replace("%{@string/karim_abou_zeid}", getResources().getString(R.string.karim_abou_zeid))
                     .replace("%{@string/karim_abou_zeid_summary}", getResources().getString(R.string.karim_abou_zeid_summary))
                     .replace("%{@string/aidan_follestad}", getResources().getString(R.string.aidan_follestad))
