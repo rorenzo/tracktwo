@@ -48,7 +48,7 @@ public final class VitracciaManager {
     public synchronized Session session() throws IOException {
         if (session == null) {
             VitracciaVault.Config config = vault.load();
-            if (config == null) {throw new IOException("Configura il servizio di streaming nelle impostazioni del telefono.");}
+            if (config == null) {throw new IOException("Configura il servizio di streaming in Impostazioni › Servizi online.");}
             session = new Session(config, new File(context.getCacheDir(), "vitraccia/" + config.profile));
         }
         return session;
