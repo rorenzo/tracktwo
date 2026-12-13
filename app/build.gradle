@@ -188,7 +188,7 @@ dependencies {
 
     implementation libs.commonmark
 
-    implementation libs.jaudiotagger
+    implementation libs.taglib // TagLib, in place of jaudiotagger (PB-048)
 
     testImplementation libs.junit
 

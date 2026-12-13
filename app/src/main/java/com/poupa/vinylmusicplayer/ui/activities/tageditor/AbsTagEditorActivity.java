@@ -37,7 +37,8 @@ import com.kabouzeid.appthemehelper.util.ColorUtil;
 import com.kabouzeid.appthemehelper.util.TintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.discog.Discography;
-import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
+import com.poupa.vinylmusicplayer.discog.tagging.FieldKey;
+import com.poupa.vinylmusicplayer.discog.tagging.TagValues;
 import com.poupa.vinylmusicplayer.misc.ScrollOffsets;
 import com.poupa.vinylmusicplayer.misc.DialogAsyncTask;
 import com.poupa.vinylmusicplayer.misc.UpdateToastMediaScannerCompletionListener;
@@ -45,20 +46,12 @@ import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsBaseActivity;
 import com.poupa.vinylmusicplayer.ui.activities.saf.SAFGuideActivity;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
-import com.poupa.vinylmusicplayer.util.AutoDeleteTempFile;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.SAFUtil;
 import com.poupa.vinylmusicplayer.util.SafeToast;
 import com.poupa.vinylmusicplayer.util.Util;
 
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.tag.FieldKey;
-import org.jaudiotagger.tag.Tag;
-import org.jaudiotagger.tag.images.Artwork;
-import org.jaudiotagger.tag.images.ArtworkFactory;
-
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.ByteArrayOutputStream;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -421,61 +414,22 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
             try {
                 final LoadingInfo info = params[0];
 
-                Artwork artwork = null;
+                // The new cover as PNG, the format jaudiotagger got from the temporary file (PB-048)
+                byte[] artwork = null;
                 if (info.artworkInfo != null && info.artworkInfo.artwork != null) {
-                    try (AutoDeleteTempFile albumArtFile = AutoDeleteTempFile.create(null, "png")){
-                        info.artworkInfo.artwork.compress(Bitmap.CompressFormat.PNG, 0, new FileOutputStream(albumArtFile.get().getCanonicalFile()));
-                        artwork = ArtworkFactory.createArtworkFromFile(albumArtFile.get());
-                    } catch (IOException e) {
-                        OopsHandler.collectStackTrace(e);
+                    final ByteArrayOutputStream png = new ByteArrayOutputStream();
+                    if (info.artworkInfo.artwork.compress(Bitmap.CompressFormat.PNG, 0, png)) {
+                        artwork = png.toByteArray();
                     }
                 }
+                // No artwork info: cover untouched; artwork null: cover removed; otherwise replaced if compressed
+                final boolean replaceCover = info.artworkInfo != null && (info.artworkInfo.artwork == null || artwork != null);
 
                 int counter = 0;
                 for (Song song : info.songs) {
                     publishProgress(++counter, info.songs.size());
-                    try (AutoCloseAudioFile audioFile = SAFUtil.loadReadWriteableAudioFile(activity.get(), song)) {
-                        final Tag tag = audioFile.get().getTagOrCreateAndSetDefault();
-
-                        if (info.fieldKeyValueMap != null) {
-                            for (final Map.Entry<FieldKey, String> entry : info.fieldKeyValueMap.entrySet()) {
-                                try {
-                                    if (entry.getValue().trim().isEmpty()) {
-                                        tag.deleteField(entry.getKey());
-                                    }
-                                    else if (entry.getKey() == FieldKey.ARTIST || entry.getKey() == FieldKey.ALBUM_ARTIST) {
-                                        tag.deleteField(entry.getKey());
-                                        final List<String> values = MultiValuesTagUtil.tagEditorSplit(entry.getValue());
-                                        for (final String value : values) {
-                                            tag.addField(entry.getKey(), value);
-                                        }
-                                    }
-                                    else if (entry.getKey() == FieldKey.GENRE) {
-                                        final List<String> values = MultiValuesTagUtil.tagEditorSplit(entry.getValue());
-                                        tag.setField(entry.getKey(), MultiValuesTagUtil.merge(values));
-                                    }
-                                    else {
-                                        tag.setField(entry.getKey(), entry.getValue().trim());
-                                    }
-                                } catch (Exception e) {
-                                    OopsHandler.collectStackTrace(e);
-                                }
-                            }
-                        }
-
-                        if (info.artworkInfo != null) {
-                            if (info.artworkInfo.artwork == null) {
-                                tag.deleteArtworkField();
-                            } else if (artwork != null) {
-                                tag.deleteArtworkField();
-                                tag.setField(artwork);
-                            }
-                        }
-
-                        SAFUtil.write(activity.get(), audioFile, song);
-                    } catch (@NonNull Exception | NoSuchMethodError | VerifyError e) {
-                        OopsHandler.collectStackTrace(e);
-                    }
+                    // TagLib through MediaStore; rules of the fields in TagValues.edited, failures shown by SAFUtil
+                    SAFUtil.write(activity.get(), song, info.fieldKeyValueMap, replaceCover, artwork);
                 }
 
                 Collection<String> paths = new ArrayList<>();
@@ -571,88 +525,51 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
         return SAFUtil.loadReadOnlyAudioFile(this, song);
     }
 
+    // Values shown by the editors, as read by TagLib (PB-048; rules in TagValues.editorText); null when the file
+    // could not be read
+
     @Nullable
-    static String getSongTitle(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.TITLE);
-        } catch (Exception e) {
-            return null;
-        }
+    static String getSongTitle(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.TITLE);
     }
 
     @Nullable
-    static String getAlbumTitle(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.ALBUM);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getAlbumTitle(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.ALBUM);
     }
 
     @Nullable
-    static String getArtistName(@NonNull final AudioFile audio) {
-        try {
-            List<String> tags = audio.getTagOrCreateAndSetDefault().getAll(FieldKey.ARTIST);
-            return MultiValuesTagUtil.tagEditorMerge(tags);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getArtistName(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.ARTIST);
     }
 
     @Nullable
-    static String getAlbumArtistName(@NonNull final AudioFile audio) {
-        try {
-            List<String> tags = audio.getTagOrCreateAndSetDefault().getAll(FieldKey.ALBUM_ARTIST);
-            return MultiValuesTagUtil.tagEditorMerge(tags);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getAlbumArtistName(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.ALBUM_ARTIST);
     }
 
     @Nullable
-    static String getGenreName(@NonNull final AudioFile audio) {
-        try {
-            String tag = audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.GENRE);
-            List<String> genres = MultiValuesTagUtil.split(tag);
-            return MultiValuesTagUtil.tagEditorMerge(genres);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getGenreName(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.GENRE);
     }
 
     @Nullable
-    static String getSongYear(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.YEAR);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getSongYear(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.YEAR);
     }
 
     @Nullable
-    static String getDiscNumber(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.DISC_NO);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getDiscNumber(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.DISC_NO);
     }
 
     @Nullable
-    static String getTrackNumber(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.TRACK);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getTrackNumber(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.TRACK);
     }
 
     @Nullable
-    static String getLyrics(@NonNull final AudioFile audio) {
-        try {
-            return audio.getTagOrCreateAndSetDefault().getFirst(FieldKey.LYRICS);
-        } catch (Exception ignored) {
-            return null;
-        }
+    static String getLyrics(@Nullable final TagValues tags) {
+        return (tags == null) ? null : tags.editorText(FieldKey.LYRICS);
     }
 }

@@ -25,6 +25,7 @@ import com.kabouzeid.appthemehelper.util.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.musicinfo.MusicInfoRepository;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivityAlbumTagEditorBinding;
+import com.poupa.vinylmusicplayer.discog.tagging.FieldKey;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylSimpleTarget;
 import com.poupa.vinylmusicplayer.glide.palette.BitmapPaletteWrapper;
@@ -36,8 +37,6 @@ import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.SafeToast;
 import com.poupa.vinylmusicplayer.util.VinylMusicPlayerColorUtil;
-
-import org.jaudiotagger.tag.FieldKey;
 
 import java.util.EnumMap;
 import java.util.List;

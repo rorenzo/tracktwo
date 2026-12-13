@@ -29,8 +29,6 @@ import com.poupa.vinylmusicplayer.musicinfo.TrackInfo;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.SAFUtil;
 
-import org.jaudiotagger.audio.AudioHeader;
-
 import java.io.File;
 import java.util.Date;
 import java.util.Locale;
@@ -116,7 +114,8 @@ public class SongDetailDialog extends DialogFragment {
         }
 
         try (AutoCloseAudioFile audioFile = SAFUtil.loadReadOnlyAudioFile(context, song)) {
-            AudioHeader audioHeader = audioFile.get().getAudioHeader();
+            // Read by TagLib (PB-048); a file it cannot read gives the dashes below
+            final AutoCloseAudioFile.AudioHeader audioHeader = Objects.requireNonNull(Objects.requireNonNull(audioFile).getAudioHeader());
 
             htmlBuilder.appendLine(R.string.label_file_format, audioHeader.getFormat())
                     .appendLine(R.string.label_bit_rate, audioHeader.getBitRate(), " kb/s")

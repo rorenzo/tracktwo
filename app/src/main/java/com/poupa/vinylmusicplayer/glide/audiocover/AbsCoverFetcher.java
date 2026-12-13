@@ -28,9 +28,6 @@ import com.poupa.vinylmusicplayer.util.OopsHandler;
 import com.poupa.vinylmusicplayer.util.SAFUtil;
 import com.poupa.vinylmusicplayer.util.Util;
 
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.tag.images.Artwork;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -64,7 +61,7 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
         try (final AutoCloseAudioFile audio = SAFUtil.loadReadOnlyAudioFile(App.getStaticContext(), song)) {
             if (audio == null) {return null;}
 
-            stream = loadCoverFromAudioTags(audio.get());
+            stream = loadCoverFromAudioTags(audio);
             return stream;
         } catch (final Exception e) {
             OopsHandler.collectStackTrace(e);
@@ -74,8 +71,7 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
 
     @Nullable
     InputStream loadCoverFromAudioTags(@NonNull final File file) {
-        try {
-            final AudioFile audio = SAFUtil.loadAudioFile(file);
+        try (final AutoCloseAudioFile audio = SAFUtil.loadReadOnlyAudioFile(file)) {
             if (audio == null) {return null;}
 
             stream = loadCoverFromAudioTags(audio);
@@ -86,11 +82,11 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
         return null;
     }
 
+    /** Embedded cover read by TagLib (PB-048): the image bytes are copied out, so the file can be closed at once */
     @Nullable
-    private static InputStream loadCoverFromAudioTags(@NonNull final AudioFile audio) {
-        final Artwork art = audio.getTag().getFirstArtwork();
-        if (art != null) {
-            final byte[] imageData = art.getBinaryData();
+    private static InputStream loadCoverFromAudioTags(@NonNull final AutoCloseAudioFile audio) {
+        final byte[] imageData = audio.getFrontCover();
+        if (imageData != null) {
             return new ByteArrayInputStream(imageData);
         }
         return null;

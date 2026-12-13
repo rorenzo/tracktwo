@@ -1,207 +1,144 @@
 package com.poupa.vinylmusicplayer.discog.tagging;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.tag.Tag;
-import org.jaudiotagger.tag.TagField;
-import org.jaudiotagger.tag.flac.FlacTag;
-import org.jaudiotagger.tag.mp4.Mp4Tag;
-import org.jaudiotagger.tag.vorbiscomment.VorbisCommentTag;
-
-import java.io.IOException;
-import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * ReplayGain values of a song: from the tags, otherwise from the LAME header of an MP3 file.
+ *
+ * With TagLib (PB-048) the tags arrive as one property map whatever the format: Vorbis comments and APE items keep
+ * their names, ID3v2 TXXX frames become their description in upper case, MP4 "----:com.apple.iTunes:" atoms their
+ * name without the prefix. The four Vorbis names therefore cover what jaudiotagger read in three ways (Vorbis
+ * fields, iTunes atoms, TXXX frames); the iTunes names with the prefix stay as a fallback, in case a version of
+ * TagLib keeps the prefix. Pure: tested on the JVM.
+ */
 public class ReplayGainTagExtractor {
   // Normalize all tags using the Vorbis ones
-  private static final String REPLAYGAIN_TRACK_GAIN = "REPLAYGAIN_TRACK_GAIN";
-  private static final String REPLAYGAIN_ALBUM_GAIN = "REPLAYGAIN_ALBUM_GAIN";
-  private static final String REPLAYGAIN_TRACK_PEAK = "REPLAYGAIN_TRACK_PEAK";
-  private static final String REPLAYGAIN_ALBUM_PEAK = "REPLAYGAIN_ALBUM_PEAK";
+  static final String REPLAYGAIN_TRACK_GAIN = "REPLAYGAIN_TRACK_GAIN";
+  static final String REPLAYGAIN_ALBUM_GAIN = "REPLAYGAIN_ALBUM_GAIN";
+  static final String REPLAYGAIN_TRACK_PEAK = "REPLAYGAIN_TRACK_PEAK";
+  static final String REPLAYGAIN_ALBUM_PEAK = "REPLAYGAIN_ALBUM_PEAK";
+  private static final String[] NAMES = {REPLAYGAIN_TRACK_GAIN, REPLAYGAIN_ALBUM_GAIN, REPLAYGAIN_TRACK_PEAK, REPLAYGAIN_ALBUM_PEAK};
+  /** Prefix of the iTunes freeform atoms, in upper case as the keys of TagLib's property map */
+  private static final String ITUNES_PREFIX = "----:COM.APPLE.ITUNES:";
+
+  /** Bytes of the start of a file needed by {@link #parseLameHeader} */
+  public static final int LAME_HEADER_END = 0xAF;
 
   public static class ReplayGainValues {float track = 0; float album = 0; float peakTrack = 1.0f; float peakAlbum = 1.0f;}
 
-  static ReplayGainValues setReplayGainValues(@NonNull final AudioFile file) {
-    Map<String, Float> tags = null;
-
-    try {
-      Tag tag = file.getTag();
-
-      if (tag instanceof VorbisCommentTag || tag instanceof FlacTag) {
-        tags = parseTags(tag);
-      } else if (tag instanceof Mp4Tag) {
-        tags = parseMp4Tags(tag);
-      } else {
-        tags = parseId3Tags(tag, file);
-      }
-    } catch (Exception e) {
-      e.printStackTrace();
-    }
-
+  /** @return the values found, with the defaults (gain 0 dB, peak 1) for the missing ones */
+  @NonNull
+  static ReplayGainValues toValues(@NonNull final Map<String, Float> tags) {
     ReplayGainValues result = new ReplayGainValues();
-    if (tags != null && !tags.isEmpty()) {
-      if (tags.containsKey(REPLAYGAIN_TRACK_GAIN)) {
-        result.track = tags.get(REPLAYGAIN_TRACK_GAIN);
-      }
-      if (tags.containsKey(REPLAYGAIN_TRACK_PEAK)) {
-        result.peakTrack = tags.get(REPLAYGAIN_TRACK_PEAK);
-      }
-      if (tags.containsKey(REPLAYGAIN_ALBUM_GAIN)) {
-        result.album = tags.get(REPLAYGAIN_ALBUM_GAIN);
-      }
-      if (tags.containsKey(REPLAYGAIN_ALBUM_PEAK)) {
-        result.peakAlbum = tags.get(REPLAYGAIN_ALBUM_PEAK);
-      }
+    if (tags.containsKey(REPLAYGAIN_TRACK_GAIN)) {
+      result.track = tags.get(REPLAYGAIN_TRACK_GAIN);
+    }
+    if (tags.containsKey(REPLAYGAIN_TRACK_PEAK)) {
+      result.peakTrack = tags.get(REPLAYGAIN_TRACK_PEAK);
+    }
+    if (tags.containsKey(REPLAYGAIN_ALBUM_GAIN)) {
+      result.album = tags.get(REPLAYGAIN_ALBUM_GAIN);
+    }
+    if (tags.containsKey(REPLAYGAIN_ALBUM_PEAK)) {
+      result.peakAlbum = tags.get(REPLAYGAIN_ALBUM_PEAK);
     }
     return result;
   }
 
-  private static Map<String, Float> parseId3Tags(Tag tag, @NonNull final AudioFile file) throws Exception {
-    String id = null;
-
-    if (tag.hasField("TXXX")) {
-      id = "TXXX";
-    } else if (tag.hasField("RGAD")) {    // may support legacy metadata formats: RGAD, RVA2
-      id = "RGAD";
-    } else if (tag.hasField("RVA2")) {
-      id = "RVA2";
+  /**
+   * @return the ReplayGain values in the tags, by Vorbis name; a value that is not a number counts as 0, as before
+   * (a field present but unreadable is still a field: it does not send the search on to the LAME header)
+   */
+  @NonNull
+  static Map<String, Float> parseTags(@NonNull final TagValues tags) {
+    Map<String, Float> result = new HashMap<>();
+    for (final String name : NAMES) {
+      String value = tags.first(name);
+      if (value == null) {value = tags.first(ITUNES_PREFIX + name);}
+      if (value != null) {result.put(name, parseFloat(value));}
     }
-
-    if (id == null) return parseLameHeader(file);
-
-    Map<String, Float> tags = new HashMap<>();
-
-    for (TagField field : tag.getFields(id)) {
-      String[] data = field.toString().split(";");
-
-      data[0] = data[0].substring(13, data[0].length() - 1).toUpperCase();
-
-      if (data[0].equals("TRACK")) {data[0] = REPLAYGAIN_TRACK_GAIN;}
-      else if (data[0].equals("ALBUM")) {data[0] = REPLAYGAIN_ALBUM_GAIN;}
-
-      tags.put(data[0], parseFloat(data[1]));
-    }
-
-    return tags;
+    return result;
   }
 
-  private static Map<String, Float> parseTags(Tag tag) {
+  /**
+   * ReplayGain in the LAME header of an MP3 file without ID3v2 tag: the Xing or Info frame right at the start
+   * (MPEG-1 stereo, the header at 0x24) and the LAME extension after the table of contents.
+   * Method taken from adrian-bl/bastp library; offsets as per http://gabriel.mp3-tech.org/mp3infotag.html:
+   * peak at 0xA7 (4 bytes), radio (track) gain at 0xAB and audiophile (album) gain at 0xAD (2 bytes each, name
+   * code in the top 3 bits, sign at 0x0200, 9 bits of tenths of dB).
+   *
+   * Two differences from the code before TagLib, which read the gains 8 bytes too far (it reused a 12-byte buffer
+   * after the peak, so random bytes could pass as a gain) and checked the album name code on the track field:
+   * the offsets are now those of the format, and the format flags must announce frames, bytes, table and quality,
+   * the fields that sit before the extension. The peak is read as before, as a 32-bit float.
+   *
+   * @param head the first {@link #LAME_HEADER_END} bytes of the file at least
+   */
+  @NonNull
+  static Map<String, Float> parseLameHeader(@Nullable final byte[] head) {
     Map<String, Float> tags = new HashMap<>();
+    if (head == null || head.length < LAME_HEADER_END) {return tags;}
+    // An MPEG audio frame must start the file: with an ID3v2 tag first, 0x24 is inside the tag
+    if (b2u(head[0]) != 0xFF || (b2u(head[1]) & 0xE0) != 0xE0) {return tags;}
 
-    if (tag.hasField(REPLAYGAIN_TRACK_GAIN)) {
-      tags.put(REPLAYGAIN_TRACK_GAIN, parseFloat(tag.getFirst(REPLAYGAIN_TRACK_GAIN)));
-    }
-    if (tag.hasField(REPLAYGAIN_TRACK_PEAK)) {
-      tags.put(REPLAYGAIN_TRACK_PEAK, parseFloat(tag.getFirst(REPLAYGAIN_TRACK_PEAK)));
-    }
-    if (tag.hasField(REPLAYGAIN_ALBUM_GAIN)) {
-      tags.put(REPLAYGAIN_ALBUM_GAIN, parseFloat(tag.getFirst(REPLAYGAIN_ALBUM_GAIN)));
-    }
-    if (tag.hasField(REPLAYGAIN_ALBUM_PEAK)) {
-      tags.put(REPLAYGAIN_ALBUM_PEAK, parseFloat(tag.getFirst(REPLAYGAIN_ALBUM_PEAK)));
-    }
+    final String lameMark = new String(head, 0x24, 4, StandardCharsets.ISO_8859_1);
+    if (!lameMark.equals("Info") && !lameMark.equals("Xing")) {return tags;}
+    final int allFields = 0x0F; // frames, bytes, table of contents, quality: 120 bytes before the extension
+    if ((b2be32(head, 0x28) & allFields) != allFields) {return tags;}
 
-    return tags;
-  }
-
-  private static Map<String, Float> parseMp4Tags(Tag tag) {
-    Map<String, Float> tags = parseTags(tag);
-
-    final String ITUNES_PREFIX = "----:com.apple.iTunes:";
-    if (!tags.containsKey(REPLAYGAIN_TRACK_GAIN) && tag.hasField(ITUNES_PREFIX + REPLAYGAIN_TRACK_GAIN)) {
-      tags.put(REPLAYGAIN_TRACK_GAIN, parseFloat(tag.getFirst(ITUNES_PREFIX + REPLAYGAIN_TRACK_GAIN)));
-    }
-    if (!tags.containsKey(REPLAYGAIN_TRACK_PEAK) && tag.hasField(ITUNES_PREFIX + REPLAYGAIN_TRACK_PEAK)) {
-      tags.put(REPLAYGAIN_TRACK_PEAK, parseFloat(tag.getFirst(ITUNES_PREFIX + REPLAYGAIN_TRACK_PEAK)));
-    }
-
-    if (!tags.containsKey(REPLAYGAIN_ALBUM_GAIN) && tag.hasField(ITUNES_PREFIX + REPLAYGAIN_ALBUM_GAIN)) {
-      tags.put(REPLAYGAIN_ALBUM_GAIN, parseFloat(tag.getFirst(ITUNES_PREFIX + REPLAYGAIN_ALBUM_GAIN)));
-    }
-    if (!tags.containsKey(REPLAYGAIN_ALBUM_PEAK) && tag.hasField(ITUNES_PREFIX + REPLAYGAIN_ALBUM_PEAK)) {
-      tags.put(REPLAYGAIN_ALBUM_PEAK, parseFloat(tag.getFirst(ITUNES_PREFIX + REPLAYGAIN_ALBUM_PEAK)));
-    }
-
-    return tags;
-  }
-
-  private static Map<String, Float> parseLameHeader(@NonNull final AudioFile file) throws IOException {
-    // Method taken from adrian-bl/bastp library
-    // Peak values are as per http://gabriel.mp3-tech.org/mp3infotag.html
-    Map<String, Float> tags = new HashMap<>();
-    RandomAccessFile s = new RandomAccessFile(file.getFile(), "r");
-    byte[] chunk = new byte[12];
-
-    s.seek(0x24);
-    s.read(chunk);
-
-    String lameMark = new String(chunk, 0, 4, "ISO-8859-1");
-
-    if (lameMark.equals("Info") || lameMark.equals("Xing")) {
-      s.seek(0xA7);
-      s.read(chunk);
-
-      int rawPeak =  b2be32(chunk);
-      if (rawPeak != 0) {
-        float peak = Float.intBitsToFloat(rawPeak);
-        if (!Float.isNaN(peak)) {
-          tags.put(REPLAYGAIN_TRACK_PEAK, peak);
-          tags.put(REPLAYGAIN_ALBUM_PEAK, peak);
-        }
-      }
-
-      s.read(chunk);
-
-      int raw = b2be32(chunk);
-      int gtrk_raw = raw >> 16;     /* first 16 bits are the raw track gain value */
-      int galb_raw = raw & 0xFFFF;  /* the rest is for the album gain value       */
-
-      float gtrk_val = (float) (gtrk_raw & 0x01FF) / 10;
-      float galb_val = (float) (galb_raw & 0x01FF) / 10;
-
-      gtrk_val = ((gtrk_raw & 0x0200) != 0 ? -1 * gtrk_val : gtrk_val);
-      galb_val = ((galb_raw & 0x0200) != 0 ? -1 * galb_val : galb_val);
-
-      if ((gtrk_raw & 0xE000) == 0x2000) {
-        tags.put(REPLAYGAIN_TRACK_GAIN, gtrk_val);
-      }
-      if ((gtrk_raw & 0xE000) == 0x4000) {
-        tags.put(REPLAYGAIN_ALBUM_GAIN, galb_val);
+    int rawPeak = b2be32(head, 0xA7);
+    if (rawPeak != 0) {
+      float peak = Float.intBitsToFloat(rawPeak);
+      if (!Float.isNaN(peak)) {
+        tags.put(REPLAYGAIN_TRACK_PEAK, peak);
+        tags.put(REPLAYGAIN_ALBUM_PEAK, peak);
       }
     }
 
+    int gtrk_raw = b2be16(head, 0xAB); // radio gain, the track gain value
+    int galb_raw = b2be16(head, 0xAD); // audiophile gain, the album gain value
+
+    float gtrk_val = (float) (gtrk_raw & 0x01FF) / 10;
+    float galb_val = (float) (galb_raw & 0x01FF) / 10;
+
+    gtrk_val = ((gtrk_raw & 0x0200) != 0 ? -1 * gtrk_val : gtrk_val);
+    galb_val = ((galb_raw & 0x0200) != 0 ? -1 * galb_val : galb_val);
+
+    if ((gtrk_raw & 0xE000) == 0x2000) { // name code 1: radio
+      tags.put(REPLAYGAIN_TRACK_GAIN, gtrk_val);
+    }
+    if ((galb_raw & 0xE000) == 0x4000) { // name code 2: audiophile
+      tags.put(REPLAYGAIN_ALBUM_GAIN, galb_val);
+    }
+
     return tags;
   }
 
-  private static int b2le32(byte[] b) {
-    int r = 0;
-    for(int i=0; i<4; i++) {
-      r |= ( b2u(b[i]) << (8*i) );
-    }
-    return r;
+  private static int b2be32(@NonNull final byte[] b, final int offset) {
+    return (b2u(b[offset]) << 24) | (b2u(b[offset + 1]) << 16) | (b2u(b[offset + 2]) << 8) | b2u(b[offset + 3]);
   }
 
-  private static int b2be32(byte[] b) {
-    return swap32(b2le32(b));
-  }
-
-  private static int swap32(int i) {
-    return((i&0xff)<<24)+((i&0xff00)<<8)+((i&0xff0000)>>8)+((i>>24)&0xff);
+  private static int b2be16(@NonNull final byte[] b, final int offset) {
+    return (b2u(b[offset]) << 8) | b2u(b[offset + 1]);
   }
 
   private static int b2u(byte x) {
     return (x & 0xFF);
   }
 
-  private static float parseFloat(String s) {
+  /** "-6.48 dB" gives -6.48: everything but digits, point and minus is dropped; 0 when nothing is left */
+  static float parseFloat(String s) {
     float result = 0.0f;
     try {
       s = s.replaceAll("[^0-9.-]","");
       result = Float.parseFloat(s);
-    } catch (Exception e) {
-      e.printStackTrace();
+    } catch (Exception ignored) {
+      // Not a number: 0, as before
     }
 
     return result;
