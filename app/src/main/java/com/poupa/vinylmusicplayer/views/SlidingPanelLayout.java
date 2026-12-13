@@ -79,7 +79,7 @@ public class SlidingPanelLayout extends CoordinatorLayout {
         cover.setOnClickListener(v -> setPanelState(PanelState.COLLAPSED));
         addView(cover, 1, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        behavior = new BottomSheetBehavior<>();
+        behavior = new PanelBehavior();
         behavior.setHideable(false);
         behavior.setSkipCollapsed(false);
         behavior.setFitToContents(true);
@@ -132,6 +132,41 @@ public class SlidingPanelLayout extends CoordinatorLayout {
     private void applyCover(final float offset) {
         cover.setAlpha(offset);
         cover.setVisibility(offset > 0f ? VISIBLE : GONE);
+    }
+
+    /**
+     * BottomSheetBehavior restores an open sheet (rotation, recreated activity) without calling onSlide: the cover
+     * would stay hidden over an open panel, and a tap on the uncovered content could not close it
+     */
+    private void syncCoverWithState() {
+        if (behavior == null) {return;}
+        final int sheetState = behavior.getState();
+        if ((sheetState == BottomSheetBehavior.STATE_EXPANDED) && (cover.getVisibility() != VISIBLE)) {
+            applyCover(1f);
+        } else if ((sheetState == BottomSheetBehavior.STATE_COLLAPSED) && (cover.getVisibility() != GONE)) {
+            applyCover(0f);
+        }
+    }
+
+    /**
+     * After a layout BottomSheetBehavior puts the sheet at its offset plus the sheet's top margin (the parent lays
+     * the child out first, then the behavior moves it by the offset), while drags and settles put it at the offset
+     * alone. The queue panel of the card player has the status bar as top margin: without this correction it showed
+     * that much less when closed, lost its bottom when open, and jumped by the margin at every layout.
+     */
+    private final class PanelBehavior extends BottomSheetBehavior<View> {
+        @Override
+        public boolean onLayoutChild(@NonNull final CoordinatorLayout parent, @NonNull final View child, final int layoutDirection) {
+            final boolean handled = super.onLayoutChild(parent, child, layoutDirection);
+            final int sheetState = getState();
+            if ((sheetState != STATE_DRAGGING) && (sheetState != STATE_SETTLING)) {
+                final int topMargin = ((MarginLayoutParams) child.getLayoutParams()).topMargin;
+                if (topMargin != 0) {child.offsetTopAndBottom(-topMargin);}
+            }
+            // Not during the layout pass: changing the cover visibility requests another layout
+            post(SlidingPanelLayout.this::syncCoverWithState);
+            return handled;
+        }
     }
 
     /** Without overlay, the content ends where the closed panel begins */
