@@ -2,6 +2,14 @@
 
 Diario degli interventi, dal più recente (processo comune §5.7). Le voci si aggiungono e non si riscrivono. Gli interventi precedenti all'adozione del processo sono nel piano archiviato ([archivio](../archivio/piano-pianob.md), §2.1 e §8) e nella storia di Git.
 
+## 13/12/2026 · Storia senza indirizzo e percorsi, PayPal.me, crediti ridotti
+
+Richiesta: riscrivere la storia con l'indirizzo anonimo di GitHub e il link PayPal.me; togliere i ringraziamenti del progetto d'origine salvo l'autore di Vinyl e togliere i contributori di Vinyl, dall'app e dai documenti; controllare i rami e fare pulizia.
+Fatto: DEC-027 e DEC-028 prese. Storia riscritta di nuovo: autore e committer con l'indirizzo anonimo di GitHub, nessun indirizzo e-mail né percorso della postazione in alcun commit, citazioni dei commit riallineate (tabella in [docs/archivio/storia-riscritta-dec025.md](../archivio/storia-riscritta-dec025.md)). Pulsante e badge «Buy me a beer» su PayPal.me. Crediti: manutentori di Vinyl, ringraziamenti a Vito per Vi-Traccia e ad Adrien Poupa, autore di Vinyl Music Player; tolti contributori, ringraziamenti di Phonograph e Vinyl e i loro testi in tutte le lingue; CHANGELOG fermo alla 1.11.1.
+Commit: 01502640 (verificato), consuntivo nel commit successivo. Push forzato del PO.
+Evidenze: [RAP-20261213-3](evidenze/RAP-20261213-3.md).
+Non fatto: i collaudi del PO restano aperti (VER-010, VER-011, VER-013, VER-014, VER-015, VER-017).
+
 ## 13/12/2026 · Variante dev, Vi-Traccia, README pubblico
 
 Richiesta: tenere gli album scritti in due modi riuniti e aggiornare il requisito; togliere la scritta «prova»; scrivere Vi-Traccia ovunque come nel README; un README meno privato; ricontrollare che nel repository non ci siano dati privati.
