@@ -34,6 +34,14 @@ TrackTwo started as a fork of Vinyl Music Player 1.11.0 (GNU GPL v3) and evolves
 * No more redraws of the progress bar while the music is paused: the main screen drew a few frames a second for nothing.
 * Italian translation completed (57 strings were in English) and typos fixed; dates in song details follow the device language.
 * Biography and description dialogs have their margins back; settings categories are aligned with their entries.
+* The queue of the card player sits where it should, closed and open, and a panel left open is closed again by a tap outside it after a rotation.
+* Tags and covers of songs on an SD card are saved on Android 8 to 10 through the folder granted in the guide; leaving the folder picker or the guide no longer crashes or hides the save button.
+* Queue: a drag moves the song that was dragged even if the queue changes meanwhile, and Undo after a swipe no longer crashes when the queue got shorter.
+* Sleep timer: Cancel stops the timer also after "finish last song" was toggled, and no longer appears without a timer.
+* Colour chooser: Done does nothing with an invalid custom colour, and rotation keeps the colour being typed.
+* Names in Indic, Persian and Arabic scripts keep their joiners; soft hyphens and direction marks are removed instead of becoming spaces.
+* The notification permission is asked once also when audio access was already granted.
+* Streaming: a stalled login no longer blocks the next track, a server sending shorter ranges no longer cuts tracks, error pages are never cached as audio, and gapless playback fetches blocks evicted from the cache.
 * Broadcast receivers are registered as not exported, and internal messages stay inside the app: required on Android 14 and later, and no interference with Vinyl installed on the same phone.
 
 ### Changes
