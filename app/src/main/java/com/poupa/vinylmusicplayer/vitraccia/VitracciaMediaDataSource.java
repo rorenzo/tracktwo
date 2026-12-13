@@ -11,16 +11,24 @@ public final class VitracciaMediaDataSource extends MediaDataSource {
     private final VitracciaManager manager;
     private final VitracciaManager.Session session;
     private final String reference;
-    private final boolean cacheOnly;
+    private volatile boolean cacheOnly;
     private volatile boolean closed;
     private volatile Call activeCall;
     private boolean errorReported;
     public VitracciaMediaDataSource(VitracciaManager manager, String reference, boolean cacheOnly) throws IOException {
+        this(manager, manager.forReference(reference), reference, cacheOnly);
+    }
+    VitracciaMediaDataSource(VitracciaManager manager, VitracciaManager.Session session, String reference, boolean cacheOnly) {
         this.manager = manager;
+        this.session = session;
         this.reference = reference;
         this.cacheOnly = cacheOnly;
-        session = manager.forReference(reference);
     }
+    /**
+     * Cache-only keeps the synchronous gapless preparation off the network. Once its player becomes current, a block
+     * evicted or cleared since that preparation is fetched again instead of stopping the playback.
+     */
+    public void allowNetwork() {cacheOnly = false;}
     @Override public int readAt(long position, byte[] buffer, int offset, int size) throws IOException {
         if (closed || session.closed) {throw new IOException("Collegamento Vitraccia chiuso.");}
         try {return session.cache.read(reference, position, buffer, offset, size, !cacheOnly, call -> {

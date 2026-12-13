@@ -48,6 +48,11 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         player.setOnPreparedListener(null); player.setOnErrorListener(null); player.setOnCompletionListener(null);
     }
     private void releasePlayer(MediaPlayer player) {silence(player); closeSource(player); player.release();}
+    /** The gapless player, prepared only from the cache, is now the current one: let it fetch missing blocks. */
+    private void allowNetwork(MediaPlayer player) {
+        VitracciaMediaDataSource source = remoteSources.get(player);
+        if (source != null) {source.allowNetwork();}
+    }
 
     @Nullable
     private DynamicsProcessing mDynamicsProcessing;
@@ -481,6 +486,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
 
         if (action == PlaybackErrorPolicy.Action.SWITCH_TO_NEXT) {
             mCurrentMediaPlayer = mNextMediaPlayer;
+            allowNetwork(mCurrentMediaPlayer);
             mNextMediaPlayer = null;
             mIsInitialized = true;
             mCurrentTrackStartedAt = 0L;
@@ -542,6 +548,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             mIsInitialized = false;
             releasePlayer(mCurrentMediaPlayer);
             mCurrentMediaPlayer = mNextMediaPlayer;
+            allowNetwork(mCurrentMediaPlayer);
             mIsInitialized = true;
             mNextMediaPlayer = null;
             mCurrentTrackStartedAt = SystemClock.elapsedRealtime(); // started by the platform

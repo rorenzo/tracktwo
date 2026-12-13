@@ -79,12 +79,20 @@ public final class VitracciaClient implements StreamingClient {
         try {return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();}
         catch (RuntimeException invalid) {throw new IOException("Risposta Vitraccia non valida.");}
     }
-    private Response send(Request request) throws IOException {return StreamingRequestScope.observe(http.newCall(request)).execute();}
+    // Login and refresh run under the token lock on behalf of an audio read or a prediction: they report their call
+    // to the same observer, so cancelling playback or the prediction also cancels a stalled authentication.
+    private Response send(Request request, Consumer<Call> observe) throws IOException {
+        Call call = StreamingRequestScope.observe(http.newCall(request));
+        if (observe != null) {observe.accept(call);}
+        return call.execute();
+    }
 
-    public synchronized JsonObject login() throws IOException {
+    public JsonObject login() throws IOException {return login(null);}
+
+    private synchronized JsonObject login(Consumer<Call> observe) throws IOException {
         Request req = request(url("api/v1/auth/login", null)).post(new FormBody.Builder()
                 .add("username", username).add("password", password).build()).build();
-        try (Response response = send(req)) {
+        try (Response response = send(req, observe)) {
             JsonObject result = json(response);
             acceptTokens(result);
             return result.getAsJsonObject("user");
@@ -101,34 +109,34 @@ public final class VitracciaClient implements StreamingClient {
                 ? result.get("refresh_token").getAsString() : null;
     }
 
-    private synchronized String token() throws IOException {
-        if (accessToken == null) {login();}
+    private synchronized String token(Consumer<Call> observe) throws IOException {
+        if (accessToken == null) {login(observe);}
         return accessToken;
     }
 
-    private synchronized String renew(String rejected) throws IOException {
+    private synchronized String renew(String rejected, Consumer<Call> observe) throws IOException {
         // Another cover/catalog/audio request may already have renewed this same session.
         if (accessToken != null && !accessToken.equals(rejected)) {return accessToken;}
         if (refreshToken != null) {
             JsonObject payload = new JsonObject(); payload.addProperty("refresh_token", refreshToken);
             Request req = request(url("api/v1/auth/refresh", null))
                     .post(RequestBody.create(payload.toString(), JSON)).build();
-            try (Response response = send(req)) {
+            try (Response response = send(req, observe)) {
                 if (response.isSuccessful()) {acceptTokens(json(response)); return accessToken;}
                 if (response.code() != 401 && response.code() != 403) {throw new ApiException(response.code());}
             }
         }
         accessToken = null; refreshToken = null;
-        login();
+        login(observe);
         return accessToken;
     }
 
     private Response authorized(HttpUrl target, String range, Consumer<Call> observe) throws IOException {
-        String bearer = token();
+        String bearer = token(observe);
         Response response = execute(target, range, bearer, observe);
         if (response.code() == 401) {
             response.close();
-            response = execute(target, range, renew(bearer), observe);
+            response = execute(target, range, renew(bearer, observe), observe);
         }
         if (!response.isSuccessful()) {
             int status = response.code(); response.close(); throw new ApiException(status);
@@ -187,7 +195,7 @@ public final class VitracciaClient implements StreamingClient {
             if (refreshToken != null) {
                 JsonObject body = new JsonObject(); body.addProperty("refresh_token", refreshToken);
                 try (Response response = send(new Request.Builder().url(url("api/v1/auth/logout", null)).header("User-Agent", USER_AGENT)
-                        .post(RequestBody.create(body.toString(), JSON)).build())) {
+                        .post(RequestBody.create(body.toString(), JSON)).build(), null)) {
                     if (!response.isSuccessful()) {throw new ApiException(response.code());}
                 }
             }

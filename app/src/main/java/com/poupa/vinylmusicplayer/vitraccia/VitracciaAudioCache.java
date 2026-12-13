@@ -26,6 +26,8 @@ import okhttp3.Response;
 public final class VitracciaAudioCache implements AutoCloseable {
     public static final int BLOCK_SIZE = 256 * 1024;
     public static final long DEFAULT_QUOTA = 256L * 1024 * 1024;
+    /** Further ranges allowed to complete one short block: enough for 16 KiB parts, never an unbounded loop. */
+    private static final int MAX_FOLLOW_UPS = 16;
     private static final Pattern RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
     private final File directory;
     private final long quota;
@@ -105,43 +107,60 @@ public final class VitracciaAudioCache implements AutoCloseable {
     }
     private static void binary(Response response) throws IOException {
         String type = response.header("Content-Type", "").toLowerCase(java.util.Locale.ROOT);
-        if (response.body() == null || type.startsWith("text/") || type.contains("json")) {
+        // Error documents may come with HTTP 200 as XML (application/xml, problem+xml, xhtml+xml) or JSON. Audio types,
+        // application/octet-stream and a missing type never contain these words; Subsonic parses its errors before.
+        if (response.body() == null || type.startsWith("text/") || type.contains("json") || type.contains("xml")) {
             throw new IOException("Il servizio non ha restituito un flusso audio.");
         }
     }
     private byte[] fetch(String ref, long block, Consumer<Call> observe) throws IOException {
         long start = block * BLOCK_SIZE;
-        try (Response response = client.stream(VitracciaSong.track(ref), "bytes=" + start + "-" + (start + BLOCK_SIZE - 1), observe)) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        // A server may answer a Range with fewer bytes than asked. A short block reads as the end of the audio,
+        // so a short, non-final 206 is completed with further ranges before the block is published.
+        int followUps = 0;
+        while (fetchPart(ref, start + bytes.size(), start + BLOCK_SIZE - 1, bytes, observe)) {
+            if (++followUps > MAX_FOLLOW_UPS) {throw new IOException("Flusso audio incompleto.");}
+        }
+        byte[] result = bytes.toByteArray();
+        if (result.length > 0) {put(ref, block, result);}
+        return result;
+    }
+    /** Appends the bytes from {@code from}; true when a short, non-final 206 leaves the rest up to {@code end} to fetch. */
+    private boolean fetchPart(String ref, long from, long end, ByteArrayOutputStream into, Consumer<Call> observe) throws IOException {
+        int wanted = (int) (end - from + 1);
+        try (Response response = client.stream(VitracciaSong.track(ref), "bytes=" + from + "-" + end, observe)) {
             binary(response);
             InputStream input = response.body().byteStream();
-            long expected = -1;
+            long expected = -1, total = -1;
             if (response.code() == 206) {
                 Matcher range = RANGE.matcher(response.header("Content-Range", ""));
                 if (!range.matches()) {throw new IOException("Range audio non valido.");}
-                long first = Long.parseLong(range.group(1)), last = Long.parseLong(range.group(2)), total = Long.parseLong(range.group(3));
+                long first = Long.parseLong(range.group(1)), last = Long.parseLong(range.group(2));
+                total = Long.parseLong(range.group(3));
                 expected = last - first + 1;
-                if (first != start || expected < 1 || expected > BLOCK_SIZE || last >= total) {
+                if (first != from || expected < 1 || expected > wanted || last >= total) {
                     throw new IOException("Range audio non corrispondente alla richiesta.");
                 }
                 size(ref, total);
             } else {
                 // A server may ignore Range. Keep memory bounded and skip, never pretend these are offset bytes.
                 size(ref, response.body().contentLength());
-                long remaining = start;
+                long remaining = from;
                 byte[] discard = new byte[16 * 1024];
                 while (remaining > 0) {
                     int n = input.read(discard, 0, (int) Math.min(discard.length, remaining));
-                    if (n < 0) {return new byte[0];}
+                    if (n < 0) {return false;}
                     remaining -= n;
                 }
             }
-            byte[] bytes = readAtMost(input, BLOCK_SIZE);
+            byte[] bytes = readAtMost(input, wanted);
             if (expected >= 0 && bytes.length != expected) {throw new IOException("Flusso audio incompleto.");}
-            if (response.code() == 200 && response.body().contentLength() < 0 && bytes.length < BLOCK_SIZE) {size(ref, start + bytes.length);}
-            if (bytes.length > 0) {put(ref, block, bytes);}
-            return bytes;
+            if (response.code() == 200 && response.body().contentLength() < 0 && bytes.length < wanted) {size(ref, from + bytes.length);}
+            into.write(bytes, 0, bytes.length);
+            return response.code() == 206 && bytes.length < wanted && from + bytes.length < total;
         } catch (StreamingException error) {
-            if (error.status == 416 && block > 0 && size(ref) < 0) {return new byte[0];}
+            if (error.status == 416 && from > 0 && size(ref) < 0) {return false;}
             throw error;
         }
     }

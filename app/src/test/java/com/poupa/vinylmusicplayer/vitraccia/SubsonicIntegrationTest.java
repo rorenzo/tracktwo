@@ -4,6 +4,7 @@ package com.poupa.vinylmusicplayer.vitraccia;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import mockwebserver3.Dispatcher;
 import mockwebserver3.MockWebServer;
 import mockwebserver3.MockResponse;
 import mockwebserver3.RecordedRequest;
@@ -15,6 +16,10 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
@@ -27,8 +32,10 @@ public class SubsonicIntegrationTest {
     private SubsonicClient client;
     @Before public void setup() throws Exception {server = new MockWebServer(); server.start(); client = new SubsonicClient(server.url("/").toString(), "fake@example.test", "test-pass");}
     @After public void cleanup() throws Exception {client.close(); server.close();}
-    private void ok(String fields) {server.enqueue(new MockResponse.Builder().setHeader("Content-Type", "application/json").body("{\"subsonic-response\":{\"status\":\"ok\",\"version\":\"1.16.1\"" + fields + "}}").build());}
-    private void error(int code) {server.enqueue(new MockResponse.Builder().setHeader("Content-Type", "application/json").body("{\"subsonic-response\":{\"status\":\"failed\",\"error\":{\"code\":" + code + ",\"message\":\"PRIVATE SERVER MESSAGE\"}}}").build());}
+    private static MockResponse okResponse(String fields) {return new MockResponse.Builder().setHeader("Content-Type", "application/json").body("{\"subsonic-response\":{\"status\":\"ok\",\"version\":\"1.16.1\"" + fields + "}}").build();}
+    private static MockResponse errorResponse(int code) {return new MockResponse.Builder().setHeader("Content-Type", "application/json").body("{\"subsonic-response\":{\"status\":\"failed\",\"error\":{\"code\":" + code + ",\"message\":\"PRIVATE SERVER MESSAGE\"}}}").build();}
+    private void ok(String fields) {server.enqueue(okResponse(fields));}
+    private void error(int code) {server.enqueue(errorResponse(code));}
     private RecordedRequest take() throws Exception {RecordedRequest r = server.takeRequest(1, TimeUnit.SECONDS); assertNotNull(r); return r;}
     @Test public void saltedUtf8TokenIsFreshAndNoPasswordIsSent() throws Exception {
         client.close(); client = new SubsonicClient(server.url("/subsonic/").toString(), "fake@example.test", "tèst-pass");
@@ -42,6 +49,25 @@ public class SubsonicIntegrationTest {
         error(30); error(41); ok(""); client.login(); RecordedRequest a = take(), b = take(), c = take();
         assertEquals("1.16.1", a.getUrl().queryParameter("v")); assertEquals("1.13.0", b.getUrl().queryParameter("v"));
         assertEquals("enc:746573742d70617373", c.getUrl().queryParameter("p")); assertNull(c.getUrl().queryParameter("t")); assertNull(c.getUrl().queryParameter("s"));
+    }
+    @Test public void concurrentFirstRequestsAllRetryAfterAnotherAppliedTheFallback() throws Exception {
+        for (int code : new int[]{41, 30}) {
+            client.close(); client = new SubsonicClient(server.url("/").toString(), "fake", "test-pass");
+            CountDownLatch bothRejected = new CountDownLatch(2);
+            server.setDispatcher(new Dispatcher() {@Override public MockResponse dispatch(RecordedRequest r) throws InterruptedException {
+                boolean original = code == 41 ? r.getUrl().queryParameter("p") == null : "1.16.1".equals(r.getUrl().queryParameter("v"));
+                if (!original) {return okResponse("");}
+                // Answer only once both requests were built with the original mode, before either fallback.
+                bothRejected.countDown(); bothRejected.await(3, TimeUnit.SECONDS); return errorResponse(code);
+            }});
+            ExecutorService callers = Executors.newFixedThreadPool(2);
+            try {
+                List<Future<JsonObject>> results = List.of(callers.submit(client::login), callers.submit(client::login));
+                for (Future<JsonObject> result : results) {assertNotNull(result.get(5, TimeUnit.SECONDS));}
+                assertEquals(0, bothRejected.getCount());
+            } finally {callers.shutdownNow();}
+        }
+        assertEquals(8, server.getRequestCount());
     }
     @Test public void badCredentialsNeverDowngradeAndPrivateErrorTextIsNotExposed() throws Exception {
         error(40); try {client.login(); fail();} catch (SubsonicClient.ApiException e) {assertEquals(401,e.status); assertFalse(e.getMessage().contains("PRIVATE"));}

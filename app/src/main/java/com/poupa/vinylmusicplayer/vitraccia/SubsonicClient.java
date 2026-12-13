@@ -26,9 +26,10 @@ public final class SubsonicClient implements StreamingClient {
     private final OkHttpClient http = new OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build();
     private final SecureRandom random = new SecureRandom();
-    private volatile String version = "1.16.1";
+    /** API version and authentication a request is built with, read once so its failure can be judged against it. */
+    private record Mode(String version, boolean password) {}
+    private volatile Mode mode = new Mode("1.16.1", false);
     private volatile boolean closed;
-    private volatile boolean passwordAuthentication;
     private JsonArray artistCache;
 
     public static final class ApiException extends StreamingException {
@@ -52,7 +53,7 @@ public final class SubsonicClient implements StreamingClient {
         for (int i = 0; i < bytes.length; i++) {result[2 * i] = digits.charAt((bytes[i] & 255) >>> 4); result[2 * i + 1] = digits.charAt(bytes[i] & 15);}
         return new String(result);
     }
-    private HttpUrl url(String operation, String... parameters) throws IOException {
+    private HttpUrl url(String operation, Mode used, String... parameters) throws IOException {
         if (closed) {throw new IOException("Collegamento streaming chiuso.");}
         byte[] nonce = new byte[16]; random.nextBytes(nonce); String salt = hex(nonce);
         final String token;
@@ -63,14 +64,14 @@ public final class SubsonicClient implements StreamingClient {
         String last = segments.size() > 1 && segments.get(segments.size() - 1).isEmpty() ? segments.get(segments.size() - 2) : segments.get(segments.size() - 1);
         if (!"rest".equals(last)) {builder.addPathSegment("rest");}
         builder.addPathSegment(operation + ".view").addQueryParameter("u", username);
-        if (passwordAuthentication) {builder.addQueryParameter("p", "enc:" + hex(password.getBytes(StandardCharsets.UTF_8)));}
+        if (used.password()) {builder.addQueryParameter("p", "enc:" + hex(password.getBytes(StandardCharsets.UTF_8)));}
         else {builder.addQueryParameter("t", token).addQueryParameter("s", salt);}
-        builder.addQueryParameter("v", version).addQueryParameter("c", "TrackTwo").addQueryParameter("f", "json");
+        builder.addQueryParameter("v", used.version()).addQueryParameter("c", "TrackTwo").addQueryParameter("f", "json");
         for (int i = 0; i < parameters.length; i += 2) {builder.addQueryParameter(parameters[i], parameters[i + 1]);}
         return builder.build();
     }
-    private Response request(String operation, String range, Consumer<Call> observe, String... params) throws IOException {
-        Request.Builder request = new Request.Builder().url(url(operation, params)).header("User-Agent", VitracciaClient.USER_AGENT)
+    private Response request(String operation, Mode used, String range, Consumer<Call> observe, String... params) throws IOException {
+        Request.Builder request = new Request.Builder().url(url(operation, used, params)).header("User-Agent", VitracciaClient.USER_AGENT)
                 .header("Accept-Encoding", "identity");
         if (range != null) {request.header("Range", range);}
         Call call = StreamingRequestScope.observe(http.newCall(request.build())); if (observe != null) {observe.accept(call);}
@@ -99,16 +100,19 @@ public final class SubsonicClient implements StreamingClient {
         }
         return root;
     }
-    private synchronized boolean compatibility(ApiException error) {
-        if (error.code == 30 && !version.equals("1.13.0")) {version = "1.13.0"; return true;}
-        if (error.code == 41 && !passwordAuthentication) {passwordAuthentication = true; return true;}
+    // Judged on the mode the failed request used, not on the current one: concurrent first requests all get the
+    // same error, and those that find the fallback already applied by another request must retry, not fail.
+    private synchronized boolean compatibility(ApiException error, Mode used) {
+        if (error.code == 30 && !used.version().equals("1.13.0")) {mode = new Mode("1.13.0", mode.password()); return true;}
+        if (error.code == 41 && !used.password()) {mode = new Mode(mode.version(), true); return true;}
         return false;
     }
     private JsonObject get(String operation, String... params) throws IOException {
         // A restored account has a new stateless client: negotiate on its first real operation too.
         for (int attempt = 0; attempt < 3; attempt++) {
-            try (Response response = request(operation, null, null, params)) {return payload(response);}
-            catch (ApiException error) {if (attempt == 2 || !compatibility(error)) {throw error;}}
+            Mode used = mode;
+            try (Response response = request(operation, used, null, null, params)) {return payload(response);}
+            catch (ApiException error) {if (attempt == 2 || !compatibility(error, used)) {throw error;}}
         }
         throw new IOException("Versione o autenticazione Subsonic non supportata.");
     }
@@ -172,11 +176,12 @@ public final class SubsonicClient implements StreamingClient {
     }
     private Response media(String operation, String range, Consumer<Call> observe, String... params) throws IOException {
         for (int attempt = 0; attempt < 3; attempt++) {
-            Response response = request(operation, range, observe, params);
+            Mode used = mode;
+            Response response = request(operation, used, range, observe, params);
             String type = response.header("Content-Type", "");
             if (!type.contains("json") && !type.contains("xml")) {return response;}
             try (response) {payload(response); throw new IOException("Il servizio Subsonic non ha restituito contenuti multimediali.");}
-            catch (ApiException error) {if (attempt == 2 || !compatibility(error)) {throw error;}}
+            catch (ApiException error) {if (attempt == 2 || !compatibility(error, used)) {throw error;}}
         }
         throw new IOException("Versione o autenticazione Subsonic non supportata.");
     }
