@@ -16,25 +16,20 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.arch.core.util.Function;
 import androidx.documentfile.provider.DocumentFile;
 
 import com.poupa.vinylmusicplayer.R;
+import com.poupa.vinylmusicplayer.discog.tagging.FieldKey;
+import com.poupa.vinylmusicplayer.discog.tagging.TagValues;
 import com.poupa.vinylmusicplayer.model.Song;
 
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.audio.AudioFileIO;
-import org.jaudiotagger.audio.exceptions.CannotReadException;
-import org.jaudiotagger.audio.exceptions.InvalidAudioFrameException;
-
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class
 SAFUtil {
@@ -118,105 +113,96 @@ SAFUtil {
         return null;
     }
 
-    public static void write(Context context, AutoCloseAudioFile audio, @NonNull final Song song) {
-        writeSAF(context, audio, song);
-    }
-
     private static Uri getUriFromSong(@NonNull final Song song) {
         return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, song.id);
     }
 
-    public static @Nullable AudioFile loadAudioFile(@NonNull final File file) {
-        // Note: This function works around the incompatibility between MediaStore API vs JAudioTagger lib.
-        // For file access, MediaStore offers In/OutputStream, whereas JAudioTagger requires File/RandomAccessFile API.
-        try {
-            return AudioFileIO.read(file);
-        } catch (org.jaudiotagger.audio.exceptions.CannotReadException ignored) {
-            // Just ignore the jaudiotagger error on unsupported file type (Opus etc)
-            return null;
-        } catch (Exception e) {
-            OopsHandler.collectStackTrace(e);
-            return null;
-        }
-    }
+    /**
+     * Opens the file of a song to read its tags with TagLib (PB-048): by its path first, the fastest, otherwise
+     * through MediaStore (content URI), for example when the path is not readable by the app. TagLib needs only a
+     * file descriptor, so the copy in a temporary file that jaudiotagger needed in the second case is gone.
+     * @return null when neither works
+     */
     @Nullable
     public static AutoCloseAudioFile loadReadOnlyAudioFile(Context context, @NonNull final Song song) {
-        // Note: This function works around the incompatibility between MediaStore API vs JAudioTagger lib.
-        // For file access, MediaStore offers In/OutputStream, whereas JAudioTagger requires File/RandomAccessFile API.
-        // We first try accessing the File directly, since this is faster. Otherwise, we create a temp file with the InputStream contents.
         if (song.id == Song.EMPTY_SONG.id) {return null;}
 
-        final File songFile = new File(song.data);
+        final AutoCloseAudioFile direct = loadReadOnlyAudioFile(new File(song.data));
+        if (direct != null) {return direct;}
+
         try {
-            return AutoCloseAudioFile.create(AudioFileIO.read(songFile));
-        } catch (Exception e) {
-            Log.w(TAG, "Could not read " + song.data + ". Falling back to creating a temp file", e);
-        }
-
-        return loadReadWriteableAudioFile(context, song);
-    }
-
-    @Nullable
-    public static AutoCloseAudioFile loadReadWriteableAudioFile(Context context, @NonNull final Song song) {
-        // Use a temp file owned by Vinyl - this ensures we can write in it
-
-        final Uri uri = getUriFromSong(song);
-        AutoDeleteTempFile tempFile = null;
-        try (InputStream original = context.getContentResolver().openInputStream(uri)) {
-            // Create an app-private temp file
-            Function<String, String> getSuffix = (name) -> {
-                final int i = name.lastIndexOf(".");
-                if (i == -1) {return "";}
-                return name.substring(i + 1);
-            };
-
-            tempFile = AutoDeleteTempFile.create("song-" + song.id, getSuffix.apply(song.data));
-
-            // Copy the content of the URI to the temp file
-            try (OutputStream temp = new FileOutputStream(tempFile.get())) {
-                byte[] buffer = new byte[1024];
-                int read;
-                while ((read = original.read(buffer, 0, 1024)) >= 0) {
-                    temp.write(buffer, 0, read);
-                }
-            }
-
-            // Create a ephemeral/volatile audio file
-            return AutoCloseAudioFile.createAutoDelete(AudioFileIO.read(tempFile.get()), tempFile);
-        } catch (final CannotReadException|InvalidAudioFrameException ignored) {
-            // The underlying library just cannot read the media file
-            // or no audio header found
-            // dont collect the stack trace since we cannot do much about it
-            tempFile.close();
-            return null;
+            final ParcelFileDescriptor descriptor = context.getContentResolver().openFileDescriptor(getUriFromSong(song), "r");
+            if (descriptor != null) {return AutoCloseAudioFile.create(descriptor, song.data);}
         } catch (Exception e) {
             OopsHandler.collectStackTrace(e, "Original file: " + song.data);
-            if (tempFile != null) {tempFile.close();}
+        }
+        return null;
+    }
+
+    /** @return the file open by its path for reading its tags, null when the app cannot open it */
+    @Nullable
+    public static AutoCloseAudioFile loadReadOnlyAudioFile(@NonNull final File file) {
+        try {
+            return AutoCloseAudioFile.create(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY), file.getPath());
+        } catch (Exception e) {
+            Log.w(TAG, "Could not open " + file.getPath(), e);
             return null;
         }
     }
 
-    private static void writeSAF(Context context, AutoCloseAudioFile tempAudio, @NonNull final Song song) {
+    /**
+     * Writes the fields edited in a tag editor and, if asked, the front cover into the file of a song (PB-048).
+     *
+     * The file is opened through MediaStore in "rw" mode, the route used before TagLib: on Android 11 and later
+     * the tag editor has asked the user for write access to these files (MediaStore.createWriteRequest); up to
+     * Android 10 the storage permission, and for an SD card the folder granted through SAFGuideActivity, cover
+     * it. TagLib writes into that descriptor, in place: jaudiotagger needed a temporary copy (it wanted a
+     * java.io.File), which was then copied back over the original.
+     *
+     * Failing safely: "rw" opens the file as it is, while "w" or "wt" could empty it before anything is written.
+     * TagLib reads the file first and changes nothing when it does not recognise it or cannot write; the tags are
+     * read back after the save. Any failure is shown with saf_write_failed and recorded for the bug report.
+     *
+     * @param edits fields to change, null to leave the tags alone
+     * @param replaceCover true to replace the pictures with coverPng, or to remove them when coverPng is null
+     * @return true when everything was saved
+     */
+    public static boolean write(@Nullable final Context context, @NonNull final Song song,
+                                @Nullable final Map<FieldKey, String> edits,
+                                final boolean replaceCover, @Nullable final byte[] coverPng) {
         if (context == null) {
-            return;
+            return false;
         }
 
-        Uri uri = getUriFromSong(song);
-
-        try (ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor(uri, "rw")) {
-            // Save the in-memory tags to the backing file
-            tempAudio.get().commit();
-
-            // now read persisted data and write it to real FD provided by SAF
-            FileInputStream fis = new FileInputStream(tempAudio.get().getFile());
-            byte[] audioContent = FileUtil.readBytes(fis);
-            FileOutputStream fos = new FileOutputStream(pfd.getFileDescriptor());
-            fos.write(audioContent);
-            fos.close();
+        try (AutoCloseAudioFile audio = openReadWrite(context, song)) {
+            final TagValues tags = audio.get();
+            if (tags == null) {
+                throw new IOException("TagLib cannot read " + song.data);
+            }
+            if (edits != null && !audio.save(tags.edited(edits))) {
+                throw new IOException("TagLib could not save the tags of " + song.data);
+            }
+            if (replaceCover && !audio.saveFrontCover(coverPng)) {
+                throw new IOException("TagLib could not save the cover of " + song.data);
+            }
+            if (audio.get() == null) {
+                throw new IOException("Tags no longer readable after saving " + song.data);
+            }
+            return true;
         } catch (final Exception e) {
             OopsHandler.collectStackTrace(e);
             toast(context, String.format(context.getString(R.string.saf_write_failed), e.getLocalizedMessage()));
+            return false;
         }
+    }
+
+    @NonNull
+    private static AutoCloseAudioFile openReadWrite(@NonNull final Context context, @NonNull final Song song) throws IOException {
+        final ParcelFileDescriptor descriptor = context.getContentResolver().openFileDescriptor(getUriFromSong(song), "rw");
+        if (descriptor == null) {
+            throw new FileNotFoundException(song.data);
+        }
+        return AutoCloseAudioFile.create(descriptor, song.data);
     }
 
     public static void delete(Context context, String path, Uri safUri) {

@@ -11,8 +11,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Libraries of the original project that are published only there (DEC-009)
-        maven { url = 'https://jitpack.io' }
     }
 }
 

@@ -42,7 +42,7 @@ Requisiti: PB-007, PB-012, PB-013, PB-020, PB-021, PB-023, PB-051, PB-058
 
 ### CSCI-LIBRERIA · Libreria musicale
 
-Responsabilità: scansione e sincronizzazione con MediaStore, lettura dei tag, normalizzazione dei nomi all'importazione, database della libreria, playlist, cronologia, esclusioni, ordinamenti, testi presenti nei file.
+Responsabilità: scansione e sincronizzazione con MediaStore, lettura e scrittura dei tag con TagLib su descrittori di file (al posto di jaudiotagger, PB-048), normalizzazione dei nomi all'importazione, database della libreria, playlist, cronologia, esclusioni, ordinamenti, testi presenti nei file.
 Dati: database della libreria (SQLite), playlist (SharedPreferences), cronologia, conteggi ed esclusioni (SQLite).
 Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/discog/`, `app/src/main/java/com/poupa/vinylmusicplayer/loader/`, `app/src/main/java/com/poupa/vinylmusicplayer/provider/`, `app/src/main/java/com/poupa/vinylmusicplayer/model/`, `app/src/main/java/com/poupa/vinylmusicplayer/sort/`
 Requisiti: PB-020, PB-022, PB-040, PB-046

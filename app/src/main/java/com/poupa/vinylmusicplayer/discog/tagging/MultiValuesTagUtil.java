@@ -1,7 +1,5 @@
 package com.poupa.vinylmusicplayer.discog.tagging;
 
-import android.text.TextUtils;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -64,7 +62,8 @@ public class MultiValuesTagUtil {
     @NonNull
     private static List<String> splitImpl(@Nullable final String names, @NonNull final String separator) {
         final List<String> result = new ArrayList<>();
-        if (!TextUtils.isEmpty(names)) {
+        // Plain Java instead of TextUtils.isEmpty, so that the tag rules can be tested on the JVM (TagValues, PB-048)
+        if (names != null && !names.isEmpty()) {
             final String[] namesSplit = names.split(separator);
             for (final String name : namesSplit) {
                 result.add(name.trim());

@@ -14,11 +14,10 @@ import com.poupa.vinylmusicplayer.theme.ToolbarContentTintHelper;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.ActivitySongTagEditorBinding;
 import com.poupa.vinylmusicplayer.discog.Discography;
+import com.poupa.vinylmusicplayer.discog.tagging.FieldKey;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.util.AutoCloseAudioFile;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
-
-import org.jaudiotagger.tag.FieldKey;
 
 import java.util.ArrayList;
 import java.util.EnumMap;

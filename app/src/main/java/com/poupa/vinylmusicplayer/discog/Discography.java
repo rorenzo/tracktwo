@@ -16,6 +16,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
 import com.poupa.vinylmusicplayer.App;
+import com.poupa.vinylmusicplayer.discog.tagging.Id3Genres;
 import com.poupa.vinylmusicplayer.discog.tagging.TagExtractor;
 import com.poupa.vinylmusicplayer.discog.tagging.NameNormalizer;
 import com.poupa.vinylmusicplayer.discog.tagging.NameCanonicalizer;
@@ -30,8 +31,6 @@ import com.poupa.vinylmusicplayer.ui.activities.base.AbsMusicServiceActivity;
 import com.poupa.vinylmusicplayer.util.FileUtil;
 import com.poupa.vinylmusicplayer.util.PreferenceUtil;
 import com.poupa.vinylmusicplayer.util.StringUtil;
-
-import org.jaudiotagger.tag.reference.GenreTypes;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -371,7 +370,7 @@ public class Discography implements MusicServiceEventListener {
             for (String genre : song.genres) {
                 try {
                     int genreId = Integer.parseInt(genre);
-                    String genreName = GenreTypes.getInstanceOf().getValueForId(genreId);
+                    String genreName = Id3Genres.nameOf(genreId);
                     if (genreName != null) {
                         normalizedGenres.add(genreName);
                     }

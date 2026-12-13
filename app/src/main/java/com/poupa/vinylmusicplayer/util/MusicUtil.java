@@ -28,6 +28,7 @@ import androidx.fragment.app.Fragment;
 import com.poupa.vinylmusicplayer.App;
 import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
+import com.poupa.vinylmusicplayer.discog.tagging.TagValues;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.model.Album;
 import com.poupa.vinylmusicplayer.model.Artist;
@@ -37,9 +38,6 @@ import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.model.lyrics.AbsSynchronizedLyrics;
 import com.poupa.vinylmusicplayer.provider.StaticPlaylist;
 import com.poupa.vinylmusicplayer.service.MusicService;
-
-import org.jaudiotagger.tag.FieldKey;
-import org.jaudiotagger.tag.images.Artwork;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -67,9 +65,8 @@ public class MusicUtil {
             if (audio == null) {
                 return null;
             }
-            final Artwork artworkTag = audio.get().getTagOrCreateAndSetDefault().getFirstArtwork();
-            if (artworkTag != null) {
-                final byte[] artworkBinaryData = artworkTag.getBinaryData();
+            final byte[] artworkBinaryData = audio.getFrontCover(); // TagLib (PB-048)
+            if (artworkBinaryData != null) {
                 return BitmapFactory.decodeByteArray(artworkBinaryData, 0, artworkBinaryData.length);
             }
             return null;
@@ -382,7 +379,8 @@ public class MusicUtil {
 
         String lyrics = null;
         try (AutoCloseAudioFile audio = SAFUtil.loadReadOnlyAudioFile(context, song)) {
-            lyrics = audio.get().getTagOrCreateDefault().getFirst(FieldKey.LYRICS);
+            final TagValues tags = (audio == null) ? null : audio.get(); // TagLib (PB-048)
+            lyrics = (tags == null) ? null : tags.lyrics();
         } catch (@NonNull Exception | NoSuchMethodError | VerifyError e) {
             OopsHandler.collectStackTrace(e);
         }
