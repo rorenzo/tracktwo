@@ -48,34 +48,6 @@ Provides the base Activity subclass and the relevant hooks to build a composable
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## com.h6ah4i.android.widget.advrecyclerview.advrecyclerview - Advanced RecyclerView
-
-RecyclerView extension library which provides advanced features. (ex. swiping, drag and drop sorting, expandable items, etc...)
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.percentlayout.percentlayout - Android Percent Support Library
-
-Android Percent Support Library
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## androidx.preference.preference-ktx - Android Preferences KTX
-
-Kotlin extensions for preferences
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## com.github.ksoichiro.android-observablescrollview - Android-ObservableScrollView
-
-Android library to observe scroll events on scrollable views.
-
- - [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0)
-
----
 ## androidx.annotation.annotation - Annotation
 
 Provides source annotations for tooling and readability.
@@ -97,23 +69,16 @@ This library offers a flexible and adaptable way to position and animate widgets
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## com.squareup.retrofit2.converter-gson - Converter: Gson
+## androidx.core.core-ktx - Core Kotlin Extensions
 
-A Retrofit Converter which uses Gson for serialization.
-
- - [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## io.noties.markwon.core - Core
-
-Core Markwon artifact that includes basic markdown parsing and rendering
+Kotlin extensions for 'core' artifact
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## androidx.core.core-ktx - Core Kotlin Extensions
+## androidx.databinding.viewbinding
 
-Kotlin extensions for 'core' artifact
+
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
@@ -132,86 +97,9 @@ Kotlin extensions for 'fragment' artifact
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## com.github.bumptech.glide.glide - Glide
-
-A fast and efficient image loading library for Android focused on smooth scrolling.
-
- - [Simplified BSD License](http://www.opensource.org/licenses/bsd-license)
-
----
-## com.github.bumptech.glide.okhttp3-integration - Glide OkHttp 3.x Integration
-
-An integration library to use OkHttp 3.x to fetch data over http/https in Glide
-
- - [Simplified BSD License](http://www.opensource.org/licenses/bsd-license)
-
----
 ## androidx.gridlayout.gridlayout - Grid Layout
 
 Android Support Grid Layout
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## com.google.code.gson.gson - Gson
-
-Gson JSON library
-
- - [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## io.noties.markwon.html - HTML
-
-Provides HTML parsing functionality
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## io.noties.markwon.image-glide - Image Glide
-
-Markwon image loading module (based on Glide library)
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## org.jetbrains.kotlin.kotlin-stdlib - Kotlin Stdlib
-
-Kotlin Standard Library
-
- - [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## io.noties.markwon.linkify - Linkify
-
-Markwon plugin to linkify text (based on Android Linkify)
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## com.google.android.material.material - Material Components for Android
-
-Material Components for Android is a static library that you can add to your Android application in order to use APIs that provide implementations of the Material Design specification. Compatible on devices running API 23 or later.
-
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## com.afollestad.material-dialogs.commons - Material Dialogs Commons
-
-The commons module for Material Dialogs.
-
- - [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## com.afollestad.material-dialogs.core - Material Dialogs Core
-
-The core module for Material Dialogs.
-
- - [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)
-
----
-## me.zhanghai.android.materialprogressbar.library - MaterialProgressBar Library
-
-A Material Design ProgressBar with consistent appearance
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
@@ -230,11 +118,74 @@ Kotlin extensions for 'palette' artifact
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
+## androidx.preference.preference-ktx - Android Preferences KTX
+
+Kotlin extensions for preferences
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
 ## androidx.recyclerview.recyclerview - RecyclerView
 
 Android Support RecyclerView
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## androidx.viewpager2.viewpager2 - ViewPager2
+
+AndroidX Widget ViewPager2
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## com.github.bumptech.glide.glide - Glide
+
+A fast and efficient image loading library for Android focused on smooth scrolling.
+
+ - [Simplified BSD License](http://www.opensource.org/licenses/bsd-license)
+
+---
+## com.github.bumptech.glide.okhttp3-integration - Glide OkHttp 3.x Integration
+
+An integration library to use OkHttp 3.x to fetch data over http/https in Glide
+
+ - [Simplified BSD License](http://www.opensource.org/licenses/bsd-license)
+
+---
+## com.google.android.material.material - Material Components for Android
+
+Material Components for Android is a static library that you can add to your Android application in order to use APIs that provide implementations of the Material Design specification. Compatible on devices running API 23 or later.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## com.google.code.gson.gson - Gson
+
+Gson JSON library
+
+ - [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## com.squareup.okhttp3.okhttp - okhttp
+
+Square’s meticulous HTTP client for Java and Kotlin.
+
+ - [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## com.squareup.okio.okio - okio
+
+A modern I/O library for Android, Java, and Kotlin Multiplatform.
+
+ - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## com.squareup.retrofit2.converter-gson - Converter: Gson
+
+A Retrofit Converter which uses Gson for serialization.
+
+ - [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
 ## com.squareup.retrofit2.retrofit - Retrofit
@@ -244,45 +195,24 @@ A type-safe HTTP client for Android and Java.
  - [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## androidx.databinding.viewbinding
+## io.github.kyant0.taglib - TagLib
 
+Read and write metadata of audio files
 
+ - [The Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
+
+---
+## me.zhanghai.android.fastscroll.library - AndroidFastScroll Library
+
+Fast scroll for Android RecyclerView and more
 
  - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt)
 
 ---
-## RecyclerView-FastScroll
+## org.commonmark.commonmark - commonmark-java core
 
-A simple FastScroller for Android's RecyclerView. Copyright (C) 2016 Tim Malseed
+Core of commonmark-java (a library for parsing Markdown to an AST, modifying the AST and rendering it to HTML or Markdown)
 
- - [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0)
-
----
-## SeekArc
-
-Copyright (c) 2013 Triggertrap Ltd, Author Neil Davies
-
- - [MIT License](https://api.github.com/licenses/mit)
-
----
-## com.heinrichreimersoftware.material-intro - heinrichreimer/material-intro
-
-A simple material design app intro with cool animations and a fluent API.
-
- - [MIT License](https://api.github.com/licenses/mit)
-
----
-## com.github.VinylMusicPlayer.jaudiotagger - jaudiotagger
-
-The aim of this project is to provide a world class Java library       for editing tag information in audio files.       Most existing solutions are not java based inhibiting the use of       java applications with digital files.
-
- - [LGPL](http://www.gnu.org/copyleft/lesser.html)
-
----
-## com.github.kabouzeid.AndroidSlidingUpPanel - kabouzeid/AndroidSlidingUpPanel
-
-This library provides a simple way to add a draggable sliding up panel (popularized by Google Music and Google Maps) to your Android application. Brought to you by Umano.
-
- - [Apache License 2.0](https://api.github.com/licenses/apache-2.0)
+ - [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause)
 
 ---

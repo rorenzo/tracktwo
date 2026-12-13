@@ -29,13 +29,18 @@ TrackTwo started as a fork of Vinyl Music Player 1.11.0 (GNU GPL v3) and evolves
 
 * Android Auto: the end of a track is now detected also by the time elapsed, when the player reports neither the end nor a position beyond it. Seen with FLAC files played through the hardware decoder: silence until the user picked another track.
 * Playback started from Android Auto or a media button with the app closed gets the audio focus on Android 15 and later.
+* Online lookups work for names with accents ("Für Elise", "Perché"): they were sent decomposed and MusicBrainz and LRCLIB found nothing.
+* When MusicBrainz is busy, song details say to try again later instead of "not found".
+* No more redraws of the progress bar while the music is paused: the main screen drew a few frames a second for nothing.
+* Italian translation completed (57 strings were in English) and typos fixed; dates in song details follow the device language.
+* Biography and description dialogs have their margins back; settings categories are aligned with their entries.
 * Broadcast receivers are registered as not exported, and internal messages stay inside the app: required on Android 14 and later, and no interference with Vinyl installed on the same phone.
 
 ### Changes
 
 * Requires Android 8.0 or later.
 * Permissions: only music and audio are required; notifications are asked once and can be refused; no permission on images. A refused permission is explained, with a link to the app settings once Android stops asking.
-* Abandoned libraries replaced with maintained components (material-dialogs, app-theme-helper, AndroidSlidingUpPanel, advrecyclerview, RecyclerView-FastScroll, android-observablescrollview, material-intro, materialprogressbar, SeekArc, Markwon, percentlayout): dialogs, player panel, queue drag and swipe, fast scroller, introduction and colour chooser look slightly different. Tools and libraries at their current versions (Gradle 9.9.4, OkHttp 5.5.1).
+* Abandoned libraries replaced with maintained components (material-dialogs, app-theme-helper, AndroidSlidingUpPanel, advrecyclerview, RecyclerView-FastScroll, android-observablescrollview, material-intro, materialprogressbar, SeekArc, Markwon, percentlayout, jaudiotagger): dialogs, player panel, queue drag and swipe, fast scroller, introduction and colour chooser look slightly different. Tags are read and written with TagLib instead of jaudiotagger (no longer maintained): the app is about 15 MB because it carries TagLib for four processor families. Tools and libraries at their current versions (Gradle 9.9.4, OkHttp 5.5.1).
 * Exported settings are saved as tracktwo-settings_<date>.
 * "Rate on Google Play" is removed; the About screen links to the source of TrackTwo and credits Vinyl Music Player.
 * About screen: the author of TrackTwo comes first, and the maintainers and contributors of Vinyl Music Player are credited as those of the original project. The licence list names TrackTwo and the libraries it uses today.
