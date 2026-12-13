@@ -145,6 +145,9 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
                     if (result.getResultCode() == Activity.RESULT_OK)
                     {
                         writeTagsApi21_SAFTreePicker.launch(null);
+                    } else {
+                        // Guide left without going on: nothing is written, the save button comes back
+                        showFab();
                     }
                 });
 
@@ -158,6 +161,13 @@ public abstract class AbsTagEditorActivity extends AbsBaseActivity {
                     }
                 },
                 resultUri -> {
+                    // null when the picker is left without choosing a folder: takePersistableUriPermission(null)
+                    // would crash. Nothing is written, and the save button comes back to try again
+                    if (resultUri == null) {
+                        showFab();
+                        SafeToast.show(this, getString(R.string.access_not_granted));
+                        return;
+                    }
                     SAFUtil.saveTreeUri(this, resultUri);
                     writeTags(savedSongs);
                 });

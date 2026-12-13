@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 public final class MusicFolderAccess {
     private MusicFolderAccess() {}
 
-    private static final String EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents";
+    static final String EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents";
     // The shared storage of the current user: /storage/emulated/<user>/ (0 for the main user, 10… for profiles)
     private static final Pattern PRIMARY_ROOT = Pattern.compile("^/storage/emulated/\\d+/");
     private static final String STORAGE_ROOT = "/storage/";

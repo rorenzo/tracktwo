@@ -22,6 +22,7 @@ import java.io.InterruptedIOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * An audio file open for TagLib (PB-048, DEC-015), closed with the object: tags, front cover, audio properties.
@@ -61,11 +62,37 @@ public class AutoCloseAudioFile implements AutoCloseable {
         return new AutoCloseAudioFile(descriptor, path);
     }
 
-    /** @return a descriptor for one TagLib call, which closes it (see the class) */
-    private int descriptorForTagLib() throws IOException {
-        // If TagLib stops before fdopen() (it could not resolve /proc/self/fd), this duplicate stays open until
-        // the process ends: an unlikely leak, preferred to the risk of a double close
-        return descriptor.dup().detachFd();
+    /** One TagLib call on the number of a descriptor, which TagLib takes over and closes */
+    private interface TagLibCall<T> {
+        T run(int fd);
+    }
+
+    /**
+     * Runs one TagLib call on its own duplicate of the descriptor (see the class).
+     *
+     * A duplicate that never reaches the native code would stay open, one per call (a library scan makes thousands
+     * and runs out of descriptors). Java evaluates the arguments of a call before initialising the class, and the
+     * static initialiser of the binding is what loads the native library: the binding is therefore initialised
+     * here first, so that a library that cannot be loaded throws its LinkageError before any duplicate is made.
+     * A native method that cannot be linked throws UnsatisfiedLinkError at the call, also before the native code
+     * runs: that duplicate is closed here. Any other error may come after the native code took the duplicate, and
+     * closing it again would be the double close the class avoids.
+     * If TagLib stops before fdopen() (it could not resolve /proc/self/fd), the duplicate stays open until the
+     * process ends: an unlikely leak, preferred to the risk of a double close.
+     */
+    private <T> T callTagLib(@NonNull final TagLibCall<T> call) throws IOException {
+        Objects.requireNonNull(TagLib.INSTANCE); // initialises the binding: System.loadLibrary("taglib")
+        final int fd = descriptor.dup().detachFd();
+        try {
+            return call.run(fd);
+        } catch (final UnsatisfiedLinkError e) {
+            try {
+                ParcelFileDescriptor.adoptFd(fd).close();
+            } catch (final IOException closeError) {
+                e.addSuppressed(closeError);
+            }
+            throw e;
+        }
     }
 
     /** @return the tags of the file, read once; null when TagLib cannot read the file */
@@ -74,7 +101,7 @@ public class AutoCloseAudioFile implements AutoCloseable {
         if (!tagsRead) {
             tagsRead = true;
             try {
-                final Metadata metadata = TagLib.getMetadata(descriptorForTagLib(), false);
+                final Metadata metadata = callTagLib(fd -> TagLib.getMetadata(fd, false));
                 tags = (metadata == null) ? null : new TagValues(metadata.getPropertyMap());
             } catch (IOException | LinkageError e) {
                 Log.w(TAG, "Cannot read the tags of " + path, e);
@@ -87,7 +114,7 @@ public class AutoCloseAudioFile implements AutoCloseable {
     @Nullable
     public byte[] getFrontCover() {
         try {
-            return frontCover(TagLib.getPictures(descriptorForTagLib()));
+            return frontCover(callTagLib(TagLib::getPictures));
         } catch (IOException | LinkageError e) {
             Log.w(TAG, "Cannot read the pictures of " + path, e);
             return null;
@@ -115,7 +142,7 @@ public class AutoCloseAudioFile implements AutoCloseable {
     @Nullable
     public AudioHeader getAudioHeader() {
         try {
-            final AudioProperties properties = TagLib.getAudioProperties(descriptorForTagLib(), AudioPropertiesReadStyle.Average);
+            final AudioProperties properties = callTagLib(fd -> TagLib.getAudioProperties(fd, AudioPropertiesReadStyle.Average));
             if (properties == null) {return null;}
             return new AudioHeader(formatName(), properties.getBitrate(), properties.getSampleRate());
         } catch (IOException | LinkageError e) {
@@ -175,7 +202,7 @@ public class AutoCloseAudioFile implements AutoCloseable {
         tagsRead = false; // read again after the save
         tags = null;
         try {
-            return TagLib.savePropertyMap(descriptorForTagLib(), properties);
+            return callTagLib(fd -> TagLib.savePropertyMap(fd, properties));
         } catch (IOException | LinkageError e) {
             Log.w(TAG, "Cannot save the tags of " + path, e);
             return false;
@@ -192,8 +219,12 @@ public class AutoCloseAudioFile implements AutoCloseable {
         final Picture[] pictures = (png == null)
                 ? new Picture[0]
                 : new Picture[]{new Picture(png, "", FRONT_COVER, "image/png")};
+        // TagLib writes the whole tag again with the pictures: the tags are read again after this save too, or the
+        // check after a cover-only save (SAFUtil.write without edits) would get the values read before it
+        tagsRead = false;
+        tags = null;
         try {
-            return TagLib.savePictures(descriptorForTagLib(), pictures);
+            return callTagLib(fd -> TagLib.savePictures(fd, pictures));
         } catch (IOException | LinkageError e) {
             Log.w(TAG, "Cannot save the pictures of " + path, e);
             return false;

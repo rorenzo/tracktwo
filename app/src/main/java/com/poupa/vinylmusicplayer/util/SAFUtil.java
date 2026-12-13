@@ -2,6 +2,7 @@ package com.poupa.vinylmusicplayer.util;
 
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -153,15 +154,22 @@ SAFUtil {
     /**
      * Writes the fields edited in a tag editor and, if asked, the front cover into the file of a song (PB-048).
      *
-     * The file is opened through MediaStore in "rw" mode, the route used before TagLib: on Android 11 and later
+     * The file is opened in "rw" mode through MediaStore, the route used before TagLib: on Android 11 and later
      * the tag editor has asked the user for write access to these files (MediaStore.createWriteRequest); up to
-     * Android 10 the storage permission, and for an SD card the folder granted through SAFGuideActivity, cover
-     * it. TagLib writes into that descriptor, in place: jaudiotagger needed a temporary copy (it wanted a
-     * java.io.File), which was then copied back over the original.
+     * Android 10 the storage permission covers it, and a file the app cannot write by its path (SD card) is
+     * opened through the folder granted in SAFGuideActivity (openReadWrite). TagLib writes into that descriptor,
+     * in place: jaudiotagger needed a temporary copy (it wanted a java.io.File), which was then copied back over
+     * the original.
      *
      * Failing safely: "rw" opens the file as it is, while "w" or "wt" could empty it before anything is written.
      * TagLib reads the file first and changes nothing when it does not recognise it or cannot write; the tags are
      * read back after the save. Any failure is shown with saf_write_failed and recorded for the bug report.
+     *
+     * Known limit, no rollback: when the new tag does not fit in the old one TagLib shifts the rest of the file in
+     * place, without a temporary file and without reporting write errors, so a full disk, the app killed or the
+     * SD card removed during the save can damage the audio. The jaudiotagger route rewrote the whole file in
+     * place at every save. Replacing the file atomically needs a rename in its folder, which these descriptors
+     * (MediaStore, SAF) do not give.
      *
      * @param edits fields to change, null to leave the tags alone
      * @param replaceCover true to replace the pictures with coverPng, or to remove them when coverPng is null
@@ -198,11 +206,55 @@ SAFUtil {
 
     @NonNull
     private static AutoCloseAudioFile openReadWrite(@NonNull final Context context, @NonNull final Song song) throws IOException {
-        final ParcelFileDescriptor descriptor = context.getContentResolver().openFileDescriptor(getUriFromSong(song), "rw");
+        final ContentResolver resolver = context.getContentResolver();
+        ParcelFileDescriptor descriptor = null;
+        // Up to Android 10 a file the app cannot write by its path (SD card) is why the editor asked for a folder
+        // through SAFGuideActivity, and MediaStore does not open it for writing: up to Android 9 MediaProvider
+        // requires WRITE_MEDIA_STORAGE, a system permission, for the files of a secondary volume. It is opened
+        // through the granted folder; MediaStore stays the route otherwise, and from Android 11, where the editor
+        // got the write access from MediaStore.createWriteRequest.
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q && isSAFRequired(song)) {
+            try {
+                final Uri document = documentInGrantedTree(context, song.data);
+                if (document != null) {
+                    descriptor = resolver.openFileDescriptor(document, "rw");
+                }
+            } catch (final FileNotFoundException | SecurityException | IllegalArgumentException e) {
+                Log.w(TAG, "Cannot open " + song.data + " through the granted folder, trying MediaStore", e);
+            }
+        }
+        if (descriptor == null) {
+            descriptor = resolver.openFileDescriptor(getUriFromSong(song), "rw");
+        }
         if (descriptor == null) {
             throw new FileNotFoundException(song.data);
         }
         return AutoCloseAudioFile.create(descriptor, song.data);
+    }
+
+    /**
+     * @return the document of a file in the folder granted through SAFGuideActivity, null when no folder is granted
+     * or the file is not in it
+     */
+    @Nullable
+    private static Uri documentInGrantedTree(@NonNull final Context context, @NonNull final String path) {
+        if (!isSDCardAccessGranted(context)) {return null;}
+        final Uri tree = Uri.parse(PreferenceUtil.getInstance().getSAFSDCardUri());
+        if (!MusicFolderAccess.EXTERNAL_STORAGE_AUTHORITY.equals(tree.getAuthority())) {return null;}
+        final String documentId = documentIdInTree(DocumentsContract.getTreeDocumentId(tree), path);
+        return (documentId == null) ? null : DocumentsContract.buildDocumentUriUsingTree(tree, documentId);
+    }
+
+    /**
+     * The document is named from the path ("<volume>:<path in the volume>", see MusicFolderAccess), not searched
+     * by name like findDocument does for deleting: that search can stop at another file with the same name, and
+     * the tags would be written into it.
+     * @return the document identifier of the file at this path when it is in the tree, otherwise null
+     */
+    @Nullable
+    static String documentIdInTree(@NonNull final String treeDocumentId, @NonNull final String path) {
+        final String documentId = MusicFolderAccess.documentIdOf(path);
+        return ((documentId != null) && MusicFolderAccess.isInside(treeDocumentId, documentId)) ? documentId : null;
     }
 
     public static void delete(Context context, String path, Uri safUri) {
