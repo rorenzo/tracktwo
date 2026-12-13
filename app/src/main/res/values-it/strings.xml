@@ -223,11 +223,6 @@
     <string name="visit_website">Visita sito web</string>
     <string name="report_bugs">Segnala bug</string>
     <string name="report_bugs_summary">Segnala bug o richiedi nuove funzionalità.</string>
-    <string name="aidan_follestad_summary">Per il theme engine e altre cose fantastiche.</string>
-    <string name="karim_abou_zeid_summary">L\'autore originale.</string>
-    <string name="michael_cook_summary">Per la bella icona in stile material.</string>
-    <string name="maarten_corpel_summary">Per aver realizzato l\'illustrazione nel Play Store e la copertina album vuota.</string>
-    <string name="aleksandar_tesic_summary">Per avermi aiutato col design.</string>
     <string name="website">Sito web</string>
     <string name="up_next">A seguire</string>
     <string name="pref_title_now_playing_screen_appearance">Aspetto</string>
@@ -284,8 +279,6 @@
     <string name="snack_bar_title_removed_song">Rimosso</string>	  
     <string name="playing_notification_description">La notifica di riproduzione offre azioni per play/pausa ecc.</string>
     <string name="playing_notification_name">Notifica di riproduzione</string>
-    <string name="eugene_cheung_summary">Per il suo contributo al codice sorgente.</string>
-    <string name="adrian_summary">Per aver creato il design della pagina degli album.</string>  
     <string name="add_action">Aggiungi</string>
     <string name="blacklist">Lista nera</string>
     <string name="remove_from_blacklist">Rimuovi dalla lista nera</string>
@@ -356,7 +349,6 @@
     <string name="about_origin">Nato da Vinyl Music Player e Phonograph, TrackTwo evolve con funzioni proprie. Software libero con licenza GNU GPL v3.</string>
     <string name="credits_author_summary">Autore e manutentore di TrackTwo, versione modificata di Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Manutentori di Vinyl Music Player, il progetto d\'origine</string>
-    <string name="credits_vinyl_contributors">Contributori di Vinyl Music Player</string>
     <string name="pref_header_online_services">Servizi online</string>
     <string name="pref_title_music_folder">Cartella della musica per le copertine</string>
     <string name="pref_summary_music_folder_none">Non scelta: da Android 13 le immagini cover.jpg, folder.jpg e album.jpg nelle cartelle degli album non si leggono. Tocca per scegliere la cartella che contiene la tua musica.</string>
@@ -423,7 +415,6 @@
     <string name="cannot_import_settings">Impossibile importare le impostazioni</string>
     <string name="unsupported_saved_pref_version">Versione delle impostazioni salvate non supportata</string>
     <string name="unsupported_saved_pref_format">Formato delle impostazioni salvate non supportato</string>
-    <string name="label_other_contributors">+ molti altri collaboratori</string>
     <string name="missing_webview_component">Questo dispositivo non supporta WebView, necessario per l\'azione richiesta.\nManca un componente di sistema.</string>
     <string name="sd_card">Scheda SD</string>
     <string name="imported_x_playlists">Importate %d playlist</string>

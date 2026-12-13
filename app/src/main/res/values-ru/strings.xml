@@ -208,19 +208,12 @@
     <string name="support_development">Поддержать разработку</string>
     <string name="version">Версия</string>
     <string name="author">Автор</string>
-    <string name="label_other_contributors">+ множество других участников</string>
     <string name="missing_webview_component">Это устройство не поддерживает WebView, который требуется для выполнения задачи.\nСистемный компонент отсутсвует.</string>
     <string name="write_an_email">Написать на электронную почту</string>
     <string name="fork_on_github">Форкнуть на GitHub</string>
     <string name="visit_website">Посетить сайт</string>
     <string name="report_bugs">Отправить отчет об ошибках</string>
     <string name="report_bugs_summary">Отправить отчет об ошибках или предложить новые функции.</string>
-    <string name="aidan_follestad_summary">За движок тем и другой клёвый функционал.</string>
-    <string name="karim_abou_zeid_summary">Изначальный автор.</string>
-    <string name="michael_cook_summary">За красивую иконку.</string>
-    <string name="maarten_corpel_summary">За иллюстрации в Play Store и пустые обложки альбомов.</string>
-    <string name="aleksandar_tesic_summary">За помощь с дизайном.</string>
-    <string name="adrian_summary">За создание дизайна страницы альбома.</string>
     <string name="website">Сайт</string>
     <string name="up_next">Далее</string>
     <string name="pref_title_now_playing_screen_appearance">Вид экрана воспроизведения</string>
@@ -289,7 +282,6 @@
     <string name="snack_bar_title_removed_song">Удалено</string>
     <string name="playing_notification_description">С помощью уведомления воспроизведения можно воспроизводить/ставить на паузу и т.д.</string>
     <string name="playing_notification_name">Уведомление о воспроизведении</string>
-    <string name="eugene_cheung_summary">За его вклад в исходный код.</string>
     <string name="idle_notification_description">Уведомление о простое используется когда очередь воспроизведения пуста</string>
     <string name="idle_notification_name">Уведомление о простое</string>
     <string name="idle_notification_title">TrackTwo сейчас запущен</string>

@@ -188,10 +188,6 @@
     <string name="visit_website">Látogassa meg a honlapot</string>
     <string name="report_bugs">Hibajelentés</string>
     <string name="report_bugs_summary">Problémák jelentése, új funkciók kérése.</string>
-    <string name="aidan_follestad_summary">A téma motorért, és egyéb remek dolgok miatt.</string>
-    <string name="michael_cook_summary">Az alkalmazás ikonjáért.</string>
-    <string name="maarten_corpel_summary">A Play Áruházas illusztrációért és az üres albumborítóért.</string>
-    <string name="aleksandar_tesic_summary">A dizájnban való segítségért.</string>
     <string name="website">Weboldal</string>
     <string name="up_next">Lejátszási sor</string>
     <string name="pref_title_now_playing_screen_appearance">Megjelenés</string>

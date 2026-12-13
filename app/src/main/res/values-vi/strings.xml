@@ -188,10 +188,6 @@
     <string name="visit_website">Truy cập trang web</string>
     <string name="report_bugs">Báo lỗi</string>
     <string name="report_bugs_summary">Báo lỗi và yêu cầu tính năng mới.</string>
-    <string name="aidan_follestad_summary">Bộ máy chủ đề và một vài thứ tuyệt vời khác.</string>
-    <string name="michael_cook_summary">Biểu tượng Material cho ứng dụng.</string>
-    <string name="maarten_corpel_summary">Ảnh minh họa trên Play Store và ảnh bìa album rỗng.</string>
-    <string name="aleksandar_tesic_summary">Vì đã giúp tôi thiết kế.</string>
     <string name="website">Trang web</string>
     <string name="up_next">Tiếp theo</string>
     <string name="pref_title_now_playing_screen_appearance">Giao diện</string>
@@ -242,7 +238,6 @@
     <string name="playlist_is_empty">Danh sách nhạc trống</string>
     <string name="playing_notification_description">Thông báo đang phát cung cấp các hành động để phát / tạm dừng vv.</string>
     <string name="playing_notification_name">Thông báo đang phát</string>
-    <string name="eugene_cheung_summary">Đối với đóng góp cho mã nguồn.</string>
     <string name="add_action">Thêm</string>
     <string name="blacklist">Danh sách đen</string>
     <string name="remove_from_blacklist">Xóa khỏi danh sách đen</string>

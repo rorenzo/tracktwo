@@ -194,10 +194,6 @@
     <string name="visit_website">ביקור באתר</string>
     <string name="report_bugs">דווח על באגים</string>
     <string name="report_bugs_summary">דווח על באגים או בקש פיצ\'רים חדשים.</string>
-    <string name="aidan_follestad_summary">על מנוע ערכת הנושא, ועוד כמה דברים נחמדים.</string>
-    <string name="michael_cook_summary">על סמל האפליקציה בסגנון Material.</string>
-    <string name="maarten_corpel_summary">על יצירת האיור בחנות Play, ותמונת האלבום הריק.</string>
-    <string name="aleksandar_tesic_summary">על העזרה עם העיצוב.</string>
     <string name="website">אתר</string>
     <string name="up_next">הבא בתור</string>
     <string name="pref_title_now_playing_screen_appearance">מראה</string>
@@ -248,7 +244,6 @@
     <string name="playlist_is_empty">רשימת ההשמעה ריקה</string>
     <string name="playing_notification_description">התראת הניגון מספקת פעולות הפעלה/השהייה וכו\'.</string>
     <string name="playing_notification_name">התראת ניגון</string>
-    <string name="eugene_cheung_summary">על התרומה שלו לקוד המקור.</string>
     <string name="add_action">הוסף</string>
     <string name="blacklist">רשימה שחורה</string>
     <string name="remove_from_blacklist">הסר מהרשימה השחורה</string>

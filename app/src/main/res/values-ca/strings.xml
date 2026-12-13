@@ -209,18 +209,12 @@
     <string name="support_development">Dona suport al desenvolupament</string>
     <string name="version">Versió</string>
     <string name="author">Autor</string>
-    <string name="label_other_contributors">i molts altres contribuïdors</string>
     <string name="missing_webview_component">Aquest dispositiu no és compatible amb WebView, que és necessari per dur a terme l\'acció sol·licitada. Falta un component del sistema.</string>
     <string name="write_an_email">Escriu un correu</string>
     <string name="fork_on_github">Bifurca a GitHub</string>
     <string name="visit_website">Visita el lloc web</string>
     <string name="report_bugs">Informa d\'un problema</string>
     <string name="report_bugs_summary">Informa d\'un problema o demana noves funcionalitats.</string>
-    <string name="aidan_follestad_summary">Pel motor de temes i altres coses fantàstiques.</string>
-    <string name="karim_abou_zeid_summary">Autor original.</string>
-    <string name="michael_cook_summary">Per la bonica icona de l\'aplicació.</string>
-    <string name="maarten_corpel_summary">Per la il·lustració de Play Store i la portada d\'àlbum buida.</string>
-    <string name="aleksandar_tesic_summary">Per ajudar-me amb el disseny.</string>
     <string name="website">Lloc web.</string>
     <string name="up_next">A continuació</string>
     <string name="pref_title_now_playing_screen_appearance">Aparença</string>
@@ -280,8 +274,6 @@
     <string name="snack_bar_title_removed_song">Suprimida</string>
     <string name="playing_notification_description">La notificació de reproducció proporciona accions per reproduir, pausar, etc.</string>
     <string name="playing_notification_name">Notificació de reproducció</string>
-    <string name="eugene_cheung_summary">Per les seves contribucions al codi font.</string>
-    <string name="adrian_summary">Per crear el disseny de la pàgina d\'àlbum.</string>
     <string name="idle_notification_description">La notificació d\'inactivitat es fa servir quan la cua de reproducció està buida</string>
     <string name="idle_notification_name">Notificació d\'inactivitat</string>
     <string name="idle_notification_title">El TrackTwo s\'està executant</string>

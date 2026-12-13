@@ -189,10 +189,6 @@
     <string name="visit_website">ウェブサイトを開く</string>
     <string name="report_bugs">バグを報告</string>
     <string name="report_bugs_summary">パグの報告または新機能のリクエスト</string>
-    <string name="aidan_follestad_summary">テーマエンジンやその他のグレートな働き。</string>
-    <string name="michael_cook_summary">最高なマテリアルデザインのアイコン。</string>
-    <string name="maarten_corpel_summary">Play Storeのイラストや空のアルバムのカバーの作成。</string>
-    <string name="aleksandar_tesic_summary">デザイン面の支援。</string>
     <string name="website">ウェブサイト</string>
     <string name="up_next">次の曲</string>
     <string name="pref_title_now_playing_screen_appearance">外観</string>
@@ -243,7 +239,6 @@
     <string name="playlist_is_empty">プレイリストは空です</string>
     <string name="playing_notification_description">再生の通知は再生/一時停止などを提供します。</string>
     <string name="playing_notification_name">再生中の通知</string>
-    <string name="eugene_cheung_summary">ソースコードへの貢献。</string>
     <string name="add_action">追加</string>
     <string name="blacklist">ブラックリスト</string>
     <string name="remove_from_blacklist">ブラックリストから除去</string>

@@ -195,10 +195,6 @@
     <string name="visit_website">Posjeti web-stranicu</string>
     <string name="report_bugs">Prijavi pogreške</string>
     <string name="report_bugs_summary">Prijavite pogreške i zatražite nove mogućnosti.</string>
-    <string name="aidan_follestad_summary">Za pokretač teme i ostale super stvari.</string>
-    <string name="michael_cook_summary">Za prekrasnu materijalnu ikonu.</string>
-    <string name="maarten_corpel_summary">Za izradu Play Store ilustracije i slike praznog omota albuma.</string>
-    <string name="aleksandar_tesic_summary">Za pomoć u dizajnu.</string>
     <string name="website">Web-stranica</string>
     <string name="up_next">Sljedeće na redu</string>
     <string name="pref_title_now_playing_screen_appearance">Izgled</string>
@@ -249,7 +245,6 @@
     <string name="playlist_is_empty">Popis naslova je prazan</string>
     <string name="playing_notification_description">Obavijest reprodukcije pruža radnje za reprodukciju/pauzu itd.</string>
     <string name="playing_notification_name">Obavijest reprodukcije</string>
-    <string name="eugene_cheung_summary">Za njegov doprinos izvornom kodu.</string>
     <string name="add_action">Dodaj</string>
     <string name="blacklist">Crna lista</string>
     <string name="remove_from_blacklist">Ukloni sa crne liste</string>

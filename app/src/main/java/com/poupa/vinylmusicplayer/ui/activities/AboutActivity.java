@@ -41,7 +41,7 @@ import java.util.function.Function;
  */
 public class AboutActivity extends AbsBaseActivity implements View.OnClickListener {
 
-    // Source of TrackTwo (GPLv3). The original project is credited in the About text and the contributors card
+    // Source of TrackTwo (GPLv3). The original project is credited in the About text and the credits card
     private static final String GITHUB = "https://github.com/rorenzo/TrackTwo";
 
     private ActivityAboutBinding layoutBinding;
@@ -174,28 +174,15 @@ public class AboutActivity extends AbsBaseActivity implements View.OnClickListen
                     .replace("%{margin_2}", margin_2)
                     .replace("%{margin_4}", margin_4)
                     .replace("%{title-top-margin}", titleTopMargin)
-                    // TrackTwo first, then the original project, named as such (PB-004)
+                    // TrackTwo first, then the maintainers of the original project, named as such; the thanks name
+                    // Vito for Vi-Traccia and the author of Vinyl Music Player (PB-004, DEC-028)
                     .replace("%{@string/credits_author_summary}", getResources().getString(R.string.credits_author_summary))
                     .replace("%{@string/credits_vinyl_maintainers}", getResources().getString(R.string.credits_vinyl_maintainers))
-                    .replace("%{@string/credits_vinyl_contributors}", getResources().getString(R.string.credits_vinyl_contributors))
-                    .replace("%{@string/label_other_contributors}", getResources().getString(R.string.label_other_contributors))
                     .replace("%{@string/special_thanks_to}", getResources().getString(R.string.special_thanks_to))
                     .replace("%{@string/vito_vitraccia}", getResources().getString(R.string.vito_vitraccia))
                     .replace("%{@string/vito_vitraccia_summary}", getResources().getString(R.string.vito_vitraccia_summary))
-                    .replace("%{@string/karim_abou_zeid}", getResources().getString(R.string.karim_abou_zeid))
-                    .replace("%{@string/karim_abou_zeid_summary}", getResources().getString(R.string.karim_abou_zeid_summary))
-                    .replace("%{@string/aidan_follestad}", getResources().getString(R.string.aidan_follestad))
-                    .replace("%{@string/aidan_follestad_summary}", getResources().getString(R.string.aidan_follestad_summary))
-                    .replace("%{@string/michael_cook_cookicons}", getResources().getString(R.string.michael_cook_cookicons))
-                    .replace("%{@string/michael_cook_summary}", getResources().getString(R.string.michael_cook_summary))
-                    .replace("%{@string/maarten_corpel}", getResources().getString(R.string.maarten_corpel))
-                    .replace("%{@string/maarten_corpel_summary}", getResources().getString(R.string.maarten_corpel_summary))
-                    .replace("%{@string/aleksandar_tesic}", getResources().getString(R.string.aleksandar_tesic))
-                    .replace("%{@string/aleksandar_tesic_summary}", getResources().getString(R.string.aleksandar_tesic_summary))
-                    .replace("%{@string/eugene_cheung}", getResources().getString(R.string.eugene_cheung))
-                    .replace("%{@string/eugene_cheung_summary}", getResources().getString(R.string.eugene_cheung_summary))
-                    .replace("%{@string/adrian}", getResources().getString(R.string.adrian))
-                    .replace("%{@string/adrian_summary}", getResources().getString(R.string.adrian_summary))
+                    .replace("%{@string/credits_vinyl_author}", getResources().getString(R.string.credits_vinyl_author))
+                    .replace("%{@string/credits_vinyl_author_summary}", getResources().getString(R.string.credits_vinyl_author_summary))
                     ;
 
             String base64Buf = Base64.encodeToString(recoloredBuf.getBytes(StandardCharsets.UTF_8), Base64.DEFAULT);

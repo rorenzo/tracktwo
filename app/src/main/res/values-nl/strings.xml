@@ -189,10 +189,6 @@
     <string name="visit_website">Bezoek website</string>
     <string name="report_bugs">Rapporteer bugs</string>
     <string name="report_bugs_summary">Rapporteer bugs of verzoek nieuwe functies.</string>
-    <string name="aidan_follestad_summary">Voor de themamogelijkheden en andere goede functies.</string>
-    <string name="michael_cook_summary">Voor het mooie material app icoon.</string>
-    <string name="maarten_corpel_summary">Voor het maken van de Play Store illustratie en de lege album hoes.</string>
-    <string name="aleksandar_tesic_summary">Voor de hulp met het design.</string>
     <string name="website">Website</string>
     <string name="up_next">Als volgende</string>
     <string name="pref_title_now_playing_screen_appearance">Uiterlijk</string>
@@ -243,7 +239,6 @@
     <string name="playlist_is_empty">Afspeellijst is leeg</string>
     <string name="playing_notification_description">De afspeelmelding biedt acties voor afspelen/pauzeren etc.</string>
     <string name="playing_notification_name">Afspeelmelding</string>
-    <string name="eugene_cheung_summary">Voor zijn bijdragen aan de broncode.</string>
     <string name="add_action">Toevoegen</string>
     <string name="blacklist">Zwarte lijst</string>
     <string name="remove_from_blacklist">Verwijderen van zwarte lijst</string>
@@ -290,9 +285,7 @@
     <string name="pref_title_oops_handler_enabled">Crashrapporten verzamelen</string>
     <string name="pref_summary_oops_handler_enabled">Help de ontwikkeling door crashes te verzamelen en te rapporteren</string>
     <string name="time_unit_minutes">min</string>
-    <string name="label_other_contributors">+ vele andere bijdragers</string>
     <string name="missing_webview_component">Dit apparaat ondersteunt WebView niet, wat nodig is om de gevraagde actie uit te voeren.</string>
-    <string name="karim_abou_zeid_summary">Oorspronkelijke auteur.</string>
     <string name="sd_card">SD-kaart</string>
     <string name="saved_x_playlists_to_x">Afspeellijsten %1$d opgeslagen in %2$s.</string>
     <string name="saved_x_playlists_to_x_failed_to_save_x">%1$d afspeellijsten opgeslagen op %2$s, %3$d niet opgeslagen.</string>

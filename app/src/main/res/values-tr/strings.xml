@@ -201,11 +201,6 @@
     <string name="visit_website">Web sitesini ziyaret edin</string>
     <string name="report_bugs">Hataları raporlayın</string>
     <string name="report_bugs_summary">Hataları raporlayın ya da yeni özellikler talep edin.</string>
-    <string name="aidan_follestad_summary">Tema motoru ve diğer muhteşem özellikler için.</string>
-    <string name="karim_abou_zeid_summary">Özgün yazar.</string>
-    <string name="michael_cook_summary">Güzel materyal uygulama simgesi için.</string>
-    <string name="maarten_corpel_summary">Play Store ve boş albüm kapağı düzenlemeleri için.</string>
-    <string name="aleksandar_tesic_summary">Tasarımda bana yardımcı olduğu için.</string>
     <string name="website">Web sitesi</string>
     <string name="up_next">Sırada olanlar</string>
     <string name="pref_title_now_playing_screen_appearance">Görünüm</string>
@@ -259,8 +254,6 @@
     <string name="playlist_is_empty">Çalma listesi boş</string>
     <string name="playing_notification_description">Çalma bildirimi, başlat/duraklat vb. işlemleri sağlar</string>
     <string name="playing_notification_name">Çalma bildirimi</string>
-    <string name="eugene_cheung_summary">Kaynak koda yaptığı katkılardan dolayı.</string>
-    <string name="adrian_summary">Albüm sayfası tasarımı oluşturmak için.</string>
     <string name="add_action">Ekle</string>
     <string name="blacklist">Kara liste</string>
     <string name="remove_from_blacklist">Kara listeden kaldır</string>

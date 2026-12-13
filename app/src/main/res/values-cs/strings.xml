@@ -200,11 +200,6 @@
     <string name="visit_website">Navštívit stránku</string>
     <string name="report_bugs">Ohlásit chybu</string>
     <string name="report_bugs_summary">"Nahlásit chyby nebo požádat o nové funkce. "</string>
-    <string name="aidan_follestad_summary">Za motivy a jiné další super věci.</string>
-    <string name="karim_abou_zeid_summary">Původní autor.</string>
-    <string name="michael_cook_summary">Za pěknou Material ikonu aplikace.</string>
-    <string name="maarten_corpel_summary">"Za vytvoření ilustrace do Play Store a prázdného obalu alba. "</string>
-    <string name="aleksandar_tesic_summary">"Za pomoc s designem. "</string>
     <string name="website">"Stránka "</string>
     <string name="up_next">"Další "</string>
     <string name="pref_title_now_playing_screen_appearance">Vzhled</string>
@@ -256,8 +251,6 @@
     <string name="playlist_is_empty">Playlist je prázdný</string>
     <string name="playing_notification_description">Notifikace poskytuje akce spuštění/zastavení přehrávání apod.</string>
     <string name="playing_notification_name">Notifikace přehrávání</string>
-    <string name="eugene_cheung_summary">Za příspěvky do zdrojového kódu.</string>
-    <string name="adrian_summary">Za vytvoření designu stránky s alby.</string>
     <string name="add_action">Přidat</string>
     <string name="blacklist">Černá listina</string>
     <string name="remove_from_blacklist">Odebrat z černé listiny</string>

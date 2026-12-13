@@ -243,7 +243,6 @@
 
     <string name="special_thanks_to">Besonderes Dankeschön an</string>
     <string name="author">Autor</string>
-    <string name="label_other_contributors">+ viele andere Mitwirkende</string>
     <string name="missing_webview_component">"Dieses Gerät unterstützt WebView nicht, was benötigt wird, um die geforderte Aktion auszuführen\nEs fehlt eine Systemkomponente."</string>
 
     <string name="write_an_email">Eine E-Mail schreiben</string>
@@ -251,13 +250,6 @@
     <string name="visit_website">Website besuchen</string>
     <string name="report_bugs">Fehler melden</string>
     <string name="report_bugs_summary">Melde Fehler oder schlage neue Features vor.</string>
-    <string name="aidan_follestad_summary">Für die Theme Engine und andere tolle Sachen.</string>
-    <string name="karim_abou_zeid_summary">Ursprünglicher Autor.</string>
-    <string name="michael_cook_summary">Für das schöne Material App Icon.</string>
-    <string name="maarten_corpel_summary">Für das Erstellen der Play Store Illustration und des leeren Album-Covers.</string>
-    <string name="aleksandar_tesic_summary">Für die Hilfe beim Design.</string>
-    <string name="eugene_cheung_summary">Für seinen Beitrag zum Quellcode.</string>
-    <string name="adrian_summary">Für das Erstellen des Designs der Album-Seite.</string>
     <string name="website">Website</string>
     <string name="up_next">Als Nächstes</string>
     <string name="pref_title_now_playing_screen_appearance">Aussehen</string>

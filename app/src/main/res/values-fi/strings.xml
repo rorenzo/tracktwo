@@ -189,10 +189,6 @@
     <string name="visit_website">Vieraile verkkosivulla</string>
     <string name="report_bugs">Raportoi bugeja</string>
     <string name="report_bugs_summary">Raportoi bugeja tai ehdota uusia ominaisuuksia.</string>
-    <string name="aidan_follestad_summary">Teemamoottorista ja muutamista muista hienoista jutuista.</string>
-    <string name="michael_cook_summary">Hienosta material-ikonista.</string>
-    <string name="maarten_corpel_summary">Play-kaupan kuvituksesta ja tyhjän albumin kannesta.</string>
-    <string name="aleksandar_tesic_summary">Sovelluksen designin kanssa auttamisesta.</string>
     <string name="website">Verkkosivu</string>
     <string name="up_next">Seuraavaksi</string>
     <string name="pref_title_now_playing_screen_appearance">Ulkonäkö</string>
@@ -238,7 +234,6 @@
     <string name="you_will_be_forwarded_to_the_issue_tracker_website">Sinut johdatetaan vianseurantaohjelman verkkosivulle.</string>
     <string name="app_shortcut_shuffle_all_short">Sekoita</string>
     <string name="playlist_is_empty">Soittolista on tyhjä</string>
-    <string name="eugene_cheung_summary">Työpanoksesta sovelluksen lähdekoodin parissa.</string>
     <string name="blacklist">Estolista</string>
     <string name="remove_from_blacklist">Poista estolistalta</string>
     <string name="do_you_want_to_remove_from_the_blacklist"><![CDATA[Haluatko poistaa kohteen <b>%1$s</b> estolistalta?]]></string>

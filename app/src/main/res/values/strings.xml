@@ -253,7 +253,6 @@
 
     <string name="special_thanks_to">Special thanks to</string>
     <string name="author">Author</string>
-    <string name="label_other_contributors">+ many other contributors</string>
     <string name="missing_webview_component">"This device doesn't support WebView, which is necessary to perform the requested action.\nIt is missing a system component."</string>
 
     <string name="write_an_email">Write an email</string>
@@ -261,13 +260,6 @@
     <string name="visit_website">Visit website</string>
     <string name="report_bugs">Report bugs</string>
     <string name="report_bugs_summary">Report bugs or request new features.</string>
-    <string name="aidan_follestad_summary">For the theme engine and some other great stuff.</string>
-    <string name="karim_abou_zeid_summary">Original author.</string>
-    <string name="michael_cook_summary">For the pretty material app icon.</string>
-    <string name="maarten_corpel_summary">For making the Play Store illustration and the empty album cover.</string>
-    <string name="aleksandar_tesic_summary">For helping me with the design.</string>
-    <string name="eugene_cheung_summary">For his contributions to the source code.</string>
-    <string name="adrian_summary">For creating the album page design.</string>
     <string name="website">Website</string>
     <string name="up_next">Up next</string>
     <string name="pref_title_now_playing_screen_appearance">Appearance</string>
@@ -428,7 +420,6 @@
     <string name="about_origin">Based on Vinyl Music Player and Phonograph, TrackTwo evolves with its own features. Free software under the GNU GPL v3.</string>
     <string name="credits_author_summary">Author and maintainer of TrackTwo, a modified version of Vinyl Music Player.</string>
     <string name="credits_vinyl_maintainers">Maintainers of Vinyl Music Player, the original project</string>
-    <string name="credits_vinyl_contributors">Contributors to Vinyl Music Player</string>
     <string name="pref_header_online_services">Online services</string>
     <string name="pref_title_music_folder">Music folder for folder covers</string>
     <string name="pref_summary_music_folder_none">Not chosen: from Android 13 the cover.jpg, folder.jpg and album.jpg images in the album folders are not read. Tap to choose the folder that contains your music.</string>

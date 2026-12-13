@@ -189,10 +189,6 @@
     <string name="visit_website">Odwiedź stronę</string>
     <string name="report_bugs">Zgłoś błędy</string>
     <string name="report_bugs_summary">Zgłaszaj błędy lub propozycje nowych funkcji</string>
-    <string name="aidan_follestad_summary">Za mechanizm motywów i kilka innych, świetnych rzeczy</string>
-    <string name="michael_cook_summary">Za piękną ikonę aplikacji</string>
-    <string name="maarten_corpel_summary">Za zilustrowanie aplikacji w sklepie Google Play</string>
-    <string name="aleksandar_tesic_summary">Za pomoc w pracach nad wyglądem wizualnym</string>
     <string name="website">Strona internetowa</string>
     <string name="up_next">Za chwilę zagra</string>
     <string name="pref_title_now_playing_screen_appearance">Wygląd</string>
@@ -243,7 +239,6 @@
     <string name="playlist_is_empty">Lista odtwarzania jest pusta</string>
     <string name="playing_notification_description">Powiadomienie odtwarzania pozwala na zatrzymywanie/wznawianie itd.</string>
     <string name="playing_notification_name">Powiadomienie o odtwarzaniu</string>
-    <string name="eugene_cheung_summary">Za jego wkład w kod źródłowy.</string>
     <string name="add_action">Dodaj</string>
     <string name="blacklist">Czarna lista</string>
     <string name="remove_from_blacklist">Usuń z czarnej listy</string>
@@ -275,7 +270,6 @@
     <string name="deleting_songs">Usuwanie utworów</string>
     <string name="snack_bar_action_undo">cofnij</string>
     <string name="snack_bar_title_removed_song">Usunięte</string>
-    <string name="adrian_summary">Za stworzenie projektu strony albumu</string>
     <string name="library_categories">Kategorie biblioteki</string>
     <string name="pref_summary_library_categories">Skonfiguruj widoczność i kolejność</string>
     <string name="you_have_to_select_at_least_one_category">Musisz wybrać chociaż jedną kategorię.</string>

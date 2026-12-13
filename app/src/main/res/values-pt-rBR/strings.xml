@@ -233,11 +233,6 @@
     <string name="visit_website">Visitar site</string>
     <string name="report_bugs">Reportar bugs</string>
     <string name="report_bugs_summary">Reportar bugs ou pedir por novas funções.</string>
-    <string name="aidan_follestad_summary">Pelo mecanismo de temas e algumas outras coisas ótimas.</string>
-    <string name="karim_abou_zeid_summary">Autor original.</string>
-    <string name="michael_cook_summary">Pelo lindo ícone material-design do app.</string>
-    <string name="maarten_corpel_summary">Por fazer a ilustração da Play Store e a imagem dos álbuns vazios.</string>
-    <string name="aleksandar_tesic_summary">Por me ajudar com o design.</string>
     <string name="website">Site</string>
     <string name="up_next">Próximo</string>
     <string name="pref_title_now_playing_screen_appearance">Aparência</string>
@@ -294,8 +289,6 @@
     <string name="snack_bar_title_removed_song">Removido</string>
     <string name="playing_notification_description">A notificação de reprodução fornece opções de pausar/continuar etc.</string>
     <string name="playing_notification_name">Notificação de reprodução</string>
-    <string name="eugene_cheung_summary">Pela sua contribuição com o código-fonte.</string>
-    <string name="adrian_summary">Por criar o design da página de álbuns.</string>
     <string name="add_action">Adicionar</string>
     <string name="blacklist">Lista Negra</string>
     <string name="remove_from_blacklist">Remover da lista negra</string>

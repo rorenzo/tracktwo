@@ -310,13 +310,6 @@
     <string name="visit_website">Visiter le site internet</string>
     <string name="report_bugs">Signaler des bugs</string>
     <string name="report_bugs_summary">Signaler des bugs ou demander de nouvelles fonctionnalités</string>
-    <string name="aidan_follestad_summary">Pour le moteur de thème et quelques autres trucs formidables.</string>
-    <string name="karim_abou_zeid_summary">Auteur original.</string>
-    <string name="michael_cook_summary">Pour la jolie icône de l\'application material design.</string>
-    <string name="maarten_corpel_summary">Pour avoir réalisé l\'illustration du Play Store ainsi que la pochette de l\'album vide.</string>
-    <string name="aleksandar_tesic_summary">Pour m\'avoir aidé à la conception.</string>
-    <string name="eugene_cheung_summary">Pour ses contributions au code source.</string>
-    <string name="adrian_summary">Pour avoir créé le design de la page d\'album.</string>
     <string name="website">Site Internet</string>
     <string name="up_next">Prochainement</string>
     <!-- Widget -->

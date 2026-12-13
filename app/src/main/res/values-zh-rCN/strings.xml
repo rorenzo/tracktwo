@@ -188,10 +188,6 @@
     <string name="visit_website">访问网站</string>
     <string name="report_bugs">提交 bug</string>
     <string name="report_bugs_summary">提交 bug 或申请添加新功能</string>
-    <string name="aidan_follestad_summary">主题引擎以及其他一些优秀功能。</string>
-    <string name="michael_cook_summary">精致的质感设计图标。</string>
-    <string name="maarten_corpel_summary">Play Store 标题图以及空专辑封面的设计方案。</string>
-    <string name="aleksandar_tesic_summary">在设计风格上的帮助。</string>
     <string name="website">网站</string>
     <string name="up_next">即将播放</string>
     <string name="pref_title_now_playing_screen_appearance">外观</string>
@@ -242,7 +238,6 @@
     <string name="playlist_is_empty">播放列表为空</string>
     <string name="playing_notification_description">正在播放通知提供了播放/暂停等便捷操作。</string>
     <string name="playing_notification_name">正在播放通知</string>
-    <string name="eugene_cheung_summary">因他对源代码的贡献。</string>
     <string name="add_action">添加</string>
     <string name="blacklist">黑名单</string>
     <string name="remove_from_blacklist">从黑名单中移除</string>
@@ -298,14 +293,12 @@
     <string name="not_recently_played">最近未播放过</string>
     <string name="skipped_songs">跳过的歌曲</string>
     <string name="time_unit_minutes">分</string>
-    <string name="karim_abou_zeid_summary">最初作者</string>
     <string name="saved_x_playlists_to_x">将%1$d播放列表保存到%2$s。</string>
     <string name="saved_x_playlists_to_x_failed_to_save_x">将%1$d播放列表保存到%2$s，保存到%3$d时失败。</string>
     <string name="some_files_are_not_listed_in_the_media_store">有些文件未在媒体库中列出。</string>
     <string name="deleting_songs">正在删除歌曲</string>
     <string name="snack_bar_action_undo">撤销操作</string>
     <string name="snack_bar_title_removed_song">已删除</string>
-    <string name="adrian_summary">设计了专辑页面。</string>
     <string name="sort_order_date_added_reverse">添加日期</string>
     <string name="dialog_ringtone_title">设置为铃声</string>
     <string name="dialog_ringtone_message">在设置铃声前请允许TrackTwo音乐播放器在下一屏修改系统设置。</string>

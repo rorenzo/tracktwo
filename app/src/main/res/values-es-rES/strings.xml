@@ -191,10 +191,6 @@
     <string name="visit_website">Visitar sitio web</string>
     <string name="report_bugs">Reportar errores</string>
     <string name="report_bugs_summary">Reportar errores o sugerir nuevas características.</string>
-    <string name="aidan_follestad_summary">Por el motor de temas y alguna otra grandiosa aportación.</string>
-    <string name="michael_cook_summary">Por el bonito icono material de la aplicación.</string>
-    <string name="maarten_corpel_summary">Por la elaboración de la ilustración en Play Store y la carátula del álbum por defecto.</string>
-    <string name="aleksandar_tesic_summary">Por ayudarme con el diseño.</string>
     <string name="website">Sitio web</string>
     <string name="up_next">A continuación</string>
     <string name="pref_title_now_playing_screen_appearance">Apariencia</string>
@@ -245,7 +241,6 @@
     <string name="playlist_is_empty">Lista de reproducción vacía</string>
     <string name="playing_notification_description">La notificación de reproducción muestra acciones para reproducir/pausar etc.</string>
     <string name="playing_notification_name">Notificación de reproducción</string>
-    <string name="eugene_cheung_summary">Por sus contribuciones al código fuente</string>
     <string name="add_action">Añadir</string>
     <string name="blacklist">Lista Negra</string>
     <string name="remove_from_blacklist">Remover de la lista negra</string>
