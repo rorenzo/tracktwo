@@ -6,7 +6,7 @@ Ultimo assegnato: VER-019
 
 Ambiente di sviluppo: Linux con JDK 17 o successivo, SDK Android con la piattaforma 37, Python 3; prove dell’interfaccia anche su emulatore locale (VER-019), con rendering software se manca l'accelerazione hardware; collaudo su telefono e auto conservato come verifica distinta.
 
-Le prove eseguite nel checkout il 13/12/2026 sono descritte nella [nota di verifica locale](verifica-streaming-20261213.md). I campi Ultimo esito attendono il rapporto formale associato al commit; non escludono né annullano le prove locali su emulatore registrate nella nota.
+Gli esiti delle esecuzioni stanno nei rapporti in [evidenze/](evidenze/); il campo «Ultimo esito» di ogni procedura nomina il rapporto più recente.
 
 ## Fase di sviluppo
 
@@ -16,7 +16,7 @@ Scopo: verifica
 Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-001, PB-006, PB-008, PB-010, PB-011, PB-012, PB-013, PB-016, PB-017, PB-020, PB-021, PB-022, PB-023, PB-030, PB-041, PB-042, PB-043, PB-044, PB-045, PB-046, PB-047, PB-048, PB-049, PB-051, PB-052, PB-053, PB-054, PB-055, PB-056, PB-057, PB-058
-Come: `./gradlew testProvaDebugUnitTest lintProvaDebug assembleProvaDebug assembleProvaRelease bundlePlayRelease`; con AGP 9 i test di unità si creano solo per il tipo di build dei test (debug)
+Come: `./gradlew testDevDebugUnitTest lintDevDebug assembleDevDebug assembleDevRelease bundlePlayRelease`; con AGP 9 i test di unità si creano solo per il tipo di build dei test (debug)
 Dove: tutti i test sotto `app/src/test/java/`
 Criterio: build riuscite, nessun test fallito o saltato senza motivo, nessun rilievo di lint nuovo rispetto a `app/lint-baseline.xml` con gravità errore
 Ultimo esito: RAP-20261213-1
@@ -61,7 +61,7 @@ Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-030, PB-042, PB-043, PB-044, PB-045
 Interfacce: IF-02, IF-03, IF-04, IF-05, IF-06, IF-08, IF-09, IF-15
-Come: `./gradlew testProvaDebugUnitTest --tests '*ApiContractTest'`
+Come: `./gradlew testDevDebugUnitTest --tests '*ApiContractTest'`
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/ApiContractTest.java`
 Criterio: ogni file OpenAPI è valido nel suo formato (versione 3.x, `info.version`, percorsi e parametri); ogni operazione delle interfacce Retrofit ha nel contratto lo stesso metodo, percorso e parametri di interrogazione; ogni URL costruito dal codice corrisponde a un'operazione del contratto; i contratti sono ingressi dichiarati del task di test, quindi una loro modifica rifà la verifica (provato alterando un parametro di LRCLIB: il test fallisce)
 Ultimo esito: RAP-20261213-1
@@ -72,7 +72,7 @@ Scopo: verifica
 Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-030, PB-041, PB-042, PB-043, PB-044, PB-045
-Come: `./gradlew testProvaDebugUnitTest --tests 'com.poupa.vinylmusicplayer.musicinfo.*'`
+Come: `./gradlew testDevDebugUnitTest --tests 'com.poupa.vinylmusicplayer.musicinfo.*'`
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/musicinfo/`
 Criterio: tutti i test superati; coprono le scelte di SPEC-INFO-01 (identificazione, durata, lingua, testi sincronizzati e strumentali, credito delle immagini, interruttori e rete)
 Ultimo esito: RAP-20261213-1
@@ -83,7 +83,7 @@ Scopo: verifica
 Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-046
-Come: `./gradlew testProvaDebugUnitTest --tests 'com.poupa.vinylmusicplayer.discog.tagging.*'`
+Come: `./gradlew testDevDebugUnitTest --tests 'com.poupa.vinylmusicplayer.discog.tagging.*'`
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/discog/tagging/NameNormalizerTest.java`
 Criterio: tutti i test superati; coprono le regole di SPEC-LIB-01, i casi da non toccare («Aftermath», «Simon & Garfunkel») e il tempo per 10.000 brani sotto il secondo sulla macchina di build
 Ultimo esito: RAP-20261213-1
@@ -95,7 +95,7 @@ Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-020, PB-023, PB-058
 Interfacce: IF-01, IF-10, IF-11
-Come: `./gradlew testProvaDebugUnitTest --tests '*BrowsableMediaIDHelperTest' --tests '*DiscographyOrphanCleanupTest'`, poi lettura delle specifiche di interfaccia contro i nomi delle azioni e degli identificativi nel codice
+Come: `./gradlew testDevDebugUnitTest --tests '*BrowsableMediaIDHelperTest' --tests '*DiscographyOrphanCleanupTest'`, poi lettura delle specifiche di interfaccia contro i nomi delle azioni e degli identificativi nel codice
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/service/BrowsableMediaIDHelperTest.java`, `app/src/test/java/com/poupa/vinylmusicplayer/discog/DiscographyOrphanCleanupTest.java`
 Criterio: test superati; identificativi dei nodi, azioni e chiavi degli avvisi nel codice uguali a quelli delle specifiche di interfaccia
 Ultimo esito: RAP-20261213-1
@@ -118,7 +118,7 @@ Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-055, PB-056, PB-058
 Interfacce: IF-01, IF-15
-Come: `./gradlew testProvaDebugUnitTest --tests '*SubsonicIntegrationTest' --tests '*StreamingBehaviorTest'`
+Come: `./gradlew testDevDebugUnitTest --tests '*SubsonicIntegrationTest' --tests '*StreamingBehaviorTest'`
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/vitraccia/SubsonicIntegrationTest.java`, `app/src/test/java/com/poupa/vinylmusicplayer/vitraccia/StreamingBehaviorTest.java`
 Criterio: token/salt UTF-8 e nonce distinti, fallback solo errori 30/41, codice 40 senza recupero, ID3/pagine/query corretti, media raw/Range e cache riaperta offline, rifiuto redirect/errori JSON/XML, chiamate coerenti con IF-15; Back ripristina risultati/query/ancora, stato serializzato senza catalogo; U2 senza extras, vincoli AND, deduplica album/artisti, cancellazione selettiva e ID Auto con escape.
 Ultimo esito: RAP-20261213-1
@@ -130,26 +130,26 @@ Fase: sviluppo
 Metodo: test, ispezione; manuale
 Requisiti: PB-002, PB-004, PB-008, PB-055, PB-056, PB-057, PB-058
 Interfacce: IF-12
-Come: `./gradlew assembleProvaDebug assembleProvaDebugAndroidTest`, poi `python3 -I script/prova-layout-emulatore.py --serial emulator-5556`; procedura in `docs/emulatore.md`; installare APK, aprire Informazioni e impostazioni streaming, attraversare artisti/album/brani e ricerca, verificare Back, ritorno e rotazione; schermo stretto e caratteri grandi, screenshot e gerarchia UI; leggere logcat per crash. Non esiste un’esclusione preventiva dovuta alla mancanza di accelerazione hardware: provare l’emulazione software e registrare eventuali impedimenti.
+Come: `./gradlew assembleDevDebug assembleDevDebugAndroidTest`, poi `python3 -I script/prova-layout-emulatore.py --serial emulator-5556`; procedura in `docs/emulatore.md`; installare APK, aprire Informazioni e impostazioni streaming, attraversare artisti/album/brani e ricerca, verificare Back, ritorno e rotazione; schermo stretto e caratteri grandi, screenshot e gerarchia UI; leggere logcat per crash. Non esiste un’esclusione preventiva dovuta alla mancanza di accelerazione hardware: provare l’emulazione software e registrare eventuali impedimenti.
 Dove: `app/src/androidTest/java/com/poupa/vinylmusicplayer/LayoutSmokeInstrumentation.java`, `script/prova-layout-emulatore.py`, `script/prova-streaming-emulatore.py`, `docs/emulatore.md`; catture e rapporto in `dist/streaming-20261213/emulatore/`, esclusi da Git
 Criterio: titolo, motto, testo e azioni leggibili senza tagli; contrasto dei pulsanti Informazioni almeno 4.5 sullo sfondo effettivo; controlli utilizzabili, percorso/query/scorrimento conservati; nessun crash. Registrare Android, risoluzione, densità, font scale, variante e SHA-256 APK. L’assistente Google e l’auto reale restano VER-011. Esito locale: tre layout e flusso reale del media browser/sessione superati il 13/12, con rapporti e limiti nella nota di verifica.
 Ultimo esito: RAP-20261213-1
 
 ## Collaudo
 
-### VER-016 · Sessione e streaming Vitraccia con server controllato
+### VER-016 · Sessione e streaming Vi-Traccia con server controllato
 
 Scopo: verifica
 Fase: sviluppo
 Metodo: test; automatica
 Requisiti: PB-052, PB-053, PB-054, PB-055, PB-056, PB-058
 Interfacce: IF-14
-Come: `./gradlew testProvaDebugUnitTest --tests '*VitracciaIntegrationTest'`; il test confronta anche le chiamate effettive con il contratto riservato locale quando presente; in CI pubblica salta solo questo confronto con motivo esplicito, senza saltare i test HTTP e cache
+Come: `./gradlew testDevDebugUnitTest --tests '*VitracciaIntegrationTest'`; il test confronta anche le chiamate effettive con il contratto riservato locale quando presente; in CI pubblica salta solo questo confronto con motivo esplicito, senza saltare i test HTTP e cache
 Dove: `app/src/test/java/com/poupa/vinylmusicplayer/vitraccia/VitracciaIntegrationTest.java`
 Criterio: login form e ricerca codificata correttamente, bearer e rinnovo unico anche concorrente con rotazione, nessun rinnovo per 403, letture e seek esatti con 206 e con Range ignorato, cache riaperta senza rete, cancellazione del successivo superato, quota e svuotamento, rifiuto di pagine di errore/range troncati e redirect fra origini, metadati della coda privi di credenziali, validazione dell'URL HTTPS, preparazione da sola cache senza traffico, annullamento della lettura corrente, confronto di metodi/route/query/autenticazione con il contratto locale
 Ultimo esito: RAP-20261213-1
 
-### VER-017 · Vitraccia sull'istanza e sul telefono
+### VER-017 · Vi-Traccia sull'istanza e sul telefono
 
 Scopo: validazione
 Fase: collaudo
@@ -167,7 +167,7 @@ Scopo: validazione
 Fase: collaudo
 Metodo: dimostrazione; manuale
 Requisiti: PB-001, PB-002, PB-003, PB-004, PB-012, PB-013, PB-014, PB-015, PB-016, PB-017, PB-048, PB-049, PB-057
-Come: il PO installa la variante `prova` su un telefono con Android 16 (`docs/deploy.md`) e scorre l'elenco di controllo: libreria, code (trascinare e scorrere per togliere), playlist, editor dei tag, widget, temi e colori scelti, impostazioni, esportazione e importazione, scorciatoie, suonerie, introduzione, pannello del lettore (aprire, chiudere, coda), scorrimento rapido con la lettera, tutto schermo in verticale e in orizzontale con le due navigazioni, Indietro, permessi negati e concessi, convivenza con Vinyl
+Come: il PO installa la variante `dev` su un telefono con Android 16 (`docs/deploy.md`) e scorre l'elenco di controllo: libreria, code (trascinare e scorrere per togliere), playlist, editor dei tag, widget, temi e colori scelti, impostazioni, esportazione e importazione, scorciatoie, suonerie, introduzione, pannello del lettore (aprire, chiudere, coda), scorrimento rapido con la lettera, tutto schermo in verticale e in orizzontale con le due navigazioni, Indietro, permessi negati e concessi, convivenza con Vinyl
 Dove: nessun test selezionato: prova manuale del PO
 Criterio: nessuna regressione rispetto a Vinyl DEBUG
 Ultimo esito: RAP-20261213-1

@@ -2,7 +2,7 @@
 
 Registro unico delle decisioni (processo comune §5.6): prima le aperte, poi le prese, superate o annullate. Nessuna si cancella. DEC-001…DEC-011 vengono dal piano v0.2 del 09/12/2026, quando il prodotto si chiamava ancora pianoB ([archivio](../archivio/piano-pianob.md)), con gli stessi identificativi.
 
-Ultimo assegnato: DEC-025
+Ultimo assegnato: DEC-026
 
 ## Aperte
 
@@ -44,6 +44,15 @@ Elementi toccati: PB-001
 
 ## Prese
 
+### DEC-026 · Album scritti in due modi riuniti; nessuna scritta «prova»; Vi-Traccia
+
+Stato: presa il 13/12/2026
+Chi decide: PO
+Descrizione: tre punti emersi dopo la revisione del 13/12/2026. (a) La libreria d'origine riunisce gli album con lo stesso nome e lo stesso artista principale; dopo la pulizia dei nomi (PB-046) anche due album che differiscono solo per spazi o caratteri invisibili diventano uno, mentre PB-046 diceva che la normalizzazione non riunisce album diversi. (b) La variante installata a mano mostrava ancora «prova» nel nome della versione, nell'identificativo, nei comandi di build e nei documenti pubblici. (c) Il nome del servizio di streaming si scrive Vi-Traccia.
+Opzioni e impatti: (a) tenere il comportamento e correggere il requisito, oppure raggruppare con il nome letto dal file; (b) togliere «prova» solo dalla versione, oppure rinominare la variante: la seconda cambia l'identificativo, quindi sul telefono la variante va reinstallata e il collegamento streaming reinserito; (c) solo testi: classi, pacchetto Java e chiavi salvate restano, perché un cambio delle chiavi farebbe perdere i collegamenti configurati.
+Decisione e motivo: il PO, 13/12/2026: (a) «tieni il comportamento, aggiorna il requisito»; (b) «compare ancora la scritta prova. qui e li. eliminala»: variante `dev` (`com.smallsnap.tracktwo.dev`, comandi `assembleDevDebug` e simili), versione `1.0.0+<commit>.<ora>`; (c) «Vi-Traccia aggiorna ovunque come è scritto nel readme»: testi dell'app, documenti e messaggi. I rapporti e il diario già scritti non si riscrivono.
+Elementi toccati: PB-008, PB-046, PB-052, SPEC-LIB-01
+
 ### DEC-025 · Storia di Vinyl nel repository pubblico
 
 Stato: presa il 13/12/2026
@@ -53,11 +62,11 @@ Opzioni e impatti: (1) conservare la storia: nessun lavoro, attribuzione complet
 Decisione e motivo: (2), «opzione 2, procedi con lo squash della storia». Primo commit `a37d2c50` con il sorgente di Vinyl Music Player 1.11.0 al commit `c84e73d5` (il valore 1.11.1 scritto nella proposta era sbagliato: il sorgente a quel commit porta 1.11.0); sopra, i 55 commit di TrackTwo con lo stesso contenuto, autori e date. Il PO, lo stesso giorno: «codex e claude no nei coworker»: tolte le righe `Co-Authored-By` dai commit riscritti e da quelli futuri; «mettilo nel readme che alcune parti del codice sono state riviste con codex e claude»: il README lo dice. Identificativi vecchi e nuovi nella [tabella](../archivio/storia-riscritta-dec025.md), citazioni dei documenti riallineate; la storia precedente resta solo in un ramo locale di sicurezza, mai pubblicato. Il push forzato lo fa il PO.
 Elementi toccati: PB-004, PB-050
 
-### DEC-021 · Vitraccia in streaming con cache del successivo e ricerca
+### DEC-021 · Vi-Traccia in streaming con cache del successivo e ricerca
 
 Stato: presa il 12/12/2026
 Chi decide: PO
-Descrizione: il PO richiede l'accesso alla libreria Vitraccia tramite API, ampliando il precedente perimetro solo locale di TrackTwo.
+Descrizione: il PO richiede l'accesso alla libreria Vi-Traccia tramite API, ampliando il precedente perimetro solo locale di TrackTwo.
 Opzioni e impatti: (1) streaming con precaricamento temporaneo; (2) download permanenti nella libreria locale; (3) entrambi. La prima richiede una sorgente remota nel lettore e una cache privata, senza modificare i file musicali dell'utente.
 Decisione e motivo: (1), «streaming con accesso predittivo (scarica in cache la successiva)»; «ovviamente anche la ricerca». URL e credenziali configurabili nelle impostazioni. Il PO chiede di ricavare le informazioni mancanti provando l'istanza e poi implementare end to end. Le prove esterne impedite dai 502 del servizio restano distinte da quelle controllate del client. Il passaggio a Media3 non è implicito nella richiesta e rimane DEC-016.
 Elementi toccati: PB-052, PB-053, PB-054, SPEC-VIT-01
@@ -221,9 +230,9 @@ Elementi toccati: PB-048
 
 Stato: presa il 13/12/2026
 Chi decide: PO
-Descrizione: il collegamento inizialmente dedicato a Vitraccia diventa un collegamento streaming configurabile con Vitraccia o Subsonic.
-Opzioni e impatti: rilevamento dalla risposta di autenticazione può confondere credenziali errate con protocollo errato; il riconoscimento non autenticato della superficie Vitraccia evita questo errore.
-Decisione e motivo: riconoscere Vitraccia dalle tre route caratteristiche in OpenAPI; altrimenti verificare Subsonic con ping e catalogo. Non salvare una configurazione fallita. Subsonic usa token/salt; solo errore 41 abilita p=enc: su HTTPS, solo errore 30 riduce la versione a 1.13.0. Gli errori di password non cambiano protocollo. Classe, scheme dei riferimenti e archivio Vitraccia conservano i nomi interni per compatibilità; UX e client condiviso sono generici.
+Descrizione: il collegamento inizialmente dedicato a Vi-Traccia diventa un collegamento streaming configurabile con Vi-Traccia o Subsonic.
+Opzioni e impatti: rilevamento dalla risposta di autenticazione può confondere credenziali errate con protocollo errato; il riconoscimento non autenticato della superficie Vi-Traccia evita questo errore.
+Decisione e motivo: riconoscere Vi-Traccia dalle tre route caratteristiche in OpenAPI; altrimenti verificare Subsonic con ping e catalogo. Non salvare una configurazione fallita. Subsonic usa token/salt; solo errore 41 abilita p=enc: su HTTPS, solo errore 30 riduce la versione a 1.13.0. Gli errori di password non cambiano protocollo. Classe, scheme dei riferimenti e archivio Vi-Traccia conservano i nomi interni per compatibilità; UX e client condiviso sono generici.
 Elementi toccati: PB-052, PB-053, PB-054, PB-055, PB-056, SPEC-VIT-01, IF-14, IF-15
 
 ### DEC-023 · Android Auto e ricerca vocale per entrambe le librerie

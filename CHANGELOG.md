@@ -8,11 +8,11 @@ TrackTwo started as a fork of Vinyl Music Player 1.11.0 (GNU GPL v3) and evolves
 
 ### Features
 
-* Optional Vitraccia and Subsonic streaming: HTTPS server and credentials in settings, automatic service detection, artists/albums/tracks and search, private 256 MiB cache and next-track prefetch.
+* Optional Vi-Traccia and Subsonic streaming: HTTPS server and credentials in settings, automatic service detection, artists/albums/tracks and search, private 256 MiB cache and next-track prefetch.
 * External catalogs are available in Android Auto. Voice play/prepare requests resolve artists, albums and songs in both the local and configured remote library; newer choices and Pause cancel pending selections.
 * About: readable name and motto, a concise description, improvements over Vinyl, GitHub links for rorenzo, and a PayPal "Buy me a beer" link also available in the README and GitHub funding button.
 
-* New name, icon and identifier (com.smallsnap.tracktwo): TrackTwo can be installed next to Vinyl. The test variant also displays "TrackTwo", with its own identifier and an orange icon.
+* New name, icon and identifier (com.smallsnap.tracktwo): TrackTwo can be installed next to Vinyl.
 * Artist biographies and album descriptions come from Wikipedia, found through MusicBrainz and ListenBrainz, in the language of the device or in English, with their source and licence. Album covers in the tag editor come from the Cover Art Archive. Last.fm is no longer used, and no API key is needed.
 * Android 16 support: edge to edge display, predictive back, media playback service declared as such.
 * Settings › Online services: the network to use (always, only Wi-Fi, never) and a switch for each service; each names the service and what it receives. With a switch off, or with "never", that service gets no request.

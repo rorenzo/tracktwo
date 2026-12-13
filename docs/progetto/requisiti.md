@@ -38,7 +38,7 @@ Fonte: richiesta del PO del 08/12/2026
 Specifica: nessuna
 Verifica: VER-002, VER-010
 
-Il logo approvato (DEC-001) è presente come icona adattiva (primo piano nella zona sicura, sfondo, livello monocromatico per le icone a tema), icona Play 512×512, icona di notifica e icona della variante di prova distinguibile da quella di Play (PB-008). Accettazione: l'icona è riconoscibile a 48 px, con le maschere rotonda e squircle e nelle icone a tema.
+Il logo approvato (DEC-001) è presente come icona adattiva (primo piano nella zona sicura, sfondo, livello monocromatico per le icone a tema), icona Play 512×512, icona di notifica e icona della variante `dev` distinguibile da quella di Play (PB-008). Accettazione: l'icona è riconoscibile a 48 px, con le maschere rotonda e squircle e nelle icone a tema.
 
 #### PB-004 · Avvisi di origine e di licenza (GPLv3)
 
@@ -82,14 +82,14 @@ Verifica: VER-011, VER-013
 
 Il fattore di forma Android Auto è attivo nella console. In auto TrackTwo compare e riproduce con l'opzione «Origini sconosciute» di Android Auto disattivata. Accettazione: libreria navigabile e riproduzione in auto con l'opzione disattivata.
 
-#### PB-008 · Variante di prova da installare a mano
+#### PB-008 · Variante `dev` da installare a mano
 
 Stato: implementato
 Fonte: piano del 08/12/2026, per provare in auto prima di caricare su Play
 Specifica: nessuna
 Verifica: VER-001, VER-011, VER-019
 
-Una variante di prova, con suffisso dell'identificativo, nome «TrackTwo» (PO 13/12/2026) e icona distinta, si installa a mano accanto alla versione di Play. Si firma con la chiave di debug della macchina di build. Accettazione: le due varianti coesistono e in Android Auto si distinguono.
+Una variante `dev`, con suffisso dell'identificativo, nome «TrackTwo» (PO 13/12/2026) e icona distinta, si installa a mano accanto alla versione di Play. Si firma con la chiave di debug della macchina di build. Accettazione: le due varianti coesistono e in Android Auto si distinguono.
 
 ## 2. Piattaforma Android 16
 
@@ -293,20 +293,17 @@ Note:
 #### PB-046 · Nomi di artisti, album e titoli normalizzati all'importazione
 
 Stato: parziale
-Fonte: richiesta del PO del 12/12/2026 («normalizziamo i dati degli artisti, album e titoli all'importazione della libreria nei tag se non richiede troppo lavoro e appesantimento dell'app»); DEC-012
+Fonte: richiesta del PO del 12/12/2026 («normalizziamo i dati degli artisti, album e titoli all'importazione della libreria nei tag se non richiede troppo lavoro e appesantimento dell'app»); DEC-012; DEC-026
 Specifica: SPEC-LIB-01
 Verifica: VER-001, VER-007, VER-015
 
 Con l'interruttore «Normalizza i nomi» acceso (predefinito), quando la libreria importa un brano TrackTwo normalizza artista, artista dell'album, album e titolo nella propria libreria, non nei file (DEC-012):
-- forma Unicode composta, spazi ai bordi tolti e spazi ripetuti ridotti, caratteri invisibili e di controllo tolti;
+- forma Unicode composta, spazi ai bordi tolti e spazi ripetuti ridotti, caratteri invisibili e di controllo tolti (restano i caratteri di unione delle scritture che li usano);
 - grafie diverse dello stesso artista (maiuscole, accenti, spazi, apostrofi tipografici) riunite sotto la grafia già presente nella libreria, cioè la prima importata; lo stesso per il nome dell'album dentro lo stesso album;
 - «feat.», «ft.», «featuring» uniformati; gli artisti ospiti indicati nel campo artista di un brano diventano artisti aggiuntivi del brano, senza toccare l'artista dell'album;
 - un numero di traccia ripetuto in testa al titolo («03 - Titolo», «03. Titolo», «03_Titolo») tolto quando coincide con il numero di traccia del brano e resta un titolo con almeno una lettera («7 Seconds» e «2.0» restano).
 
-La normalizzazione non cambia l'ordine né il numero dei brani di un album e non riunisce album diversi: il raggruppamento degli album resta quello della libreria di sistema. Spegnendo l'interruttore e risincronizzando la libreria tornano i valori dei file. L'editor dei tag mostra sempre i valori del file. Il costo è misurato: la normalizzazione di 10.000 brani richiede meno di un secondo su un telefono recente. Accettazione: due grafie dello stesso artista compaiono come un solo artista; «Titolo (feat. X)» e «Titolo (ft. X)» sono uniformati; i test di VER-007 passano.
-
-Note:
-- realizzato il 12–13/12/2026 e verificato in RAP-20261213-1; resta parziale finché il PO non risponde sugli album che differiscono solo per spazi o caratteri invisibili, che la libreria d'origine riunisce (todo.md).
+La normalizzazione non cambia l'ordine né il numero dei brani di un album. Gli album si raggruppano come nella libreria d'origine, che riunisce quelli con lo stesso nome e lo stesso artista principale: dopo la pulizia anche due album di sistema con nomi diversi solo per spazi o caratteri invisibili diventano uno, perché sono lo stesso album scritto in due modi (DEC-026). Album con nomi diversi in altro modo restano distinti. Spegnendo l'interruttore e risincronizzando la libreria tornano i valori dei file. L'editor dei tag mostra sempre i valori del file. Il costo è misurato: la normalizzazione di 10.000 brani richiede meno di un secondo su un telefono recente. Accettazione: due grafie dello stesso artista compaiono come un solo artista; «Titolo (feat. X)» e «Titolo (ft. X)» sono uniformati; i test di VER-007 passano.
 
 #### PB-047 · Strumenti e librerie all'ultima versione stabile
 
@@ -356,18 +353,18 @@ Il lettore usa Media3 (ExoPlayer e `MediaSession`/`MediaLibraryService`) al post
 Note:
 - in attesa della decisione del PO (DEC-016).
 
-## 5. Libreria Vitraccia
+## 5. Libreria Vi-Traccia
 
-#### PB-052 · Collegamento Vitraccia configurabile dalle impostazioni
+#### PB-052 · Collegamento Vi-Traccia configurabile dalle impostazioni
 
 Stato: implementato
-Fonte: richiesta del PO del 12/12/2026, integrazione end to end della libreria Vitraccia
+Fonte: richiesta del PO del 12/12/2026, integrazione end to end della libreria Vi-Traccia
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-003, VER-016, VER-017
 
 Le impostazioni consentono di inserire e cambiare URL HTTPS, nome utente/email e password mascherata, verificare e salvare il collegamento e disconnettersi. Le credenziali non sono incorporate nell'app né esportate con le impostazioni e non partecipano al backup. Il client gestisce autenticazione bearer, rinnovo della sessione e messaggi distinti per accesso negato, assenza di rete ed errore del servizio. Accettazione: collegamento da impostazioni, riavvio dell'app senza reinserire le credenziali, disconnessione che rende inaccessibili i dati dell'account precedente.
 
-#### PB-053 · Navigazione e ricerca nella libreria Vitraccia
+#### PB-053 · Navigazione e ricerca nella libreria Vi-Traccia
 
 Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («ovviamente anche la ricerca»)
@@ -376,25 +373,25 @@ Verifica: VER-001, VER-016, VER-017
 
 La voce del fornitore rilevato apre il catalogo remoto per artisti e album, con caricamento delle pagine successive, dettaglio degli album e ricerca di artisti, album e brani. Dai risultati si apre un artista o un album oppure si avvia un brano nella coda del lettore. Richieste e immagini restano fuori dal thread dell'interfaccia; risposte di ricerche superate non sostituiscono quella corrente. Accettazione: ricerca, apertura di un album e ascolto di un risultato senza importare file nella libreria locale.
 
-#### PB-054 · Streaming Vitraccia con cache del brano successivo
+#### PB-054 · Streaming Vi-Traccia con cache del brano successivo
 
 Stato: implementato
 Fonte: richiesta del PO del 12/12/2026 («streaming con accesso predittivo (scarica in cache la successiva)»)
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-016, VER-017
 
-Il lettore riproduce i brani Vitraccia in streaming con gli stessi comandi della coda locale e precarica in cache il prossimo brano secondo l'ordine effettivo della coda, compresi shuffle, ripetizione, salti e riordino. La previsione superata viene annullata; l'errore del precaricamento non interrompe il brano corrente. Cache privata, limitata e rimovibile, distinta dai file musicali dell'utente; un cambio di account non riutilizza la cache precedente. Accettazione: il brano parte prima di essere scaricato per intero e il successivo usa i blocchi già in cache, con test anche per server che ignorano Range, errori, cancellazione e quote.
+Il lettore riproduce i brani Vi-Traccia in streaming con gli stessi comandi della coda locale e precarica in cache il prossimo brano secondo l'ordine effettivo della coda, compresi shuffle, ripetizione, salti e riordino. La previsione superata viene annullata; l'errore del precaricamento non interrompe il brano corrente. Cache privata, limitata e rimovibile, distinta dai file musicali dell'utente; un cambio di account non riutilizza la cache precedente. Accettazione: il brano parte prima di essere scaricato per intero e il successivo usa i blocchi già in cache, con test anche per server che ignorano Range, errori, cancellazione e quote.
 
 Note comuni a PB-052…PB-054: codice e test disponibili nel checkout al 13/12/2026; il rapporto di sviluppo associato a un commit è ancora da registrare perché manca l'identità dell'autore Git. Le prove sul telefono restano distinte (VER-017); la nuova prova del 13/12 supera il precedente impedimento 502 con audio Range 206 e copertine 200.
 
-#### PB-055 · Collegamento streaming con riconoscimento Vitraccia e Subsonic
+#### PB-055 · Collegamento streaming con riconoscimento Vi-Traccia e Subsonic
 
 Stato: implementato
 Fonte: richiesta del PO del 13/12/2026
 Specifica: SPEC-VIT-01
 Verifica: VER-001, VER-003, VER-016, VER-017, VER-018, VER-019
 
-Le impostazioni mostrano «Collegamento a servizio di streaming online» e mantengono descrizione, URL, credenziali e azioni. Alla verifica il client riconosce Vitraccia dalla sua API; altrimenti tenta Subsonic. Salva il tipo solo dopo autenticazione e lettura del catalogo riuscite; un errore delle credenziali Vitraccia non viene interpretato come cambio di protocollo. Il nome del fornitore rilevato compare nel menu e nella libreria. Subsonic usa la REST API 1.16.1 con autenticazione token/salt (p=enc: solo su errore 41 e API 1.13.0 solo su errore 30), artisti e album ID3, ricerca, audio originale e copertine. Le configurazioni Vitraccia esistenti restano leggibili. Accettazione: entrambi i client attraversano il medesimo flusso di collegamento, navigazione e streaming con cache; nessun token né password nei riferimenti salvati dei brani.
+Le impostazioni mostrano «Collegamento a servizio di streaming online» e mantengono descrizione, URL, credenziali e azioni. Alla verifica il client riconosce Vi-Traccia dalla sua API; altrimenti tenta Subsonic. Salva il tipo solo dopo autenticazione e lettura del catalogo riuscite; un errore delle credenziali Vi-Traccia non viene interpretato come cambio di protocollo. Il nome del fornitore rilevato compare nel menu e nella libreria. Subsonic usa la REST API 1.16.1 con autenticazione token/salt (p=enc: solo su errore 41 e API 1.13.0 solo su errore 30), artisti e album ID3, ricerca, audio originale e copertine. Le configurazioni Vi-Traccia esistenti restano leggibili. Accettazione: entrambi i client attraversano il medesimo flusso di collegamento, navigazione e streaming con cache; nessun token né password nei riferimenti salvati dei brani.
 
 #### PB-056 · Gerarchia e ritorno al contesto della libreria remota
 

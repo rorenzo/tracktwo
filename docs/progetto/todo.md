@@ -38,7 +38,7 @@ Ulteriori richieste del PO:
 - [x] Gerarchia della libreria con cronologia di navigazione, ricerca e posizione ripristinate da Back · PB-056 · prove di stato e build superate; rendering e percorso reale in VER-019.
 - [x] Informazioni leggibili, miglioramenti, GitHub di rorenzo, sostegno via PayPal anche in README/GitHub e nome TrackTwo senza «prova» · PB-057, PB-002, PB-008 · layout strumentati e ispezionati su emulatore in tre configurazioni, contrasto corretto, build e link verificati; nessuna transazione eseguita.
 
-## Integrazione Vitraccia: streaming e ricerca (12–13/12/2026)
+## Integrazione Vi-Traccia: streaming e ricerca (12–13/12/2026)
 
 Richiesta del PO, testuale:
 
@@ -143,7 +143,7 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 - [ ] In attesa del PO: passaggio a Media3 → DEC-016
 - [ ] Push forzato di `main` con la storia riscritta (DEC-025) · chi: PO · chiusa quando: GitHub mostra la storia nuova e fra i contributori il solo PO (l'elenco si aggiorna con qualche ritardo)
 - [ ] In attesa del PO: dati da migrare da Vinyl DEBUG → DEC-005
-- [ ] Da confermare col PO: due album dello stesso artista con nomi diversi solo per spazi o caratteri invisibili diventano uno (la libreria d'origine riunisce gli album con lo stesso nome; PB-046 dice che la normalizzazione non riunisce album diversi) · per PB-046 · chiusa quando: il PO accetta il comportamento e il requisito lo dice, oppure il raggruppamento usa il nome del file
+- [x] Da confermare col PO: due album dello stesso artista con nomi diversi solo per spazi o caratteri invisibili diventano uno (la libreria d'origine riunisce gli album con lo stesso nome; PB-046 dice che la normalizzazione non riunisce album diversi) · per PB-046 · chiusa quando: il PO accetta il comportamento e il requisito lo dice, oppure il raggruppamento usa il nome del file → DEC-026, comportamento tenuto
 - [ ] In attesa del PO: modo di pubblicazione su Play → DEC-006
 - [ ] Il PO crea l'app nella Play Console, abilita Play App Signing, crea l'elenco dei tester e aggiunge il fattore di forma Android Auto · per PB-006, PB-007 · chiusa quando: l'app esiste nella console
 - [ ] Il PO genera la chiave di caricamento fuori dal repository · per PB-006 · chiusa quando: `bundlePlayRelease` produce un bundle firmato
@@ -160,11 +160,11 @@ e, nello stesso giorno: «repo creato e cartella inizializzata. è repo pubblico
 
 ## Aggiornamento del 13/12/2026 · prove e attività residue
 
-- [ ] Togliere da test.md la frase introduttiva che dice che i campi «Ultimo esito» attendono il rapporto formale: ora c'è RAP-20261213-1 · per VER-001 · chiusa quando: la frase rimanda ai rapporti in `evidenze/`
+- [x] Togliere da test.md la frase introduttiva che dice che i campi «Ultimo esito» attendono il rapporto formale: ora c'è RAP-20261213-1 · per VER-001 · chiusa quando: la frase rimanda ai rapporti in `evidenze/`
 
 La nuova prova `dist/streaming-20261213/vitraccia-live.json` supera login, catalogo, ricerca, 401 senza bearer, rinnovo con rotazione e logout; audio con due Range 206 e copertine 200 per tre album. Supera il precedente impedimento 502, senza riscrivere il diario storico. Il PO conferma che l'ascolto funziona.
 
-Il gateway Subsonic della stessa istanza rifiuta i token con codice 41; il tentativo compatibile `p=enc:` raggiunge il gateway ma ottiene codice 0 («Navidrome ha risposto con un messaggio invece dei dati»). Il client gestisce entrambi gli errori senza salvare un nuovo collegamento. Il protocollo Subsonic si verifica anche con un server controllato; l'accesso positivo al gateway del PO resta una verifica esterna aperta, distinta dal funzionamento Vitraccia.
+Il gateway Subsonic della stessa istanza rifiuta i token con codice 41; il tentativo compatibile `p=enc:` raggiunge il gateway ma ottiene codice 0 («Navidrome ha risposto con un messaggio invece dei dati»). Il client gestisce entrambi gli errori senza salvare un nuovo collegamento. Il protocollo Subsonic si verifica anche con un server controllato; l'accesso positivo al gateway del PO resta una verifica esterna aperta, distinta dal funzionamento Vi-Traccia.
 
 - [ ] Collaudo vocale con Google/Android Auto reale e app del telefono chiusa · PB-058, VER-011 · include «riproduci U2 su TrackTwo», pausa durante la ricerca e una seconda selezione che supera la prima.
 - [ ] Riprovare il gateway Subsonic quando l'istanza eroga il catalogo con l'account fornito · PB-055, VER-017.

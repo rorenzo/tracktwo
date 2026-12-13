@@ -35,7 +35,7 @@ L'emulatore 32.1.15 si scarica dall’[archivio ufficiale Google](https://dl.goo
 ## Prova automatica dei layout
 
 ```sh
-./gradlew assembleProvaDebug assembleProvaDebugAndroidTest
+./gradlew assembleDevDebug assembleDevDebugAndroidTest
 python3 -I script/prova-layout-emulatore.py --serial emulator-5556
 ```
 
@@ -53,7 +53,7 @@ Il file di ingresso ha due righe non vuote, utente/email e password. Il comando 
 
 ## Prova manuale complementare
 
-1. `./gradlew assembleProvaDebug`, calcolare SHA-256 APK e installare con `adb -s emulator-5554 install -r app/build/outputs/apk/prova/debug/TrackTwo-1.0.0-prova-debug.apk`.
+1. `./gradlew assembleDevDebug`, calcolare SHA-256 APK e installare con `adb -s emulator-5554 install -r app/build/outputs/apk/dev/debug/TrackTwo-1.0.0-dev-debug.apk`.
 2. Completare introduzione e permessi; impostare lingua italiana. Aprire Informazioni dalla navigazione reale: titolo/motto, descrizione, elenco miglioramenti, crediti e link GitHub/PayPal. Scorrere fino ai pulsanti. Verificare anche base inglese.
 3. Impostazioni → Servizi online → Collegamento a servizio di streaming online: descrizione, URL, credenziali mascherate e azioni. Nessuna credenziale nei dump/screenshot condivisi. Inserimento da file locale tramite automazione con argomenti non stampati oppure compilazione manuale; non salvare segreti negli script.
 4. Sul servizio collegato: artisti → album → brani; ricerca, apertura album, Back, riproduzione, pausa, ritorno dalla UI del lettore, background e rotazione. Controllare query, lista e ancora di scorrimento. Disconnessione e cambio profilo invalidano il contesto.

@@ -8,7 +8,7 @@ Ultimo assegnato: IF-15
 
 TrackTwo è un'app Android (minimo Android 8, destinazione Android 16) che riproduce la musica salvata sul telefono, anche da Android Auto. Non ha server propri: legge la libreria dal sistema (MediaStore) e dai file, e per biografie, immagini, copertine mancanti, testi e informazioni sui brani interroga servizi web aperti, senza chiavi, inviando solo nomi di artisti, album e brani e la durata. Ogni servizio si spegne con il suo interruttore (PB-041).
 
-Dal 12/12/2026 il PO richiede anche il collegamento facoltativo a un account Vitraccia: libreria remota, ricerca e streaming con cache del successivo (PB-052…PB-054). Dal 13/12 il medesimo collegamento supporta anche Subsonic, navigazione gerarchica e Android Auto/voce (PB-055…PB-058, DEC-022/023). Questo collegamento ha credenziali proprie, configurate dall'utente, e usa la rete disponibile anche per il precaricamento; le restrizioni Wi-Fi dei metadati aperti restano di CSCI-INFO.
+Dal 12/12/2026 il PO richiede anche il collegamento facoltativo a un account Vi-Traccia: libreria remota, ricerca e streaming con cache del successivo (PB-052…PB-054). Dal 13/12 il medesimo collegamento supporta anche Subsonic, navigazione gerarchica e Android Auto/voce (PB-055…PB-058, DEC-022/023). Questo collegamento ha credenziali proprie, configurate dall'utente, e usa la rete disponibile anche per il precaricamento; le restrizioni Wi-Fi dei metadati aperti restano di CSCI-INFO.
 
 ```
                  ┌──────────────── telefono ────────────────┐
@@ -69,13 +69,13 @@ Requisiti: PB-016, PB-041, PB-049
 
 ### CSCI-STRUMENTI · Build, verifiche e strumenti
 
-Responsabilità: configurazione di build e versioni delle dipendenze, varianti `play` e `prova`, flusso CI, generazione di icone, crediti e licenze, controllo dei collegamenti e verifiche del repository.
+Responsabilità: configurazione di build e versioni delle dipendenze, varianti `play` e `dev`, flusso CI, generazione di icone, crediti e licenze, controllo dei collegamenti e verifiche del repository.
 Percorsi: `build.gradle`, `app/build.gradle`, `settings.gradle`, `gradle.properties`, `gradle/libs.versions.toml`, `script/`, `.github/workflows/ci.yml`
 Requisiti: PB-001, PB-006, PB-008, PB-010, PB-011, PB-047, PB-048, PB-050
 
-### CSCI-VITRACCIA · Servizi streaming Vitraccia e Subsonic
+### CSCI-VITRACCIA · Servizi streaming Vi-Traccia e Subsonic
 
-Responsabilità: configurazione dell'account e archivio cifrato senza backup, riconoscimento del fornitore e client StreamingClient (Vitraccia/Subsonic), sessione HTTP, catalogo paginato e ricerca con cronologia della navigazione, riferimenti dei brani remoti nella coda, letture audio e cache predittiva limitata, copertine e separazione dagli strumenti che scrivono file locali.
+Responsabilità: configurazione dell'account e archivio cifrato senza backup, riconoscimento del fornitore e client StreamingClient (Vi-Traccia/Subsonic), sessione HTTP, catalogo paginato e ricerca con cronologia della navigazione, riferimenti dei brani remoti nella coda, letture audio e cache predittiva limitata, copertine e separazione dagli strumenti che scrivono file locali.
 Dati: configurazione cifrata in noBackupFilesDir, token solo in memoria, cache privata da 256 MiB, riferimenti e metadati senza credenziali nella coda SQLite.
 Percorsi: `app/src/main/java/com/poupa/vinylmusicplayer/vitraccia/`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/VitracciaActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/OnlineLibraryActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/ui/activities/VitracciaSettingsActivity.java`, `app/src/main/java/com/poupa/vinylmusicplayer/service/MultiPlayer.java`, `app/src/main/java/com/poupa/vinylmusicplayer/service/MusicService.java`, `app/src/main/java/com/poupa/vinylmusicplayer/provider/MusicPlaybackQueueStore.java`
 Requisiti: PB-052, PB-053, PB-054, PB-055, PB-056, PB-058
@@ -203,7 +203,7 @@ Modo: non applicabile
 Contratto: nessuno: formati M3U e LRC di uso comune, impostazioni in JSON dell'app
 Requisiti: PB-040, PB-042
 
-### IF-14 · API della libreria Vitraccia
+### IF-14 · API della libreria Vi-Traccia
 
 Tra: CSCI-VITRACCIA → esterno
 Tipo: API HTTP
@@ -229,13 +229,13 @@ Requisiti: PB-055, PB-056, PB-058
 
 ## Distribuzione
 
-Un solo processo Android: attività dell'interfaccia e servizio di riproduzione. Due varianti di build (`play`, `prova`), descritte in `docs/deploy.md`.
+Un solo processo Android: attività dell'interfaccia e servizio di riproduzione. Due varianti di build (`play`, `dev`), descritte in `docs/deploy.md`.
 
 ## Vincoli e qualità
 
-- Nessuna chiave né credenziale incorporata nel repository o nelle build (PROC-10, PB-030, VER-003); le credenziali Vitraccia inserite dall'utente sono cifrate sul dispositivo (PB-052).
+- Nessuna chiave né credenziale incorporata nel repository o nelle build (PROC-10, PB-030, VER-003); le credenziali Vi-Traccia inserite dall'utente sono cifrate sul dispositivo (PB-052).
 - Rispetto delle regole dei servizi aperti: identificazione dell'app, una richiesta al secondo a MusicBrainz, cache (SPEC-INFO-01).
-- I metadati aperti inviano solo nomi e durata dei brani e sono spegnibili (PB-041); dati del collegamento Vitraccia in PB-052 e nell'informativa PRIVACY.md.
+- I metadati aperti inviano solo nomi e durata dei brani e sono spegnibili (PB-041); dati del collegamento Vi-Traccia in PB-052 e nell'informativa PRIVACY.md.
 
 ## Matrice di progetto
 

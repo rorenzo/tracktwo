@@ -8,7 +8,7 @@ Intervento: PB-052…PB-058, SPEC-VIT-01, SPEC-UI-03, IF-01/14/15, DEC-021…DEC
 
 | Controllo | Risultato locale |
 |---|---|
-| Test Java | 149 superati, nessun errore o salto; 16 Vitraccia e 22 nuovi test Subsonic/stato/voce |
+| Test Java | 149 superati, nessun errore o salto; 16 Vi-Traccia e 22 nuovi test Subsonic/stato/voce |
 | Test Python della tracciabilità | 30 superati |
 | Collegamenti di requisiti, specifiche, codice, decisioni e verifiche | Superato; il controllo statico non apre il contratto riservato, che viene confrontato dal test locale Java |
 | Contratto Subsonic IF-15 | OpenAPI 3.0.3 valido; chiamate effettive dei nove endpoint confrontate con il contratto |
@@ -36,7 +36,7 @@ Evidenze locali, escluse da Git: `dist/streaming-20261213/emulatore/contrasto/ra
 
 ## Istanza e limiti esterni
 
-La nuova prova Vitraccia supera login, catalogo, ricerca, 401 senza bearer, rinnovo con rotazione e logout. Audio con due Range 206 e copertine 200 per tre album: superato il precedente impedimento 502 registrato nel diario. Il PO conferma l'ascolto sul telefono.
+La nuova prova Vi-Traccia supera login, catalogo, ricerca, 401 senza bearer, rinnovo con rotazione e logout. Audio con due Range 206 e copertine 200 per tre album: superato il precedente impedimento 502 registrato nel diario. Il PO conferma l'ascolto sul telefono.
 
 Il gateway Subsonic della stessa istanza restituisce codice 41 per token; p=enc: raggiunge il gateway ma torna codice 0 da Navidrome senza dati. Il client implementa il recupero consentito dal protocollo e rifiuta il collegamento fallito; nessuna prova positiva su quel gateway dichiarata. La compatibilità Subsonic è verificata con HTTP reale su server controllato, compresi audio e cache, non con un account inventato.
 
